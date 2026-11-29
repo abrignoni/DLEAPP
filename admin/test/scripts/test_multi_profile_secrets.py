@@ -162,6 +162,17 @@ class TestSignalProfileWithoutATable(unittest.TestCase):
         self.assertEqual([row[1] for row in rows], ["e"])
         self.assertEqual(sorted(source.split("\n")), sorted(files))
 
+    def test_an_opened_database_without_the_table_is_not_called_unopened(self):
+        from scripts.artifacts import signalMessages  # pylint: disable=import-outside-toplevel
+        for function, table in ((signalMessages.signalReactions, "reactions"),
+                                (signalMessages.signalAttachments, "message_attachments")):
+            with mock.patch.object(signalMessages, "logfunc") as log:
+                self._run(function, ["CREATE TABLE IF NOT EXISTS other (x)"],
+                          ["CREATE TABLE IF NOT EXISTS other (x)"])
+            lines = [call.args[0] for call in log.call_args_list]
+            self.assertFalse(any("no database was opened" in line for line in lines))
+            self.assertTrue(any(f"readable {table}" in line for line in lines), lines)
+
     def test_attachments(self):
         from scripts.artifacts import signalMessages  # pylint: disable=import-outside-toplevel
         with mock.patch.object(signal_desktop, "decrypt_attachment",

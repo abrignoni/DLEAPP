@@ -332,12 +332,13 @@ def signalAttachments(context):
 
     data_list = []
     sources = []
-    opened = 0
+    opened = read = 0
     for files_found in signal_desktop.profiles(context, context.get_files_found()):
         connection, note = signal_desktop.open_database(files_found, log=logfunc)
         if connection is None:
             signal_desktop.explain(note, logfunc)
             continue
+        opened += 1
         sources.extend(signal_desktop.database_files(files_found))
 
         labels = signal_desktop.conversation_labels(connection)
@@ -354,7 +355,7 @@ def signalAttachments(context):
             logfunc(f"Signal Attachments: message_attachments could not be read in {database} ({ex}).")
             connection.close()
             continue
-        opened += 1
+        read += 1
         if not root:
             logfunc(f"Signal Attachments: no file under attachments.noindex was found for {database}. "
                     "Only the database's record of each file is reported.")
@@ -403,6 +404,9 @@ def signalAttachments(context):
     recovered = sum(1 for row in data_list if row[3])
     if not opened:
         logfunc("Signal Attachments: no database was opened. Attachments were not read.")
+    elif not read:
+        logfunc("Signal Attachments: no opened database had a readable message_attachments "
+                "table. Attachments were not read.")
     else:
         logfunc(f"Signal Attachments: {len(data_list)} attachment record(s), {recovered} embedded.")
     return data_headers, data_list, "\n".join(sources)
@@ -418,12 +422,13 @@ def signalReactions(context):
 
     data_list = []
     sources = []
-    opened = 0
+    opened = read = 0
     for files_found in signal_desktop.profiles(context, context.get_files_found()):
         connection, note = signal_desktop.open_database(files_found, log=logfunc)
         if connection is None:
             signal_desktop.explain(note, logfunc)
             continue
+        opened += 1
         sources.extend(signal_desktop.database_files(files_found))
 
         labels = signal_desktop.conversation_labels(connection)
@@ -440,7 +445,7 @@ def signalReactions(context):
                     f"{context.get_relative_path(next(iter(signal_desktop.database_files(files_found)), ''))} ({ex}).")
             connection.close()
             continue
-        opened += 1
+        read += 1
         for (emoji, from_id, conversation_id, target_author, target_ts,
              received_at, unread, message_id, timestamp) in rows:
             data_list.append((
@@ -460,6 +465,9 @@ def signalReactions(context):
     data_list.sort(key=lambda row: row[0] if isinstance(row[0], datetime) else _EPOCH_MIN)
     if not opened:
         logfunc("Signal Reactions: no database was opened. Reactions were not read.")
+    elif not read:
+        logfunc("Signal Reactions: no opened database had a readable reactions table. "
+                "Reactions were not read.")
     else:
         logfunc(f"Signal Reactions: {len(data_list)} reaction(s).")
     return data_headers, data_list, "\n".join(sources)
