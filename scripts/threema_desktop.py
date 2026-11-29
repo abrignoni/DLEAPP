@@ -276,7 +276,8 @@ def candidate_keys(files_found, database_path=None, relative=None):
     if raw_candidates:
         return candidates, ("the supplied value is not a 64-character hexadecimal database key "
                             "or a password")
-    return candidates, ("the encrypted database needs the account password (supply it with "
+    return candidates, ("the encrypted database needs the Threema Desktop app password, set when the "
+                        "desktop app was linked (supply it with "
                         "--threema-password and DLEAPP unwraps keystorage.bin) or the "
                         "64-character hexadecimal database key (with --threema-key)")
 

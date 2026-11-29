@@ -302,7 +302,7 @@ class TestNoReuseAcrossRuns(unittest.TestCase):
         td._remove_decrypted_copies()  # pylint: disable=protected-access
         td._decrypted_cache.clear()  # pylint: disable=protected-access
         self.assertIsNone(connection)
-        self.assertIn("needs the account password", reason)
+        self.assertIn("needs the Threema Desktop app password", reason)
 
     def test_each_run_starts_without_decrypted_copies(self):
         """ Setting a run's secrets forgets and deletes the copies an earlier run made, so a

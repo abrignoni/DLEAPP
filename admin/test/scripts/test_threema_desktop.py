@@ -198,7 +198,7 @@ class ThreemaDesktopTest(unittest.TestCase):
 
             _headers, rows, _sources = artifacts.threemaProfile.__wrapped__(Context)
             rendered = repr(rows)
-            self.assertIn('Present; contents withheld', rendered)
+            self.assertIn('Present; contents not reported', rendered)
             self.assertIn('Not opened: ', rendered)
             self.assertNotIn('synthetic protected bytes', rendered)
 
