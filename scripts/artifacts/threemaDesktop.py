@@ -8,16 +8,16 @@ __artifacts_v2__ = {
         "name": "Threema Desktop Profile",
         "description": "Threema Desktop profile and database state, including protected key-storage presence, schema version and record totals for supported tables when the database can be opened.",
         "author": "@AlexisBrignoni, Codex", "creation_date": "2026-09-24", "last_update_date": "2026-11-29",
-        "requirements": "PyCryptodome; the account password (with argon2-cffi and PyNaCl) or the 64-character database key for encrypted database details", "category": "Messaging",
+        "requirements": "PyCryptodome; the Threema Desktop app password (with argon2-cffi and PyNaCl) or the 64-character database key for encrypted database details", "category": "Messaging",
         "platforms": ("Windows", "macOS", "Linux"),
-        "notes": "When a password is supplied, each threema.sqlite is tried with the key that password recovers from the keystorage.bin in the database's own folder. When that folder has no keystorage.bin, every keystorage.bin found is tried. Every password or key supplied is tried until one authenticates the database. This pairing is covered by unit tests on built key storage and has not been exercised on a Threema Desktop profile. The Database State value names the keystorage.bin or key file whose key opened the database, by its path in the extraction; this is in the code and its unit tests and was not exercised on a Threema Desktop profile. Key-storage contents and database keys are never reported. A database that was not opened still gets a Database State row with the reason. Storage design source: https://github.com/threema-ch/threema-desktop/tree/93a6615c5567f0cf8371619dc1a5e888eed1d0b6.",
+        "notes": "When a password is supplied, each threema.sqlite is tried with the key that password recovers from the keystorage.bin in the database's own folder. When that folder has no keystorage.bin, every keystorage.bin found is tried. Every password or key supplied is tried until one authenticates the database. This pairing is covered by unit tests on built key storage and has not been exercised on a Threema Desktop profile. The Database State value names the keystorage.bin or key file whose key opened the database, by its path in the extraction; this is in the code and its unit tests and was not exercised on a Threema Desktop profile. Key-storage contents and database keys are never reported. A database that was not opened still gets a Database State row with the reason. The password is the one Threema Desktop calls the App Password on its start-up unlock screen. It is first set when the desktop app is linked and can be changed later in the app's security settings, and it is separate from work credentials (apps/desktop/src/translations/en/translation.json at the commit below). A keystorage.bin gets a Key Storage File row from its file name alone; its contents are not reported. Storage design source: https://github.com/threema-ch/threema-desktop/tree/93a6615c5567f0cf8371619dc1a5e888eed1d0b6.",
         "paths": ("*/threema.sqlite", "*/threema.sqlite-wal", "*/threema.sqlite-shm", "*/keystorage.bin", "*/threema-key.txt", "*/threema_key.txt", "*/threema-db-key.txt", "*/threema_db_key.txt"),
         "output_types": ["html", "tsv", "lava"], "artifact_icon": "user"},
     "threemaContacts": {
         "name": "Threema Desktop Contacts",
         "description": "Contacts stored by Threema Desktop, including the name, Threema ID, verification, identity, acquaintance and activity states recorded by the client.",
-        "author": "@AlexisBrignoni, Codex", "creation_date": "2026-09-24", "last_update_date": "2026-09-24",
-        "requirements": "PyCryptodome; the account password (with argon2-cffi and PyNaCl) or the 64-character database key for encrypted databases", "category": "Messaging",
+        "author": "@AlexisBrignoni, Codex", "creation_date": "2026-09-24", "last_update_date": "2026-11-29",
+        "requirements": "PyCryptodome; the Threema Desktop app password (with argon2-cffi and PyNaCl) or the 64-character database key for encrypted databases", "category": "Messaging",
         "platforms": ("Windows", "macOS", "Linux"),
         "notes": "Integer meanings follow the official schema at https://github.com/threema-ch/threema-desktop/tree/93a6615c5567f0cf8371619dc1a5e888eed1d0b6. Public keys and profile-picture blobs are not reported.",
         "paths": ("*/threema.sqlite", "*/threema.sqlite-wal", "*/threema.sqlite-shm", "*/keystorage.bin", "*/threema-key.txt", "*/threema_key.txt", "*/threema-db-key.txt", "*/threema_db_key.txt"),
@@ -26,8 +26,8 @@ __artifacts_v2__ = {
     "threemaConversations": {
         "name": "Threema Desktop Conversations",
         "description": "Direct, group and distribution-list conversations stored by Threema Desktop, with client state and message totals.",
-        "author": "@AlexisBrignoni, Codex", "creation_date": "2026-09-24", "last_update_date": "2026-10-31",
-        "requirements": "PyCryptodome; the account password (with argon2-cffi and PyNaCl) or the 64-character database key for encrypted databases", "category": "Messaging",
+        "author": "@AlexisBrignoni, Codex", "creation_date": "2026-09-24", "last_update_date": "2026-11-29",
+        "requirements": "PyCryptodome; the Threema Desktop app password (with argon2-cffi and PyNaCl) or the 64-character database key for encrypted databases", "category": "Messaging",
         "platforms": ("Windows", "macOS", "Linux"),
         "notes": "Conversation relationships and state meanings follow https://github.com/threema-ch/threema-desktop/tree/93a6615c5567f0cf8371619dc1a5e888eed1d0b6.",
         "paths": ("*/threema.sqlite", "*/threema.sqlite-wal", "*/threema.sqlite-shm", "*/keystorage.bin", "*/threema-key.txt", "*/threema_key.txt", "*/threema-db-key.txt", "*/threema_db_key.txt"),
@@ -36,8 +36,8 @@ __artifacts_v2__ = {
     "threemaGroups": {
         "name": "Threema Desktop Groups & Members",
         "description": "Threema groups and their current stored member relationships, including the creator when available.",
-        "author": "@AlexisBrignoni, Codex", "creation_date": "2026-09-24", "last_update_date": "2026-09-24",
-        "requirements": "PyCryptodome; the account password (with argon2-cffi and PyNaCl) or the 64-character database key for encrypted databases", "category": "Messaging",
+        "author": "@AlexisBrignoni, Codex", "creation_date": "2026-09-24", "last_update_date": "2026-11-29",
+        "requirements": "PyCryptodome; the Threema Desktop app password (with argon2-cffi and PyNaCl) or the 64-character database key for encrypted databases", "category": "Messaging",
         "platforms": ("Windows", "macOS", "Linux"),
         "notes": "Membership rows represent the database state at acquisition. Schema source: https://github.com/threema-ch/threema-desktop/tree/93a6615c5567f0cf8371619dc1a5e888eed1d0b6.",
         "paths": ("*/threema.sqlite", "*/threema.sqlite-wal", "*/threema.sqlite-shm", "*/keystorage.bin", "*/threema-key.txt", "*/threema_key.txt", "*/threema-db-key.txt", "*/threema_db_key.txt"),
@@ -46,8 +46,8 @@ __artifacts_v2__ = {
     "threemaMessages": {
         "name": "Threema Desktop Messages",
         "description": "Messages stored by Threema Desktop with direction, conversation, sender, timestamps, text, location and poll content. Locally stored attachments are decrypted, authenticated and shown against their parent message.",
-        "author": "@AlexisBrignoni, Codex", "creation_date": "2026-09-24", "last_update_date": "2026-09-24",
-        "requirements": "PyCryptodome; the account password (with argon2-cffi and PyNaCl) or the 64-character database key for encrypted databases", "category": "Messaging",
+        "author": "@AlexisBrignoni, Codex", "creation_date": "2026-09-24", "last_update_date": "2026-11-29",
+        "requirements": "PyCryptodome; the Threema Desktop app password (with argon2-cffi and PyNaCl) or the 64-character database key for encrypted databases", "category": "Messaging",
         "platforms": ("Windows", "macOS", "Linux"),
         "notes": "Deleted and edited timestamps are reported when present. Only local files that authenticate are embedded; status explains absent and unsupported files. Encryption keys and raw protocol bytes are withheld. Schema and file format source: https://github.com/threema-ch/threema-desktop/tree/93a6615c5567f0cf8371619dc1a5e888eed1d0b6.",
         "paths": ("*/threema.sqlite", "*/threema.sqlite-wal", "*/threema.sqlite-shm", "*/keystorage.bin", "*/data/files/??/*", "*/threema-key.txt", "*/threema_key.txt", "*/threema-db-key.txt", "*/threema_db_key.txt"),
@@ -62,8 +62,8 @@ __artifacts_v2__ = {
     "threemaReactions": {
         "name": "Threema Desktop Message Reactions",
         "description": "Emoji reactions stored for Threema Desktop messages, with sender and parent-message context.",
-        "author": "@AlexisBrignoni, Codex", "creation_date": "2026-09-24", "last_update_date": "2026-09-24",
-        "requirements": "PyCryptodome; the account password (with argon2-cffi and PyNaCl) or the 64-character database key for encrypted databases", "category": "Messaging",
+        "author": "@AlexisBrignoni, Codex", "creation_date": "2026-09-24", "last_update_date": "2026-11-29",
+        "requirements": "PyCryptodome; the Threema Desktop app password (with argon2-cffi and PyNaCl) or the 64-character database key for encrypted databases", "category": "Messaging",
         "platforms": ("Windows", "macOS", "Linux"),
         "notes": "Newer schemas store emoji text; older schemas store acknowledge/decline integers. Schema source: https://github.com/threema-ch/threema-desktop/tree/93a6615c5567f0cf8371619dc1a5e888eed1d0b6.",
         "paths": ("*/threema.sqlite", "*/threema.sqlite-wal", "*/threema.sqlite-shm", "*/keystorage.bin", "*/threema-key.txt", "*/threema_key.txt", "*/threema-db-key.txt", "*/threema_db_key.txt"),
@@ -72,8 +72,8 @@ __artifacts_v2__ = {
     "threemaAttachments": {
         "name": "Threema Desktop Attachments",
         "description": "File, image, video and audio metadata stored for Threema Desktop messages, including filenames, media types, sizes, captions and local file identifiers.",
-        "author": "@AlexisBrignoni, Codex", "creation_date": "2026-09-24", "last_update_date": "2026-09-24",
-        "requirements": "PyCryptodome; the account password (with argon2-cffi and PyNaCl) or the 64-character database key for encrypted databases", "category": "Messaging",
+        "author": "@AlexisBrignoni, Codex", "creation_date": "2026-09-24", "last_update_date": "2026-11-29",
+        "requirements": "PyCryptodome; the Threema Desktop app password (with argon2-cffi and PyNaCl) or the 64-character database key for encrypted databases", "category": "Messaging",
         "platforms": ("Windows", "macOS", "Linux"),
         "notes": "This reports metadata only. File and message encryption keys are withheld. Schema source: https://github.com/threema-ch/threema-desktop/tree/93a6615c5567f0cf8371619dc1a5e888eed1d0b6.",
         "paths": ("*/threema.sqlite", "*/threema.sqlite-wal", "*/threema.sqlite-shm", "*/keystorage.bin", "*/data/files/??/*", "*/threema-key.txt", "*/threema_key.txt", "*/threema-db-key.txt", "*/threema_db_key.txt"),
@@ -82,8 +82,8 @@ __artifacts_v2__ = {
     "threemaGroupCalls": {
         "name": "Threema Desktop Persisted Group Calls",
         "description": "Persisted running-group-call records stored by Threema Desktop, including group, creator, start time, protocol version and SFU base URL.",
-        "author": "@AlexisBrignoni, Codex", "creation_date": "2026-09-24", "last_update_date": "2026-09-24",
-        "requirements": "PyCryptodome; the account password (with argon2-cffi and PyNaCl) or the 64-character database key for encrypted databases", "category": "Messaging",
+        "author": "@AlexisBrignoni, Codex", "creation_date": "2026-09-24", "last_update_date": "2026-11-29",
+        "requirements": "PyCryptodome; the Threema Desktop app password (with argon2-cffi and PyNaCl) or the 64-character database key for encrypted databases", "category": "Messaging",
         "platforms": ("Windows", "macOS", "Linux"),
         "notes": "This table tracks running calls retained by the client and is not a complete call-history ledger. Group call keys are withheld. Schema source: https://github.com/threema-ch/threema-desktop/tree/93a6615c5567f0cf8371619dc1a5e888eed1d0b6.",
         "paths": ("*/threema.sqlite", "*/threema.sqlite-wal", "*/threema.sqlite-shm", "*/keystorage.bin", "*/threema-key.txt", "*/threema_key.txt", "*/threema-db-key.txt", "*/threema_db_key.txt"),
@@ -106,7 +106,7 @@ def threemaProfile(context):
     rows, sources = [], []
     for path in files_found:
         if path.endswith("keystorage.bin"):
-            rows.append(("Protected Key Storage", "Present; contents withheld",
+            rows.append(("Key Storage File (keystorage.bin)", "Present; contents not reported",
                          context.get_relative_path(path)))
             sources.append(path)
     for path in td.database_files(files_found):

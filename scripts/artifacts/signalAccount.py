@@ -39,13 +39,21 @@ __artifacts_v2__ = {
                  "commit marker are decrypted over it, so that records committed only to the write-ahead log "
                  "can be read. That replay is in the code but has not been exercised on any "
                  "sample available to the author: none holds both a log and the credential "
-                 "that opens it.",
+                 "that opens it. Each item label follows the code that writes that item in "
+                 "Signal Desktop at commit 01e59719454fec204b3f7902fb663d68419848c9 "
+                 "(2026-11-19); older versions were not compared. In that source the account ACI "
+                 "and the phone number are each stored followed by a dot and this device's ID, "
+                 "Last Contact Sync is written when a contact sync finishes (a one-contact update "
+                 "writes it too), Device Created is the creation time the client decrypted from "
+                 "Signal's device list for this device, and Backup Tier 200 is named Free and 201 "
+                 "Paid; another number is reported as stored and that source gives it no name. "
+                 "The ACI, phone number and Backup Tier values are reported without splitting or "
+                 "translating them. The two time items are converted from milliseconds to UTC. "
+                 "List values are shown as JSON, cut at 500 characters.",
         "paths": (
             '*/Signal*/sql/db.sqlite*',
             '*/Signal*/config.json',
             '*/Signal*/ephemeral.json',
-            '*/Signal*/Preferences',
-            '*/Signal*/Local State',
             '*/signal_password.txt',
             '*/signal-keychain.txt',
             '*/signal_db_key.txt',
@@ -74,26 +82,32 @@ _SECRET_ITEMS = {
     "usernameLink", "manifestRecordIkm", "signedKeyId", "subscriberId",
 }
 
-# Items worth reporting by value, with a readable label.
+# Items worth reporting by value, with a readable label. Each label follows the writer of
+# that item in Signal Desktop at commit 01e59719454fec204b3f7902fb663d68419848c9
+# (writers in ts/textsecure/storage/User.dom.ts, ts/util/onDeviceNameChangeSync.preload.ts,
+# ts/services/contactSync.preload.ts, ts/textsecure/AccountManager.preload.ts,
+# ts/services/storageRecordOps.preload.ts, ts/textsecure/MessageReceiver.preload.ts and
+# ts/util/backupSubscriptionData.preload.ts; types in ts/types/StorageKeys.std.ts and
+# ts/services/backups/types.std.ts).
 _REPORTED_ITEMS = {
-    "uuid_id": "Account Service ID (ACI)",
+    "uuid_id": "Account ACI and Device ID (aci.device)",
     "pni": "Account Phone Number Identity (PNI)",
-    "number_id": "Registered Phone Number",
+    "number_id": "Phone Number and Device ID (number.device)",
     "device_name": "Linked Device Name",
-    "deviceCreatedAt": "Device Linked",
+    "deviceCreatedAt": "Device Created",
     "regionCode": "Region Code",
-    "synced_at": "Last Storage Sync",
+    "synced_at": "Last Contact Sync",
     "unreadCount": "Unread Count",
     "universalExpireTimer": "Default Disappearing Timer (s)",
     "phoneNumberSharingMode": "Phone Number Sharing",
     "phoneNumberDiscoverability": "Phone Number Discoverability",
     "read-receipt-setting": "Read Receipts Enabled",
     "typingIndicators": "Typing Indicators Enabled",
-    "sealedSenderIndicators": "Sealed Sender Indicators",
+    "sealedSenderIndicators": "Sealed Sender Indicators Enabled",
     "linkPreviews": "Link Previews Enabled",
     "hasStoriesDisabled": "Stories Disabled",
     "backupTier": "Backup Tier",
-    "blocked": "Blocked Numbers",
+    "blocked": "Blocked Phone Numbers",
     "blocked-uuids": "Blocked Service IDs",
     "blocked-groups": "Blocked Groups",
     "pinnedConversationIds": "Pinned Conversations",
