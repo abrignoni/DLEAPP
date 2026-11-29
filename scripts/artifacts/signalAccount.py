@@ -1,37 +1,41 @@
 __artifacts_v2__ = {
     "signalAccount": {
         "name": "Signal Account & Application",
-        "description": "The account registered to this Signal Desktop "
-                       "installation and how the client is configured, from the "
-                       "database's own key-value store together with the "
-                       "unencrypted profile files. Includes the linked device "
+        "description": "Account and client settings for each Signal Desktop "
+                       "profile, from the items table of its database and from "
+                       "config.json and ephemeral.json. Includes the linked device "
                        "name and the time the client stored for this linked "
                        "device record.",
         "author": "@AlexisBrignoni",
         "creation_date": "2026-07-26",
-        "last_update_date": "2026-11-27",
+        "last_update_date": "2026-11-29",
         "requirements": "PyCryptodome; the Signal Safe Storage password (macOS), the "
                         "keyring secret (Linux) or the 64-character database key, for the "
                         "account fields",
         "category": "Messaging",
         "platforms": ("Windows", "macOS", "Linux"),
         "notes": "Each sql/db.sqlite in the extraction is treated as one Signal Desktop profile. "
-                 "Its key comes from the config.json under that profile's folder, and every key or "
-                 "credential supplied is tried on each profile until one authenticates its database. "
+                 "A plaintext key or encryptedKey is read only from the config.json under that "
+                 "profile's folder. Every key or credential supplied is tried on each profile until "
+                 "one authenticates its database. "
                  "Source File names the profile each row came from. A db.sqlite held again under "
                  "System/Volumes/Data or System/Volumes/Update/mnt1 with identical bytes, and an "
-                 "identical db.sqlite-wal, is read once. On signal_macos_needed copied under two "
+                 "identical db.sqlite-wal, is read once. This is in the code and its unit tests and "
+                 "was not exercised on a sample. On signal_macos_needed copied under two "
                  "users with no credential, each profile got its own Not opened row. Opening two "
                  "profiles with different keys is in the code and its unit tests and has not been "
-                 "exercised on a sample. "
-                 "Key material is reported as present or absent, never printed: "
-                 "the store also holds the account password, master key, "
-                 "profile key and storage keys, which would let the account be "
-                 "impersonated. The unencrypted profile files are reported even "
+                 "exercised on a sample. A database that opens but whose items table cannot be read "
+                 "gets its Database row and record totals and no account rows, and the reason is in "
+                 "the log. This is in the code and its unit tests and was not exercised on a sample. "
+                 "Key material is reported by item name when present. Its values are not printed. "
+                 "No row means no such item was read, which includes a database whose items table "
+                 "could not be read. The items table can hold the account password, master key, "
+                 "profile key and storage keys. config.json and ephemeral.json are reported even "
                  "when no credential is available. When an extraction holds the same "
                  "file at its own path and again under System/Volumes/Data or "
                  "System/Volumes/Update/mnt1, a value both copies hold is reported once, "
-                 "with both files in Source File." " db.sqlite-wal is staged with the database and the frames up to its last "
+                 "with both files in Source File. This is in the code and its unit tests and was "
+                 "not exercised on a Signal sample." " db.sqlite-wal is staged with the database and the frames up to its last "
                  "commit marker are decrypted over it, so that records committed only to the write-ahead log "
                  "can be read. That replay is in the code but has not been exercised on any "
                  "sample available to the author: none holds both a log and the credential "
@@ -108,7 +112,7 @@ def _read_json(path):
         return None
 
 
-def _profile_database(files_found, add):
+def _profile_database(files_found, add, relative):
     """Add the rows of one profile's database, or the reason it was not opened.
 
     Returns the path the Database row names: the database when it opened, else the
@@ -124,7 +128,14 @@ def _profile_database(files_found, add):
     add("Database", f"Opened, {note}", database_path)
 
     present_secrets = []
-    for item_id, blob in connection.execute("SELECT id, json FROM items"):
+    try:
+        items = connection.execute("SELECT id, json FROM items").fetchall()
+    # Deliberately broad: a profile without this table must not stop the others.
+    except Exception as ex:  # pylint: disable=broad-exception-caught
+        logfunc("Signal Account & Application: the items table could not be read in "
+                f"{relative(database_path)} ({ex}).")
+        items = []
+    for item_id, blob in items:
         try:
             value = json.loads(blob).get("value")
         except (ValueError, TypeError):
@@ -209,7 +220,7 @@ def signalAccount(context):
 
     sources = []
     for profile_files in signal_desktop.profiles(context, files_found):
-        row_source = _profile_database(profile_files, add)
+        row_source = _profile_database(profile_files, add, context.get_relative_path)
         if row_source and row_source not in sources:
             sources.append(row_source)
     source_path = "\n".join(sources) or source_path

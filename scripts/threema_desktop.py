@@ -212,7 +212,7 @@ def _keystorage_paths(files_found, database_path=None):
     return found
 
 
-def candidate_keys(files_found, database_path=None):
+def candidate_keys(files_found, database_path=None, relative=None):
     """Return (candidates, reason): every database key to try, as (key hex, source).
 
     A 64-character hexadecimal key supplied directly (``--threema-key``, the GUI
@@ -220,9 +220,13 @@ def candidate_keys(files_found, database_path=None):
     (``--threema-password``, or a non-hex value given to the key input) is run through
     the Argon2id KDF of keystorage.bin, and the key it unwraps is a candidate. Each
     candidate is only a candidate until it authenticates the database. When the list is
-    empty, reason says why.
+    empty, reason says why. relative, when given, turns a file path into the one the
+    report shows, so a source names which credential file or keystorage.bin it came from.
     """
     supplied_keys, supplied_passwords = _supplied_secrets()
+
+    def name(path):
+        return relative(path) if relative else os.path.basename(path)
     candidates = []
 
     def add(key_hex, source):
@@ -233,7 +237,7 @@ def candidate_keys(files_found, database_path=None):
     for candidate in files_found:
         path = str(candidate)
         if os.path.basename(path).lower() in CREDENTIAL_FILENAMES:
-            raw_candidates.append((os.path.basename(path), _read_text(path)))
+            raw_candidates.append((name(path), _read_text(path)))
     for source, value in raw_candidates:
         value = value.strip()
         if _RAW_KEY_RE.fullmatch(value):
@@ -260,7 +264,7 @@ def candidate_keys(files_found, database_path=None):
                 except threema_keystorage.ThreemaKeystorageError as exc:
                     last = str(exc)
                     continue
-                add(key.hex(), f"{source} + keystorage.bin")
+                add(key.hex(), f"{source} + {name(keystore)}")
     if candidates:
         return candidates, ""
     if last:
@@ -292,8 +296,11 @@ def explain(reason):
         logfunc(f"Threema Desktop: {reason}.")
 
 
-def open_database(path, files_found):
-    """Open one database read-only, decrypting to a temporary copy when needed."""
+def open_database(path, files_found, relative=None):
+    """Open one database read-only, decrypting to a temporary copy when needed.
+
+    relative is passed to candidate_keys, so the opening method names its files as the
+    report does."""
     if is_plaintext_sqlite(path):
         try:
             return sqlite3.connect(f"file:{get_sqlite_db_path(path)}?mode=ro", uri=True), "already decrypted"
@@ -314,7 +321,7 @@ def open_database(path, files_found):
         except sqlite3.Error:
             pass
 
-    candidates, reason = candidate_keys(files_found, path)
+    candidates, reason = candidate_keys(files_found, path, relative)
     if not candidates:
         return None, reason
 
@@ -376,7 +383,7 @@ def read_databases(context, reader, label):
     files_found = [str(path) for path in context.get_files_found()]
     output, sources = [], []
     for path in database_files(files_found):
-        db, note = open_database(path, files_found)
+        db, note = open_database(path, files_found, relative=context.get_relative_path)
         if db is None:
             explain(note)
             continue
