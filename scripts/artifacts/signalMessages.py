@@ -65,26 +65,30 @@ __artifacts_v2__ = {
     "signalAttachments": {
         "name": "Signal Attachments",
         "description": "Files shared in Signal conversations, decrypted from "
-                       "attachments.noindex. Each stored file is encrypted with "
-                       "its own key held in the database, so the files cannot be "
-                       "read without it. Each recovered file is checked against "
-                       "the message authentication code and, where the database "
-                       "recorded one, its SHA-256.",
+                       "attachments.noindex. Where the database holds a key for a "
+                       "stored file, the file is decrypted with it. A row with no "
+                       "key recorded is not read from disk here. Each recovered "
+                       "file is compared with the SHA-256 the database recorded. "
+                       "Where none is recorded, the result of the message "
+                       "authentication code is reported.",
         "author": "@AlexisBrignoni",
         "creation_date": "2026-07-26",
-        "last_update_date": "2026-11-27",
+        "last_update_date": "2026-11-29",
         "requirements": "PyCryptodome; the Signal Safe Storage password (macOS), the keyring secret (Linux) or the 64-character database key",
         "category": "Messaging",
         "platforms": ("Windows", "macOS", "Linux"),
-        "notes": "The stored plaintext is longer than the recorded size, so it "
-                 "is truncated to the size the database records. The Verified "
-                 "column reports whether the recovered bytes matched the "
-                 "SHA-256 the database holds for the original. Where no file "
-                 "was recovered it names only the causes that can be told "
-                 "apart here (no attachments folder, no key or no path in the "
-                 "database, or the file absent from disk); every other failure "
-                 "is reported as 'Could not decrypt' rather than asserting a "
-                 "single cause for all of them." " db.sqlite-wal is staged with the database and the frames up to its last "
+        "notes": "Where the decrypted bytes are longer than the recorded size, "
+                 "they are cut to that size. The Verified column holds the "
+                 "SHA-256 comparison where the database recorded a hash, the "
+                 "MAC result where it did not, and the reason where no file "
+                 "was recovered. That reason names only the causes that can be "
+                 "told apart here (no attachments folder, no key or no path in "
+                 "the database, or the file not in the extraction); every other "
+                 "failure is reported as 'Could not decrypt' rather than "
+                 "asserting a single cause for all of them. A database whose "
+                 "message_attachments table cannot be read gives no rows for "
+                 "that profile and a log line. This is in the code and its unit "
+                 "tests and was not exercised on a sample." " db.sqlite-wal is staged with the database and the frames up to its last "
                  "commit marker are decrypted over it, so that records committed only to the write-ahead log "
                  "can be read. That replay is in the code but has not been exercised on any "
                  "sample available to the author: none holds both a log and the credential "
@@ -109,12 +113,17 @@ __artifacts_v2__ = {
                        "account that sent each one and the message it targets.",
         "author": "@AlexisBrignoni",
         "creation_date": "2026-07-26",
-        "last_update_date": "2026-11-27",
+        "last_update_date": "2026-11-29",
         "requirements": "PyCryptodome; the Signal Safe Storage password (macOS), the keyring secret (Linux) or the 64-character database key",
         "category": "Messaging",
         "platforms": ("Windows", "macOS", "Linux"),
-        "notes": "A reaction is stored separately from the message it targets, "
-                 "so it survives here even where the message body is empty." " db.sqlite-wal is staged with the database and the frames up to its last "
+        "notes": "Reactions are read from the reactions table, not from the "
+                 "message row. Whether a reaction row remains after its message "
+                 "is erased was not tested. Reacted is the reaction's timestamp; "
+                 "where that is empty it is messageReceivedAt. A database whose "
+                 "reactions table cannot be read gives no rows for that profile "
+                 "and a log line. This is in the code and its unit tests and was "
+                 "not exercised on a sample." " db.sqlite-wal is staged with the database and the frames up to its last "
                  "commit marker are decrypted over it, so that records committed only to the write-ahead log "
                  "can be read. That replay is in the code but has not been exercised on any "
                  "sample available to the author: none holds both a log and the credential "
@@ -323,6 +332,7 @@ def signalAttachments(context):
 
     data_list = []
     sources = []
+    opened = 0
     for files_found in signal_desktop.profiles(context, context.get_files_found()):
         connection, note = signal_desktop.open_database(files_found, log=logfunc)
         if connection is None:
@@ -332,9 +342,7 @@ def signalAttachments(context):
 
         labels = signal_desktop.conversation_labels(connection)
         root = signal_desktop.attachments_root(files_found)
-        if not root:
-            logfunc("Signal Attachments: the extraction has no attachments.noindex folder, "
-                    "so only the database's record of each file is reported.")
+        database = context.get_relative_path(next(iter(signal_desktop.database_files(files_found)), ""))
 
         query = """SELECT messageId, conversationId, sentAt, path, localKey, size, contentType,
                           fileName, plaintextHash, width, height, duration, isViewOnce
@@ -343,9 +351,13 @@ def signalAttachments(context):
             rows = connection.execute(query).fetchall()
         # Deliberately broad: an older schema may lack this table.
         except Exception as ex:  # pylint: disable=broad-exception-caught
-            logfunc(f"Signal Attachments: message_attachments unavailable ({ex}).")
+            logfunc(f"Signal Attachments: message_attachments could not be read in {database} ({ex}).")
             connection.close()
             continue
+        opened += 1
+        if not root:
+            logfunc(f"Signal Attachments: no file under attachments.noindex was found for {database}. "
+                    "Only the database's record of each file is reported.")
         for (message_id, conversation_id, sent_at, path, local_key, size, content_type,
              file_name, plain_hash, width, height, duration, view_once) in rows:
 
@@ -389,7 +401,10 @@ def signalAttachments(context):
         connection.close()
     data_list.sort(key=lambda row: row[0] if isinstance(row[0], datetime) else _EPOCH_MIN)
     recovered = sum(1 for row in data_list if row[3])
-    logfunc(f"Signal Attachments: {len(data_list)} attachment(s), {recovered} decrypted.")
+    if not opened:
+        logfunc("Signal Attachments: no database was opened. Attachments were not read.")
+    else:
+        logfunc(f"Signal Attachments: {len(data_list)} attachment record(s), {recovered} embedded.")
     return data_headers, data_list, "\n".join(sources)
 
 
@@ -403,6 +418,7 @@ def signalReactions(context):
 
     data_list = []
     sources = []
+    opened = 0
     for files_found in signal_desktop.profiles(context, context.get_files_found()):
         connection, note = signal_desktop.open_database(files_found, log=logfunc)
         if connection is None:
@@ -420,9 +436,11 @@ def signalReactions(context):
             rows = connection.execute(query).fetchall()
         # Deliberately broad: an older schema may lack this table.
         except Exception as ex:  # pylint: disable=broad-exception-caught
-            logfunc(f"Signal Reactions: reactions table unavailable ({ex}).")
+            logfunc("Signal Reactions: the reactions table could not be read in "
+                    f"{context.get_relative_path(next(iter(signal_desktop.database_files(files_found)), ''))} ({ex}).")
             connection.close()
             continue
+        opened += 1
         for (emoji, from_id, conversation_id, target_author, target_ts,
              received_at, unread, message_id, timestamp) in rows:
             data_list.append((
@@ -440,5 +458,8 @@ def signalReactions(context):
 
         connection.close()
     data_list.sort(key=lambda row: row[0] if isinstance(row[0], datetime) else _EPOCH_MIN)
-    logfunc(f"Signal Reactions: {len(data_list)} reaction(s).")
+    if not opened:
+        logfunc("Signal Reactions: no database was opened. Reactions were not read.")
+    else:
+        logfunc(f"Signal Reactions: {len(data_list)} reaction(s).")
     return data_headers, data_list, "\n".join(sources)

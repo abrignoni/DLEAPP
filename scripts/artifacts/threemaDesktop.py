@@ -7,10 +7,10 @@ __artifacts_v2__ = {
     "threemaProfile": {
         "name": "Threema Desktop Profile",
         "description": "Threema Desktop profile and database state, including protected key-storage presence, schema version and record totals for supported tables when the database can be opened.",
-        "author": "@AlexisBrignoni, Codex", "creation_date": "2026-09-24", "last_update_date": "2026-11-27",
+        "author": "@AlexisBrignoni, Codex", "creation_date": "2026-09-24", "last_update_date": "2026-11-29",
         "requirements": "PyCryptodome; the account password (with argon2-cffi and PyNaCl) or the 64-character database key for encrypted database details", "category": "Messaging",
         "platforms": ("Windows", "macOS", "Linux"),
-        "notes": "When a password is supplied, each threema.sqlite is tried with the key that password recovers from the keystorage.bin in the database's own folder. When that folder has no keystorage.bin, every keystorage.bin found is tried. Every password or key supplied is tried until one authenticates the database. This pairing is covered by unit tests on built key storage and has not been exercised on a Threema Desktop profile. Key-storage contents and database keys are never reported. A locked database is still identified. Storage design source: https://github.com/threema-ch/threema-desktop/tree/93a6615c5567f0cf8371619dc1a5e888eed1d0b6.",
+        "notes": "When a password is supplied, each threema.sqlite is tried with the key that password recovers from the keystorage.bin in the database's own folder. When that folder has no keystorage.bin, every keystorage.bin found is tried. Every password or key supplied is tried until one authenticates the database. This pairing is covered by unit tests on built key storage and has not been exercised on a Threema Desktop profile. The Database State value names the keystorage.bin or key file whose key opened the database, by its path in the extraction; this is in the code and its unit tests and was not exercised on a Threema Desktop profile. Key-storage contents and database keys are never reported. A database that was not opened still gets a Database State row with the reason. Storage design source: https://github.com/threema-ch/threema-desktop/tree/93a6615c5567f0cf8371619dc1a5e888eed1d0b6.",
         "paths": ("*/threema.sqlite", "*/threema.sqlite-wal", "*/threema.sqlite-shm", "*/keystorage.bin", "*/threema-key.txt", "*/threema_key.txt", "*/threema-db-key.txt", "*/threema_db_key.txt"),
         "output_types": ["html", "tsv", "lava"], "artifact_icon": "user"},
     "threemaContacts": {
@@ -113,7 +113,7 @@ def threemaProfile(context):
         relative = context.get_relative_path(path)
         db, note = td.open_database(path, files_found, relative=context.get_relative_path)
         if db is None:
-            rows.append(("Database State", f"Encrypted; not opened: {note}", relative))
+            rows.append(("Database State", f"Not opened: {note}", relative))
             sources.append(path)
             continue
         rows.append(("Database State", f"Opened ({note})", relative))

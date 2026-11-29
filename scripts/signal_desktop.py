@@ -346,8 +346,8 @@ def candidate_keys(files_found):
             "Storage', and on Linux the libsecret or kwallet secret Signal stored, and it "
             "is unwrapped here. On Windows the wrapping depends on DPAPI, which is not "
             "unwrapped here: supply the already-recovered 64-character database key "
-            "instead. Provide the value via --signal-key, the Signal key button in the "
-            "GUI, or a file named signal_password.txt placed inside the extraction")
+            "instead. Provide the value via --signal-key, the Signal key field in the "
+            "window, or a file named signal_password.txt placed inside the extraction")
 
     if configs:
         return candidates, "config.json carries neither a plaintext key nor an encryptedKey"
