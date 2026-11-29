@@ -1195,14 +1195,14 @@ Imported as a module by 1 artifact module(s), whose uses of its names are not co
 | Used by | Name | Signature | First docstring line |
 | ---: | --- | --- | --- |
 | 0 | `blob_hex` | `blob_hex(value)` | Render an identifier blob without interpreting its byte order. |
-| 0 | `candidate_keys` | `candidate_keys(files_found, database_path=None)` | Return (candidates, reason): every database key to try, as (key hex, source). |
+| 0 | `candidate_keys` | `candidate_keys(files_found, database_path=None, relative=None)` | Return (candidates, reason): every database key to try, as (key hex, source). |
 | 0 | `clear_decrypted_copies` | `clear_decrypted_copies()` | Forget and delete this run's decrypted copies, so the next run decrypts afresh. |
 | 0 | `columns` | `columns(db, table)` | Return column names from a fixed internal table identifier. |
 | 0 | `database_files` | `database_files(files_found)` | Yield each main database once, excluding sidecars. |
 | 0 | `decrypt_stored_file` | `decrypt_stored_file(path, file_id, key, plaintext_size, storage_version)` | Decrypt and authenticate a version-1 Threema local file. |
 | 0 | `explain` | `explain(reason)` | Log a shared opening condition once per run. |
 | 0 | `is_plaintext_sqlite` | `is_plaintext_sqlite(path)` | (no docstring) |
-| 0 | `open_database` | `open_database(path, files_found)` | Open one database read-only, decrypting to a temporary copy when needed. |
+| 0 | `open_database` | `open_database(path, files_found, relative=None)` | Open one database read-only, decrypting to a temporary copy when needed. |
 | 0 | `optional` | `optional(db, table, names, alias='')` | Build fixed-name SELECT expressions that tolerate schema revisions. |
 | 0 | `read_databases` | `read_databases(context, reader, label)` | Run a reader against every profile database and append source provenance. |
 | 0 | `resolve_database_key` | `resolve_database_key(files_found, database_path=None)` | Return (database key hex, source) for the first candidate, or (None, reason). |
