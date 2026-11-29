@@ -578,7 +578,7 @@ def main():
         else:
             print(f'OUTPUT folder for storing {leapp.name} Profile file does not exist!\n'
                   'Run the program again.')
-            return
+            sys.exit(1)
 
     if args.load_case_data:
         case_data_filename = args.load_case_data
@@ -589,28 +589,28 @@ def main():
             except:
                 case_data_load_error = "File was not a valid case data file: invalid format"
                 print(case_data_load_error)
-                return
+                sys.exit(1)
 
         if not case_data_load_error:
             if isinstance(case_data, dict):
                 if case_data.get("leapp") != "case_data":
                     case_data_load_error = "File was not a valid case data file"
                     print(case_data_load_error)
-                    return
+                    sys.exit(1)
                 else:
                     print(f'Case Data loaded: {case_data_filename}')
                     casedata = case_data.get('case_data_values', {})
             else:
                 case_data_load_error = "File was not a valid case data file: invalid format"
                 print(case_data_load_error)
-                return
+                sys.exit(1)
 
     if args.load_profile:
         profile_filename = args.load_profile
         profile_plugins, profile_load_error = read_profile(profile_filename)
         if profile_load_error:
             print(profile_load_error)
-            return
+            sys.exit(1)
         selected_plugins = [selected_plugin for selected_plugin in available_plugins
                             if selected_plugin.name in profile_plugins]
         unknown = profile_plugins_not_found(profile_plugins, available_plugins)
@@ -629,7 +629,7 @@ def main():
                          for name, (option, _label) in APP_SECRETS.items()})
     except argparse.ArgumentError as secret_error:
         print(secret_error)
-        return
+        sys.exit(1)
 
     # File system extractions contain paths > 260 char, which causes problems
     # This fixes the problem by prefixing \\?\ on each windows path.
@@ -651,7 +651,7 @@ def main():
                                       args.bitlocker_key, look_beside=not args.no_find_members)
         except ValueError as exc:
             print(exc)
-            return
+            sys.exit(1)
         image_password = raw_input.keys
         input_path = raw_input.input_path
         # what was found beside the image given, and any image given twice
@@ -678,6 +678,8 @@ def main():
         # _lava_data.lava exists only after finalize; recording earlier is a no-op.
         lava_project_path = os.path.join(out_params.output_folder_base, lava_json_name)
         history.record_recent_run(leapp.name.lower(), leapp.version, lava_project_path)
+    else:
+        sys.exit(1)
 
 def staged_file_record(seeker, staged, file_info, hash_files):
     """(SHA-256 or None, kind) for one staged path, as _file_path_list records it.
