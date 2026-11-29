@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/DLEAPP_square.png" alt="DLEAPP" width="200">
+  <img src="scripts/_elements/logo.png" alt="DLEAPP" width="200">
 </p>
 
 # Desktop Logs, Events and Protobuf Parser

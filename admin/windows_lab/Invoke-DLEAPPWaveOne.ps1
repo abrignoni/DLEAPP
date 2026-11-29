@@ -15,7 +15,7 @@ Set-StrictMode -Version 2.0
 
 $journalScript = Join-Path $PSScriptRoot "Write-DLEAPPAction.ps1"
 if ([string]::IsNullOrWhiteSpace($KnownImagePath)) {
-    $KnownImagePath = Join-Path $PSScriptRoot "..\..\assets\DLEAPP_square.png"
+    $KnownImagePath = Join-Path $PSScriptRoot "..\..\scripts\_elements\logo.png"
 }
 $knownInputRoot = Join-Path $LabRoot "KnownInputs"
 New-DLEAPPDirectory -Path $knownInputRoot
