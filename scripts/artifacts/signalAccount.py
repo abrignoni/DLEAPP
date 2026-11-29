@@ -42,10 +42,14 @@ __artifacts_v2__ = {
                  "that opens it. Each item label follows the code that writes that item in "
                  "Signal Desktop at commit 01e59719454fec204b3f7902fb663d68419848c9 "
                  "(2026-11-19); older versions were not compared. In that source the account ACI "
-                 "and the phone number are each stored with this device's number after a dot, "
-                 "Last Contact Sync is written when a contact sync finishes, Device Created is "
-                 "the creation time the client decrypted from Signal's device list for this "
-                 "device, and Backup Tier is 200 (free) or 201 (paid). Values are shown as stored.",
+                 "and the phone number are each stored followed by a dot and this device's ID, "
+                 "Last Contact Sync is written when a contact sync finishes (a one-contact update "
+                 "writes it too), Device Created is the creation time the client decrypted from "
+                 "Signal's device list for this device, and Backup Tier 200 is named Free and 201 "
+                 "Paid; another number is reported as stored and that source gives it no name. "
+                 "The ACI, phone number and Backup Tier values are reported without splitting or "
+                 "translating them. The two time items are converted from milliseconds to UTC. "
+                 "List values are shown as JSON, cut at 500 characters.",
         "paths": (
             '*/Signal*/sql/db.sqlite*',
             '*/Signal*/config.json',
@@ -80,8 +84,11 @@ _SECRET_ITEMS = {
 
 # Items worth reporting by value, with a readable label. Each label follows the writer of
 # that item in Signal Desktop at commit 01e59719454fec204b3f7902fb663d68419848c9
-# (ts/textsecure/storage/User.dom.ts, ts/services/contactSync.preload.ts,
-# ts/textsecure/AccountManager.preload.ts, ts/types/StorageKeys.std.ts).
+# (writers in ts/textsecure/storage/User.dom.ts, ts/util/onDeviceNameChangeSync.preload.ts,
+# ts/services/contactSync.preload.ts, ts/textsecure/AccountManager.preload.ts,
+# ts/services/storageRecordOps.preload.ts, ts/textsecure/MessageReceiver.preload.ts and
+# ts/util/backupSubscriptionData.preload.ts; types in ts/types/StorageKeys.std.ts and
+# ts/services/backups/types.std.ts).
 _REPORTED_ITEMS = {
     "uuid_id": "Account ACI and Device ID (aci.device)",
     "pni": "Account Phone Number Identity (PNI)",
