@@ -124,7 +124,13 @@ def _profile_database(files_found, add):
     add("Database", f"Opened, {note}", database_path)
 
     present_secrets = []
-    for item_id, blob in connection.execute("SELECT id, json FROM items"):
+    try:
+        items = connection.execute("SELECT id, json FROM items").fetchall()
+    # Deliberately broad: a profile without this table must not stop the others.
+    except Exception as ex:  # pylint: disable=broad-exception-caught
+        logfunc(f"Signal Account: items table unavailable in {database_path} ({ex}).")
+        items = []
+    for item_id, blob in items:
         try:
             value = json.loads(blob).get("value")
         except (ValueError, TypeError):

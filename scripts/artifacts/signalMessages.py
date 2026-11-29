@@ -339,8 +339,15 @@ def signalAttachments(context):
         query = """SELECT messageId, conversationId, sentAt, path, localKey, size, contentType,
                           fileName, plaintextHash, width, height, duration, isViewOnce
                    FROM message_attachments WHERE path IS NOT NULL"""
+        try:
+            rows = connection.execute(query).fetchall()
+        # Deliberately broad: an older schema may lack this table.
+        except Exception as ex:  # pylint: disable=broad-exception-caught
+            logfunc(f"Signal Attachments: message_attachments unavailable ({ex}).")
+            connection.close()
+            continue
         for (message_id, conversation_id, sent_at, path, local_key, size, content_type,
-             file_name, plain_hash, width, height, duration, view_once) in connection.execute(query):
+             file_name, plain_hash, width, height, duration, view_once) in rows:
 
             plaintext, authenticated, matched = signal_desktop.decrypt_attachment(
                 root, path, local_key, size, verify_hash=plain_hash)
@@ -409,8 +416,15 @@ def signalReactions(context):
         query = """SELECT emoji, fromId, conversationId, targetAuthorAci, targetTimestamp,
                           messageReceivedAt, unread, messageId, timestamp
                    FROM reactions"""
+        try:
+            rows = connection.execute(query).fetchall()
+        # Deliberately broad: an older schema may lack this table.
+        except Exception as ex:  # pylint: disable=broad-exception-caught
+            logfunc(f"Signal Reactions: reactions table unavailable ({ex}).")
+            connection.close()
+            continue
         for (emoji, from_id, conversation_id, target_author, target_ts,
-             received_at, unread, message_id, timestamp) in connection.execute(query):
+             received_at, unread, message_id, timestamp) in rows:
             data_list.append((
                 signal_desktop.js_ms_to_datetime(timestamp or received_at),
                 emoji or "",

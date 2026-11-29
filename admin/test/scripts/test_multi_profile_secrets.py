@@ -5,6 +5,7 @@ because the examiner cannot tell which secret belongs to which profile.
 """
 import os
 import pathlib
+import sqlite3
 import sys
 import tempfile
 import unittest
@@ -122,6 +123,70 @@ class TestSignalProfiles(unittest.TestCase):
         self.assertIn("any of the 2 candidate keys", reason)
 
 
+class TestSignalProfileWithoutATable(unittest.TestCase):
+    """ A readable profile missing one table does not stop the later profiles. """
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()  # pylint: disable=consider-using-with
+        self.addCleanup(self._tmp.cleanup)
+        self.root = pathlib.Path(self._tmp.name)
+
+    def _database(self, user, statements):
+        path = self.root / "Users" / user / "AppData" / "Roaming" / "Signal" / "sql" / "db.sqlite"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        connection = sqlite3.connect(path)
+        for statement in statements:
+            connection.execute(statement)
+        connection.commit()
+        connection.close()
+        return str(path)
+
+    def _run(self, function, statements_a, statements_b):
+        files = [self._database("alice", statements_a), self._database("bob", statements_b)]
+
+        def opener(files_found, log=None):  # pylint: disable=unused-argument
+            database = next(iter(signal_desktop.database_files(files_found)))
+            return sqlite3.connect(database), "test"
+
+        with mock.patch.object(signal_desktop, "open_database", side_effect=opener):
+            _headers, rows, source = function.__wrapped__(FolderContext(self.root, files))
+        return rows, source, files
+
+    def test_reactions(self):
+        from scripts.artifacts import signalMessages  # pylint: disable=import-outside-toplevel
+        rows, source, files = self._run(
+            signalMessages.signalReactions, ["CREATE TABLE other (x)"],
+            ["CREATE TABLE reactions (emoji, fromId, conversationId, targetAuthorAci, "
+             "targetTimestamp, messageReceivedAt, unread, messageId, timestamp)",
+             "INSERT INTO reactions VALUES ('e', 'f', 'c', 't', 1, 2, 0, 'm', 3)"])
+        self.assertEqual([row[1] for row in rows], ["e"])
+        self.assertEqual(sorted(source.split("\n")), sorted(files))
+
+    def test_attachments(self):
+        from scripts.artifacts import signalMessages  # pylint: disable=import-outside-toplevel
+        with mock.patch.object(signal_desktop, "decrypt_attachment",
+                               return_value=(None, False, None)):
+            rows, _source, _files = self._run(
+                signalMessages.signalAttachments, ["CREATE TABLE other (x)"],
+                ["CREATE TABLE message_attachments (messageId, conversationId, sentAt, path, "
+                 "localKey, size, contentType, fileName, plaintextHash, width, height, "
+                 "duration, isViewOnce, orderInMessage)",
+                 "INSERT INTO message_attachments VALUES ('m', 'c', 1, 'ab/cd', NULL, 5, "
+                 "'image/png', 'f.png', NULL, NULL, NULL, NULL, 0, 0)"])
+        self.assertEqual([row[2] for row in rows], ["f.png"])
+
+    def test_account(self):
+        from scripts.artifacts import signalAccount  # pylint: disable=import-outside-toplevel
+        rows, _source, files = self._run(
+            signalAccount.signalAccount, ["CREATE TABLE other (x)"],
+            ["CREATE TABLE items (id, json)",
+             """INSERT INTO items VALUES ('regionCode', '{"value": "US"}')"""])
+        region = [row for row in rows if row[0] == "Region Code"]
+        self.assertEqual(len(region), 1)
+        self.assertEqual(region[0][2], str(pathlib.Path(files[1]).relative_to(self.root)))
+        self.assertEqual(sum(1 for row in rows if row[0] == "Database"), 2)
+
+
 try:
     from test_threema_keystorage import build_keystorage
     HAVE_THREEMA_DEPS = td.threema_keystorage.deps_available()
@@ -163,6 +228,19 @@ class TestThreemaProfiles(unittest.TestCase):
               build_keystorage("same", self.key_b, "BBBB2222", os.urandom(16)))
         Context.set_app_secret("threema_password", ("same",))
         self.assertEqual(td.resolve_database_key(self.files, self.db_b)[0], self.key_b.hex())
+
+    def test_the_method_names_the_keystore_that_worked(self):
+        """ With no keystore beside the database, every one is tried, and the source names
+        the path of the one that recovered the key. """
+        Context.set_app_secret("threema_password", ("other",))
+        database = write(pathlib.Path(self._tmp.name) / "carol" / "threema.sqlite")
+        context = FolderContext(self._tmp.name, self.files + [database])
+        candidates, _ = td.candidate_keys(self.files + [database], database,
+                                          context.get_relative_path)
+        self.assertEqual(candidates, [(self.key_b.hex(), "--threema-password + "
+                                       + os.path.join("bob", "data", "keystorage.bin"))])
+        self.assertEqual(td.candidate_keys(self.files, self.db_b)[0][0][1],
+                         "--threema-password + keystorage.bin")
 
     def test_several_raw_keys_are_all_candidates(self):
         Context.set_app_secret("threema", (KEY_A, KEY_B))

@@ -111,7 +111,7 @@ def threemaProfile(context):
             sources.append(path)
     for path in td.database_files(files_found):
         relative = context.get_relative_path(path)
-        db, note = td.open_database(path, files_found)
+        db, note = td.open_database(path, files_found, relative=context.get_relative_path)
         if db is None:
             rows.append(("Database State", f"Encrypted; not opened: {note}", relative))
             sources.append(path)
