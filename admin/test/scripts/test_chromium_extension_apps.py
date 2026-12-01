@@ -1,0 +1,209 @@
+"""Pin what scripts/artifacts/chromiumExtensionApps.py reports for OneTab, Tab Session Manager,
+Obsidian Web Clipper and Clipboard History Manager.
+
+Local Extension Settings and Extension State folders are written here by the minimal LevelDB log
+writer in test_chromium_extension_data.py, and the vendored ccl_leveldb reader reads them back.
+The IndexedDB artifacts are given their records directly, so these tests cover the rows built from
+records, not the vendored IndexedDB reader. Expected values are written out, never read back from
+the code.
+"""
+import contextlib
+import datetime
+import hashlib
+import importlib.util
+import json
+import pathlib
+import sys
+import tempfile
+import unittest
+from types import SimpleNamespace
+from unittest import mock
+
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(REPO_ROOT))
+
+from scripts.artifacts import chromiumExtensionApps as apps  # pylint: disable=wrong-import-position
+
+_spec = importlib.util.spec_from_file_location(
+    'extension_data_tests', pathlib.Path(__file__).with_name('test_chromium_extension_data.py'))
+_helpers = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_helpers)
+write_log = _helpers.write_log
+
+CHROME = 'Users/kd/AppData/Local/Google/Chrome/User Data/Default'
+EDGE = 'Users/kd/AppData/Local/Microsoft/Edge/User Data/Default'
+WEBVIEW = 'Users/kd/AppData/Local/Packages/Example.App_abc/LocalState/EBWebView/Default'
+CLIPPER = 'cnjifjpddelmedmihgijeibhnjfabmlf'
+CLIPBOARD = 'ombhfdknibjljckajldielimdjcomcek'
+ONETAB = 'chphlpgkkbolifaimnlloiipkdnihall'
+TSM = 'iaiomicjabeggjcfkbimgmglanimpnae'
+UTC = datetime.timezone.utc
+
+
+def _when(*parts):
+    return datetime.datetime(*parts, tzinfo=UTC)
+
+
+class ExtensionAppsTest(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = pathlib.Path(self._tmp.name)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def _files(self):
+        return sorted(str(p) for p in self.root.rglob('*') if p.is_file())
+
+    def _run(self, function, records=None):
+        context = SimpleNamespace(
+            get_files_found=self._files,
+            get_relative_path=lambda p: pathlib.Path(p).relative_to(self.root).as_posix())
+        with contextlib.ExitStack() as stack:
+            log = stack.enter_context(mock.patch.object(apps, 'logfunc'))
+            for target in ('scripts.chromium.browser_profiles.logfunc', 'scripts.macos_plists.logfunc',
+                           'scripts.artifacts.chromiumExtensionData.logfunc'):
+                stack.enter_context(mock.patch(target))
+            if records is not None:
+                stack.enter_context(mock.patch.object(apps, '_indexeddb_records',
+                                                      lambda store, name, label: records))
+            result = getattr(apps, function).__wrapped__(context)
+        headers, rows, _source = result
+        for row in rows:
+            self.assertEqual(len(row), len(headers), row)
+        return result, [call.args[0] for call in log.call_args_list]
+
+    def _settings(self, profile, extension_id, operations):
+        write_log(self.root / profile / 'Local Extension Settings' / extension_id, operations)
+
+    def _indexeddb_folder(self, profile, extension_id):
+        folder = self.root / profile / 'IndexedDB' / f'chrome-extension_{extension_id}_0.indexeddb.leveldb'
+        folder.mkdir(parents=True)
+        (folder / 'CURRENT').write_bytes(b'MANIFEST-000001\n')
+
+    def test_time_helpers(self):
+        self.assertEqual(apps._ms_time(1796131834832.0),  # pylint: disable=protected-access
+                         _when(2026, 12, 1, 13, 30, 34, 832000))
+        for value in (None, True, 0, -5, '1796131834832'):
+            self.assertEqual(apps._ms_time(value), '')  # pylint: disable=protected-access
+        self.assertEqual(apps._iso_time('2026-12-01T13:29:50.476Z'),  # pylint: disable=protected-access
+                         _when(2026, 12, 1, 13, 29, 50, 476000))
+        for value in ('', 'yesterday', '2026-12-01T13:29:50', None):
+            self.assertEqual(apps._iso_time(value), '')  # pylint: disable=protected-access
+
+    def test_onetab_rows(self):
+        self._indexeddb_folder(CHROME, ONETAB)
+        group = {'id': 'G1', 'type': 'group', 'groupType': 'window', 'createDate': 1796131834834.0,
+                 'parentIds': ['root']}
+        tab = {'id': 'T1', 'type': 'tab', 'title': 'Page one', 'url': 'http://example.test/1',
+               'createDate': 1796131834832.0, 'modifyDate': 1796131834832.0, 'parentIds': ['G1']}
+        renamed = dict(tab, title='Page one renamed', modifyDate=1796131900000.0)
+        records = [(10, True, 'G1', group), (11, True, 'T1', tab), (12, True, 'T1', dict(tab)),
+                   (13, True, 'T1', renamed), (14, True, 'T2', dict(tab, id='T2', url='http://example.test/2')),
+                   (15, False, 'T2', None), (16, False, 'root', None)]
+        (headers, rows, _source), _log = self._run('chromiumOneTabSavedTabs', records)
+        self.assertEqual(headers[7:10], ('Record', ('Sequence', 'number'), 'Item ID'))
+        self.assertEqual([(r[2], r[7], r[8], r[9]) for r in rows], [
+            ('Page one', 'Earlier value', 12, 'T1'),
+            ('Page one renamed', 'Current value', 13, 'T1'),
+            ('Page one', 'Earlier value', 14, 'T2'),
+            ('', 'Deletion', 15, 'T2'),
+        ])
+        self.assertEqual(rows[1][:2], (_when(2026, 12, 1, 13, 30, 34, 832000), _when(2026, 12, 1, 13, 31, 40)))
+        self.assertEqual(rows[0][4:7], (_when(2026, 12, 1, 13, 30, 34, 834000), 'G1', 'window'))
+        self.assertEqual(rows[0][10:], ('Google Chrome', 'Default', 'kd',
+                                        CHROME + f'/IndexedDB/chrome-extension_{ONETAB}_0.indexeddb.leveldb'))
+
+    def test_tab_session_manager_rows(self):
+        self._indexeddb_folder(CHROME, TSM)
+        tab_a = {'id': 7.0, 'title': 'A', 'url': 'http://example.test/a', 'lastAccessed': 1796131700000.5}
+        tab_b = {'id': 8.0, 'title': 'B', 'url': 'http://example.test/b', 'lastAccessed': 1796131710000.0}
+        temp1 = {'name': 'A', 'tag': ['temp'], 'date': 1796131701000.0, 'sessionStartTime': 1796131600000.0,
+                 'windows': {3.0: {7.0: tab_a}}}
+        temp2 = dict(temp1, name='B', date=1796131711000.0, windows={3.0: {7.0: tab_a, 8.0: tab_b}})
+        empty = {'name': 'nothing', 'tag': ['winClose'], 'date': 1796131720000.0, 'windows': {}}
+        records = [(20, True, 'S1', temp1), (21, True, 'S1', temp2), (22, True, 'S2', empty),
+                   (23, False, 'S2', None)]
+        (headers, rows, _source), _log = self._run('chromiumTabSessionManagerSessions', records)
+        self.assertEqual(headers[3:10], ('Tab Title', 'Tab URL', 'Session Name', 'Tags', 'Session ID', 'Window ID',
+                                         'Tab ID'))
+        self.assertEqual([(r[3], r[5], r[6], r[7], r[8], r[9], r[10], r[11]) for r in rows], [
+            ('A', 'A', 'temp', 'S1', 3, 7, 'Earlier value', 20),
+            ('A', 'B', 'temp', 'S1', 3, 7, 'Current value', 21),
+            ('B', 'B', 'temp', 'S1', 3, 8, 'Current value', 21),
+            ('', 'nothing', 'winClose', 'S2', '', '', 'Earlier value', 22),
+            ('', '', '', '', '', '', 'Deletion', 23),
+        ])
+        self.assertEqual(rows[2][:3], (_when(2026, 12, 1, 13, 28, 31), _when(2026, 12, 1, 13, 28, 30),
+                                       _when(2026, 12, 1, 13, 26, 40)))
+
+    def test_clipper_history_keeps_dropped_and_deleted_entries(self):
+        first = {'action': 'copyToClipboard', 'datetime': '2026-12-01T13:29:50.476Z', 'path': 'Clippings',
+                 'title': 'Orchard', 'url': 'http://example.test/o', 'vault': ''}
+        second = dict(first, action='saveFile', datetime='2026-12-01T13:40:00.000Z', url='http://example.test/q')
+        self._settings(CHROME, CLIPPER, [(b'history', json.dumps([first]).encode()),
+                                         (b'history', json.dumps([second, first]).encode()),
+                                         (b'history', json.dumps([second]).encode())])
+        (_headers, rows, _source), _log = self._run('chromiumObsidianClipperHistory')
+        self.assertEqual([(r[0], r[1], r[3], r[6], r[7]) for r in rows], [
+            (_when(2026, 12, 1, 13, 29, 50, 476000), 'copyToClipboard', 'http://example.test/o', 'No', 1),
+            (_when(2026, 12, 1, 13, 40), 'saveFile', 'http://example.test/q', 'Yes', 2),
+        ])
+        self._settings(EDGE, CLIPPER, [(b'history', json.dumps([first]).encode()), (b'history', None)])
+        (_headers, rows, _source), _log = self._run('chromiumObsidianClipperHistory')
+        edge = [r for r in rows if r[8] == 'Microsoft Edge']
+        self.assertEqual([r[6] for r in edge], ["No (the key's newest record is a deletion)"])
+
+    def test_clipper_highlights(self):
+        page = {'url': 'http://example.test/o', 'title': 'Orchard', 'highlights': [
+            {'id': '1796131768078_tx_0', 'content': '<p>sentence</p>', 'notes': ['n1', 'n2']},
+            {'id': 'grp_abc', 'content': '<p>word</p>', 'notes': []}]}
+        later = dict(page, highlights=page['highlights'][:1])
+        self._settings(CHROME, CLIPPER, [(b'highlights', json.dumps({page['url']: page}).encode()),
+                                         (b'highlights', json.dumps({page['url']: later}).encode())])
+        (headers, rows, _source), _log = self._run('chromiumObsidianClipperHighlights')
+        self.assertEqual(headers[3], 'Highlighted Content (HTML as stored)')
+        self.assertEqual([(r[0], r[3], r[4], r[5], r[6]) for r in rows], [
+            (_when(2026, 12, 1, 13, 29, 28, 78000), '<p>sentence</p>', 'n1 | n2', 'Yes', '1796131768078_tx_0'),
+            ('', '<p>word</p>', '', 'No', 'grp_abc'),
+        ])
+
+    def test_clipboard_entries_are_double_encoded(self):
+        entry = {'id': 'abc', 'createdAt': 1796131698905, 'copiedAt': 1796131698905, 'content': 'copied text'}
+        later = dict(entry, copiedAt=1796131800000)
+        encode = lambda value: json.dumps(json.dumps(value)).encode()  # noqa: E731
+        self._settings(CHROME, CLIPBOARD, [(b'entryIdSetentries', encode([entry])),
+                                           (b'entryIdSetentries', encode([later])),
+                                           (b'clipboardSnapshot', encode({'content': 'x'}))])
+        (_headers, rows, _source), _log = self._run('chromiumClipboardHistoryEntries')
+        self.assertEqual([(r[0], r[1], r[2], r[3], r[4], r[5]) for r in rows], [
+            (_when(2026, 12, 1, 13, 28, 18, 905000), _when(2026, 12, 1, 13, 28, 18, 905000), 'copied text',
+             'No', 'abc', 1),
+            (_when(2026, 12, 1, 13, 30), _when(2026, 12, 1, 13, 28, 18, 905000), 'copied text', 'Yes', 'abc', 2),
+        ])
+
+    def test_paste_menu_texts_survive_the_deletion(self):
+        def menu(*texts, bad=None):
+            items = [{'string_uid': 'paste', 'title': 'Paste from Clipboard History IO'},
+                     {'string_uid': 'paste/all', 'parent_uid': 'paste', 'title': 'All'}]
+            for text in texts:
+                uid = bad if bad else hashlib.sha256(text.encode()).hexdigest()
+                items.append({'string_uid': f'paste/all/{uid}', 'parent_uid': 'paste/all', 'title': text})
+            return json.dumps(items).encode()
+        key = f'{CLIPBOARD}.context_menus'.encode()
+        write_log(self.root / CHROME / 'Extension State', [
+            (key, menu('first')), (key, menu('second', 'first')), (b'other.context_menus', menu('x')),
+            (key, None)])
+        write_log(self.root / EDGE / 'Extension State', [(key, menu('typed', bad='f' * 64))])
+        write_log(self.root / WEBVIEW / 'Extension State', [(key, menu('webview'))])
+        (_headers, rows, _source), _log = self._run('chromiumClipboardHistoryPasteMenu')
+        self.assertEqual([(r[0], r[1], r[3], r[4], r[5], r[6], r[7], r[8]) for r in rows], [
+            ('first', 'all', 'Yes', 2, 1, 2, "No (the key's newest record is a deletion)", 'Google Chrome'),
+            ('second', 'all', 'Yes', 1, 2, 2, "No (the key's newest record is a deletion)", 'Google Chrome'),
+            ('typed', 'all', 'No', 1, 1, 1, 'Yes', 'Microsoft Edge'),
+        ])
+        self.assertEqual(rows[0][2], hashlib.sha256(b'first').hexdigest())
+
+
+if __name__ == '__main__':
+    unittest.main()
