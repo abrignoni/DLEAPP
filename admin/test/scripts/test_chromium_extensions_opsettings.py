@@ -1,7 +1,7 @@
 """Pin that scripts/artifacts/chromiumExtensions.py reports Opera's extensions.opsettings entries.
 
-Opera and Opera GX keep their extension entries in extensions.opsettings with the same location
-and manifest keys as extensions.settings (measured on the Opera known data). Expected values are
+On the Opera known data, Opera and Opera GX kept their extension entries in extensions.opsettings,
+with the same location and manifest keys as extensions.settings. Expected values are
 written out, never read back from the code.
 """
 import json
