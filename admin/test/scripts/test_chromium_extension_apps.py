@@ -132,7 +132,7 @@ class ExtensionAppsTest(unittest.TestCase):
             ('A', 'B', 'temp', 'S1', 3, 7, 'Current value', 21),
             ('B', 'B', 'temp', 'S1', 3, 8, 'Current value', 21),
             ('', 'nothing', 'winClose', 'S2', '', '', 'Earlier value', 22),
-            ('', '', '', '', '', '', 'Deletion', 23),
+            ('', '', '', 'S2', '', '', 'Deletion', 23),
         ])
         self.assertEqual(rows[2][:3], (_when(2026, 12, 1, 13, 28, 31), _when(2026, 12, 1, 13, 28, 30),
                                        _when(2026, 12, 1, 13, 26, 40)))
@@ -203,6 +203,42 @@ class ExtensionAppsTest(unittest.TestCase):
             ('typed', 'all', 'No', 1, 1, 1, 'Yes', 'Microsoft Edge'),
         ])
         self.assertEqual(rows[0][2], hashlib.sha256(b'first').hexdigest())
+
+
+    def test_review_fixes(self):
+        # A tab version takes the group version written at or before it.
+        self._indexeddb_folder(CHROME, ONETAB)
+        group = {'id': 'G1', 'type': 'group', 'groupType': 'window', 'createDate': 1.0}
+        tab = {'id': 'T1', 'type': 'tab', 'title': 't', 'url': 'u', 'parentIds': ['G1']}
+        records = [(1, True, 'G1', group), (2, True, 'T1', tab), (3, True, 'G1', dict(group, groupType='folder')),
+                   (4, True, 'T1', dict(tab, title='t2'))]
+        (_headers, rows, _source), _log = self._run('chromiumOneTabSavedTabs', records)
+        self.assertEqual([(r[2], r[6]) for r in rows], [('t', 'window'), ('t2', 'folder')])
+        # A highlight whose notes changed is a second row, and only the new notes are current.
+        page = {'url': 'u', 'title': 'p', 'highlights': [{'id': '1796131768078_tx_0', 'content': 'c', 'notes': []}]}
+        noted = dict(page, highlights=[dict(page['highlights'][0], notes=['n'])])
+        self._settings(CHROME, CLIPPER, [(b'highlights', json.dumps({'u': page}).encode()),
+                                         (b'highlights', json.dumps({'u': noted}).encode())])
+        (_headers, rows, _source), _log = self._run('chromiumObsidianClipperHighlights')
+        self.assertEqual([(r[4], r[5]) for r in rows], [('', 'No'), ('n', 'Yes')])
+        # A newest value that does not decode, or is JSON null, makes membership unknown.
+        entry = {'action': 'saveFile', 'datetime': '2026-12-01T13:40:00.000Z', 'url': 'u'}
+        for newest in (b'not json', b'null'):
+            self._settings(EDGE, CLIPPER, [(b'history', json.dumps([entry]).encode()), (b'history', newest)])
+            (_headers, rows, _source), _log = self._run('chromiumObsidianClipperHistory')
+            self.assertEqual([r[6] for r in rows if r[8] == 'Microsoft Edge'],
+                             ["Unknown (the key's newest value does not decode)"])
+            for path in (self.root / EDGE / 'Local Extension Settings' / CLIPPER).iterdir():
+                path.unlink()
+        # A title with a lone surrogate does not stop the artifact.
+        key = f'{CLIPBOARD}.context_menus'.encode()
+        items = [{'string_uid': 'paste/all/' + 'a' * 64, 'title': 'ok'},
+                 {'string_uid': 'paste/all/' + 'b' * 64, 'title': '\\ud800x'}]
+        raw = json.dumps(items).replace('\\\\ud800', '\\ud800').encode()
+        write_log(self.root / CHROME / 'Extension State', [(key, raw)])
+        (_headers, rows, _source), _log = self._run('chromiumClipboardHistoryPasteMenu')
+        self.assertEqual([(r[0], r[3]) for r in rows],
+                         [('ok', 'No'), ('\\ud800x', 'Unknown (the title does not encode as UTF-8)')])
 
 
 if __name__ == '__main__':

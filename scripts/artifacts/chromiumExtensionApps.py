@@ -116,7 +116,7 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Browsers",
         "platforms": ("Windows", "macOS", "Linux"),
-        "notes": "Reads the history key of the Obsidian Web Clipper extension (id cnjifjpddelmedmihgijeibhnjfabmlf) in its Local Extension Settings folder, with the LevelDB reader in scripts/vendor/ccl. The extension adds an entry with datetime (new Date().toISOString()), url, action, title, vault and path, newest first, and keeps the newest 1,000 (https://github.com/obsidianmd/obsidian-clipper/blob/048e5ba7d392b580818da71da97f0eb82d1e9207/src/utils/storage-utils.ts#L301-L328). Its code records the actions addToObsidian, saveFile, copyToClipboard, share and readerMode. Every entry found in any stored version of the key is one row, each entry once. Time is datetime read as UTC. Action (as stored) is the action name, such as copyToClipboard, saveFile or addToObsidian. In Newest Value is Yes when the entry is in the key's newest value, No when it is only in an earlier value still in the LevelDB files, and says so when the key's newest record is a deletion. First Seen Sequence is the LevelDB sequence number of the first value holding the entry. On the known data windows11_arm_chrome_ext_batch1_k1, k2 and k3_known_20261201 (Chrome 157.0.8103.51 on Windows 11, the extension installed from the Chrome Web Store, no account; k2 is k1 after Chrome's Clear browsing data, run with the dialog's default time range and boxes, not All time, k3 is k2 after the extension was removed), the clipper's Copy to clipboard was used once on a fictional page: 1 row on k1 and k2, with Time 13:29:50.476 UTC, 0.4 s before the copied text's time in Clipboard History Manager; Vault held no value on the 1 row (no Obsidian vault was set up) and Path held Clippings. Opening the clipper's reading view with its keyboard shortcut left no history entry; the source has a readerMode action (https://github.com/obsidianmd/obsidian-clipper/blob/048e5ba7d392b580818da71da97f0eb82d1e9207/src/background.ts#L528), and why none was recorded here is not established. Removal deleted the folder (k3, no row). Sequence numbers are LevelDB sequence numbers, which order the writes in the folder and are not times. Earlier values survive only until LevelDB compaction removes them (https://github.com/google/leveldb/blob/068d5ee1a3ac40dabd00d211d5013af44be55bea/doc/impl.md#L104), so their survival in a larger or older store is not established by the known data. Not read: the clipper's settings and templates in Sync Extension Settings and its domains key. Browser, Profile and User come from the path, as in the other Chromium artifacts. Source File names the folder each row came from. Only the user data folders of Google Chrome, Chromium, Microsoft Edge, Brave, Vivaldi, Opera, Opera GX and 360 Safe Browser are read, with each profile in its own folder; WebView2 and Electron app profiles and ChromeOS profiles (home/user/<hash>) are not read.",
+        "notes": "Reads the history key of the Obsidian Web Clipper extension (id cnjifjpddelmedmihgijeibhnjfabmlf) in its Local Extension Settings folder, with the LevelDB reader in scripts/vendor/ccl. The extension adds an entry with datetime (new Date().toISOString()), url, action, title, vault and path, newest first, and keeps the newest 1,000 (https://github.com/obsidianmd/obsidian-clipper/blob/048e5ba7d392b580818da71da97f0eb82d1e9207/src/utils/storage-utils.ts#L301-L328). Its code records the actions addToObsidian, saveFile, copyToClipboard, share and readerMode. Every entry found in any stored version of the key is one row, each entry once. Time is datetime read as UTC. Action (as stored) is the action name, such as copyToClipboard, saveFile or addToObsidian. In Newest Value is Yes when the entry is in the key's newest value, No when it is only in an earlier value still in the LevelDB files, says so when the key's newest record is a deletion, and is Unknown when the newest value does not decode or is not of the expected shape, so an older value is never shown as current. First Seen Sequence is the LevelDB sequence number of the first value holding the entry. On the known data windows11_arm_chrome_ext_batch1_k1, k2 and k3_known_20261201 (Chrome 157.0.8103.51 on Windows 11, the extension installed from the Chrome Web Store, no account; k2 is k1 after Chrome's Clear browsing data, run with the dialog's default time range and boxes, not All time, k3 is k2 after the extension was removed), the clipper's Copy to clipboard was used once on a fictional page: 1 row on k1 and k2, with Time 13:29:50.476 UTC, 0.4 s before the copied text's time in Clipboard History Manager; Vault held no value on the 1 row (no Obsidian vault was set up) and Path held Clippings. Opening the clipper's reading view with its keyboard shortcut left no history entry; the source has a readerMode action (https://github.com/obsidianmd/obsidian-clipper/blob/048e5ba7d392b580818da71da97f0eb82d1e9207/src/background.ts#L528), and why none was recorded here is not established. Removal deleted the folder (k3, no row). Sequence numbers are LevelDB sequence numbers, which order the writes in the folder and are not times. Earlier values survive only until LevelDB compaction removes them (https://github.com/google/leveldb/blob/068d5ee1a3ac40dabd00d211d5013af44be55bea/doc/impl.md#L104), so their survival in a larger or older store is not established by the known data. Not read: the clipper's settings and templates in Sync Extension Settings and its domains key. Browser, Profile and User come from the path, as in the other Chromium artifacts. Source File names the folder each row came from. Only the user data folders of Google Chrome, Chromium, Microsoft Edge, Brave, Vivaldi, Opera, Opera GX and 360 Safe Browser are read, with each profile in its own folder; WebView2 and Electron app profiles and ChromeOS profiles (home/user/<hash>) are not read.",
         "paths": (
             '*/AppData/Local/Google/Chrome/User Data/*/Local Extension Settings/cnjifjpddelmedmihgijeibhnjfabmlf/*',
             '*/Library/Application Support/Google/Chrome/*/Local Extension Settings/cnjifjpddelmedmihgijeibhnjfabmlf/*',
@@ -170,7 +170,7 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Browsers",
         "platforms": ("Windows", "macOS", "Linux"),
-        "notes": "Reads the highlights key of the Obsidian Web Clipper extension (id cnjifjpddelmedmihgijeibhnjfabmlf) in its Local Extension Settings folder, with the LevelDB reader in scripts/vendor/ccl: an object keyed by page URL, each holding the page url, title and a list of highlights with id, content, notes and position fields. Every highlight found in any stored version of the key is one row, each once. Highlighted Content (HTML as stored) is the content field: for a text highlight the selected fragment wrapped in a copy of its block element, for an element highlight the element's HTML, and for a merged highlight plain text (https://github.com/obsidianmd/obsidian-clipper/blob/048e5ba7d392b580818da71da97f0eb82d1e9207/src/utils/highlighter.ts#L556, same file lines 715-725 and 994). Notes lists the highlight's notes. Created is read from the highlight id when it is 13 digits, alone or followed by _tx_<n>: the clipper builds a text highlight's id from Date.now() as <milliseconds>_tx_<n> (same file lines 648 and 733), and a bare 13-digit id is the time an element was highlighted or two highlights were merged, or an imported entry's time plus its position (same file lines 558, 996 and 1165). Other ids leave Created blank. In Newest Value is Yes when the highlight is in the key's newest value and No when it is only in an earlier value still in the LevelDB files, and says so when the key's newest record is a deletion. On the known data windows11_arm_chrome_ext_batch1_k1, k2 and k3_known_20261201 (Chrome 157.0.8103.51 on Windows 11, the extension installed from the Chrome Web Store, no account; k2 is k1 after Chrome's Clear browsing data, run with the dialog's default time range and boxes, not All time, k3 is k2 after the extension was removed), two highlights were made on one fictional page, the logged sentence and a word an earlier double-click had selected: 2 rows on k1 and k2, Created 13:29:21.711 and 13:29:28.078 UTC; Notes held no value on the 2 rows (no note was written). Removal deleted the folder (k3, no row). Sequence numbers are LevelDB sequence numbers, which order the writes in the folder and are not times. Earlier values survive only until LevelDB compaction removes them (https://github.com/google/leveldb/blob/068d5ee1a3ac40dabd00d211d5013af44be55bea/doc/impl.md#L104), so their survival in a larger or older store is not established by the known data. Browser, Profile and User come from the path, as in the other Chromium artifacts. Source File names the folder each row came from. Only the user data folders of Google Chrome, Chromium, Microsoft Edge, Brave, Vivaldi, Opera, Opera GX and 360 Safe Browser are read, with each profile in its own folder; WebView2 and Electron app profiles and ChromeOS profiles (home/user/<hash>) are not read.",
+        "notes": "Reads the highlights key of the Obsidian Web Clipper extension (id cnjifjpddelmedmihgijeibhnjfabmlf) in its Local Extension Settings folder, with the LevelDB reader in scripts/vendor/ccl: an object keyed by page URL, each holding the page url, title and a list of highlights with id, content, notes and position fields. Every highlight found in any stored version of the key is one row, each once. Highlighted Content (HTML as stored) is the content field: for a text highlight the selected fragment wrapped in a copy of its block element, for an element highlight the element's HTML, and for a merged highlight plain text (https://github.com/obsidianmd/obsidian-clipper/blob/048e5ba7d392b580818da71da97f0eb82d1e9207/src/utils/highlighter.ts#L556, same file lines 715-725 and 994). Notes lists the highlight's notes. Created is read from the highlight id when it is 13 digits, alone or followed by _tx_<n>: the clipper builds a text highlight's id from Date.now() as <milliseconds>_tx_<n> (same file lines 648 and 733), and a bare 13-digit id is the time an element was highlighted or two highlights were merged, or an imported entry's time plus its position (same file lines 558, 996 and 1165). Other ids leave Created blank. In Newest Value is Yes when the highlight is in the key's newest value and No when it is only in an earlier value still in the LevelDB files, says so when the key's newest record is a deletion, and is Unknown when the newest value does not decode or is not of the expected shape, so an older value is never shown as current. On the known data windows11_arm_chrome_ext_batch1_k1, k2 and k3_known_20261201 (Chrome 157.0.8103.51 on Windows 11, the extension installed from the Chrome Web Store, no account; k2 is k1 after Chrome's Clear browsing data, run with the dialog's default time range and boxes, not All time, k3 is k2 after the extension was removed), two highlights were made on one fictional page, the logged sentence and a word an earlier double-click had selected: 2 rows on k1 and k2, Created 13:29:21.711 and 13:29:28.078 UTC; Notes held no value on the 2 rows (no note was written). Removal deleted the folder (k3, no row). Sequence numbers are LevelDB sequence numbers, which order the writes in the folder and are not times. Earlier values survive only until LevelDB compaction removes them (https://github.com/google/leveldb/blob/068d5ee1a3ac40dabd00d211d5013af44be55bea/doc/impl.md#L104), so their survival in a larger or older store is not established by the known data. Browser, Profile and User come from the path, as in the other Chromium artifacts. Source File names the folder each row came from. Only the user data folders of Google Chrome, Chromium, Microsoft Edge, Brave, Vivaldi, Opera, Opera GX and 360 Safe Browser are read, with each profile in its own folder; WebView2 and Electron app profiles and ChromeOS profiles (home/user/<hash>) are not read.",
         "paths": (
             '*/AppData/Local/Google/Chrome/User Data/*/Local Extension Settings/cnjifjpddelmedmihgijeibhnjfabmlf/*',
             '*/Library/Application Support/Google/Chrome/*/Local Extension Settings/cnjifjpddelmedmihgijeibhnjfabmlf/*',
@@ -224,7 +224,7 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Browsers",
         "platforms": ("Windows", "macOS", "Linux"),
-        "notes": "Reads the entryIdSetentries key of the Clipboard History Manager extension (id ombhfdknibjljckajldielimdjcomcek) in its Local Extension Settings folder, with the LevelDB reader in scripts/vendor/ccl; the value is JSON text holding a JSON list. With no cloud account signed in, the extension records each text copied to the clipboard as an entry with id (the SHA-256 of the text), createdAt and copiedAt (Date.now() milliseconds) and content, and when the same text is copied again it updates copiedAt only (https://github.com/ayoung19/clipboard-history/blob/2a6f7364db8e4c3e214e167e495ad3880afd7394/utils/storage.ts#L158-L172). Capture is turned on at install, and the extension reads the system clipboard every 800 ms (https://github.com/ayoung19/clipboard-history/blob/2a6f7364db8e4c3e214e167e495ad3880afd7394/utils/background.ts#L40-L56), so text copied outside the browser is recorded too; on the known data the string placed on the clipboard before install was recorded once the extension was installed. Every entry found in any stored version of the key is one row, each version of an entry once, so a text copied again appears with each Copied At still in the files. In Newest Value is Yes when the entry is in the key's newest value, No when it is only in an earlier value, and says so when the key's newest record is a deletion. On the known data windows11_arm_chrome_ext_batch1_k1, k2 and k3_known_20261201 (Chrome 157.0.8103.51 on Windows 11, the extension installed from the Chrome Web Store, no account; k2 is k1 after Chrome's Clear browsing data, run with the dialog's default time range and boxes, not All time, k3 is k2 after the extension was removed), the clipboard was set to a fictional string before install, and three marked texts and one clip were copied: 5 rows on k1 and k2 (the preset string, the three texts and the clip). Each text was copied once, so Copied At equals Created At on every row. Copied At is 0.6 to 0.8 s after the logged action for the three marked texts and 0.4 s after the clipper's history time for the clip; the preset string's Copied At is after the install. Removal deleted the folder (k3, no row); the copied texts can still be in Extension State, shown by the Clipboard History Manager Paste Menu Texts artifact. Sequence numbers are LevelDB sequence numbers, which order the writes in the folder and are not times. Earlier values survive only until LevelDB compaction removes them (https://github.com/google/leveldb/blob/068d5ee1a3ac40dabd00d211d5013af44be55bea/doc/impl.md#L104), so their survival in a larger or older store is not established by the known data. Not read: clipboardSnapshot (the last clipboard content), favorites and tags, and the extension's IndexedDB folder (its cloud client's store, which held two empty bookkeeping keys on the known data). Browser, Profile and User come from the path, as in the other Chromium artifacts. Source File names the folder each row came from. Only the user data folders of Google Chrome, Chromium, Microsoft Edge, Brave, Vivaldi, Opera, Opera GX and 360 Safe Browser are read, with each profile in its own folder; WebView2 and Electron app profiles and ChromeOS profiles (home/user/<hash>) are not read.",
+        "notes": "Reads the entryIdSetentries key of the Clipboard History Manager extension (id ombhfdknibjljckajldielimdjcomcek) in its Local Extension Settings folder, with the LevelDB reader in scripts/vendor/ccl; the value is JSON text holding a JSON list. With no cloud account signed in, the extension records each text copied to the clipboard as an entry with id (the SHA-256 of the text), createdAt and copiedAt (Date.now() milliseconds) and content, and when the same text is copied again it updates copiedAt only (https://github.com/ayoung19/clipboard-history/blob/2a6f7364db8e4c3e214e167e495ad3880afd7394/utils/storage.ts#L158-L172). Capture is turned on at install, and the extension reads the system clipboard every 800 ms (https://github.com/ayoung19/clipboard-history/blob/2a6f7364db8e4c3e214e167e495ad3880afd7394/utils/background.ts#L40-L56), so text copied outside the browser is recorded too; on the known data the string placed on the clipboard before install was recorded once the extension was installed. Every entry found in any stored version of the key is one row, each version of an entry once, so a text copied again appears with each Copied At still in the files. In Newest Value is Yes when the entry is in the key's newest value, No when it is only in an earlier value, says so when the key's newest record is a deletion, and is Unknown when the newest value does not decode or is not of the expected shape, so an older value is never shown as current. On the known data windows11_arm_chrome_ext_batch1_k1, k2 and k3_known_20261201 (Chrome 157.0.8103.51 on Windows 11, the extension installed from the Chrome Web Store, no account; k2 is k1 after Chrome's Clear browsing data, run with the dialog's default time range and boxes, not All time, k3 is k2 after the extension was removed), the clipboard was set to a fictional string before install, and three marked texts and one clip were copied: 5 rows on k1 and k2 (the preset string, the three texts and the clip). Each text was copied once, so Copied At equals Created At on every row. Copied At is 0.6 to 0.8 s after the logged action for the three marked texts and 0.4 s after the clipper's history time for the clip; the preset string's Copied At is after the install. Removal deleted the folder (k3, no row); the copied texts can still be in Extension State, shown by the Clipboard History Manager Paste Menu Texts artifact. Sequence numbers are LevelDB sequence numbers, which order the writes in the folder and are not times. Earlier values survive only until LevelDB compaction removes them (https://github.com/google/leveldb/blob/068d5ee1a3ac40dabd00d211d5013af44be55bea/doc/impl.md#L104), so their survival in a larger or older store is not established by the known data. Not read: clipboardSnapshot (the last clipboard content), favorites and tags, and the extension's IndexedDB folder (its cloud client's store, which held two empty bookkeeping keys on the known data). Browser, Profile and User come from the path, as in the other Chromium artifacts. Source File names the folder each row came from. Only the user data folders of Google Chrome, Chromium, Microsoft Edge, Brave, Vivaldi, Opera, Opera GX and 360 Safe Browser are read, with each profile in its own folder; WebView2 and Electron app profiles and ChromeOS profiles (home/user/<hash>) are not read.",
         "paths": (
             '*/AppData/Local/Google/Chrome/User Data/*/Local Extension Settings/ombhfdknibjljckajldielimdjcomcek/*',
             '*/Library/Application Support/Google/Chrome/*/Local Extension Settings/ombhfdknibjljckajldielimdjcomcek/*',
@@ -278,7 +278,7 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Browsers",
         "platforms": ("Windows", "macOS", "Linux"),
-        "notes": "Reads the Extension State folder of each Chromium-based browser profile, a LevelDB store whose keys are <extension id>.<key> (https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/extensions/browser/state_store.cc#L25-L28), with the LevelDB reader in scripts/vendor/ccl, and reports the context_menus key of the Clipboard History Manager extension (id ombhfdknibjljckajldielimdjcomcek): Chromium stores an extension's context menu items there (https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/chrome/browser/extensions/menu_manager.cc#L64-L76). The extension builds a Paste menu whose items are the newest 20 copied texts, each with the id paste/all/<entry id> and the text as its title, and up to 40 favorites under paste/favorites (https://github.com/ayoung19/clipboard-history/blob/2a6f7364db8e4c3e214e167e495ad3880afd7394/background/messages/updateContextMenus.ts#L140-L155). One row per distinct copied text and menu found in any stored version of the key. Copied Text is the item title; Menu (as stored) is all, favorites or cloud from the item id; Entry ID is the id's last part. Items under paste/tags, which also carry a copied text as title, are not read. Text Matches Entry ID is Yes when the SHA-256 of the title equals the entry id, the extension's own id for the text, which shows the title is the whole copied text; it held Yes on every known-data row. A No does not show the title was cut: cloud entries have another kind of id, and an empty text is stored as a one-space title. Records counts the stored versions holding the text, and First Sequence and Last Sequence are the LevelDB sequence numbers of the first and last. In Newest Menu is Yes when the text is in the key's newest value and says so when the key's newest record is a deletion. Chromium deletes an extension's Extension State keys when it is uninstalled and also when it is installed or updated (https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/extensions/browser/state_store.cc#L167-L180), so a deletion alone does not show that the extension was removed. On the known data windows11_arm_chrome_ext_batch1_k1, k2 and k3_known_20261201 (Chrome 157.0.8103.51 on Windows 11, the extension installed from the Chrome Web Store, no account; k2 is k1 after Chrome's Clear browsing data, run with the dialog's default time range and boxes, not All time, k3 is k2 after the extension was removed): 5 rows on k1 and k2, the same five texts as the entries artifact; on k3, after the extension was removed and its Local Extension Settings folder deleted, the 5 texts were still in the folder's earlier values behind one deletion record. The menu items hold no copy time. Sequence numbers are LevelDB sequence numbers, which order the writes in the folder and are not times. Earlier values survive only until LevelDB compaction removes them (https://github.com/google/leveldb/blob/068d5ee1a3ac40dabd00d211d5013af44be55bea/doc/impl.md#L104), so their survival in a larger or older store is not established by the known data. Browser, Profile and User come from the path, as in the other Chromium artifacts. Source File names the folder each row came from. Only the user data folders of Google Chrome, Chromium, Microsoft Edge, Brave, Vivaldi, Opera, Opera GX and 360 Safe Browser are read, with each profile in its own folder; WebView2 and Electron app profiles and ChromeOS profiles (home/user/<hash>) are not read.",
+        "notes": "Reads the Extension State folder of each Chromium-based browser profile, a LevelDB store whose keys are <extension id>.<key> (https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/extensions/browser/state_store.cc#L25-L28), with the LevelDB reader in scripts/vendor/ccl, and reports the context_menus key of the Clipboard History Manager extension (id ombhfdknibjljckajldielimdjcomcek): Chromium stores an extension's context menu items there (https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/chrome/browser/extensions/menu_manager.cc#L64-L76). The extension builds a Paste menu whose items are the newest 20 copied texts, each with the id paste/all/<entry id> and the text as its title, and up to 40 favorites under paste/favorites (https://github.com/ayoung19/clipboard-history/blob/2a6f7364db8e4c3e214e167e495ad3880afd7394/background/messages/updateContextMenus.ts#L140-L155). One row per distinct copied text and menu found in any stored version of the key. Copied Text is the item title; Menu (as stored) is all, favorites or cloud from the item id; Entry ID is the id's last part. Items under paste/tags, which also carry a copied text as title, are not read. Text Matches Entry ID is Yes when the SHA-256 of the title equals the entry id, the extension's own id for the text, which shows the title is the whole copied text; it held Yes on every known-data row. A No does not show the title was cut: cloud entries have another kind of id, and an empty text is stored as a one-space title. Records counts the stored versions holding the text, and First Sequence and Last Sequence are the LevelDB sequence numbers of the first and last. In Newest Menu is Yes when the text is in the key's newest value says so when the key's newest record is a deletion, and is Unknown when the newest value does not decode or is not of the expected shape, so an older value is never shown as current. Chromium deletes an extension's Extension State keys when it is uninstalled and also when it is installed or updated (https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/extensions/browser/state_store.cc#L167-L180), so a deletion alone does not show that the extension was removed. On the known data windows11_arm_chrome_ext_batch1_k1, k2 and k3_known_20261201 (Chrome 157.0.8103.51 on Windows 11, the extension installed from the Chrome Web Store, no account; k2 is k1 after Chrome's Clear browsing data, run with the dialog's default time range and boxes, not All time, k3 is k2 after the extension was removed): 5 rows on k1 and k2, the same five texts as the entries artifact; on k3, after the extension was removed and its Local Extension Settings folder deleted, the 5 texts were still in the folder's earlier values behind one deletion record. The menu items hold no copy time. Sequence numbers are LevelDB sequence numbers, which order the writes in the folder and are not times. Earlier values survive only until LevelDB compaction removes them (https://github.com/google/leveldb/blob/068d5ee1a3ac40dabd00d211d5013af44be55bea/doc/impl.md#L104), so their survival in a larger or older store is not established by the known data. Browser, Profile and User come from the path, as in the other Chromium artifacts. Source File names the folder each row came from. Only the user data folders of Google Chrome, Chromium, Microsoft Edge, Brave, Vivaldi, Opera, Opera GX and 360 Safe Browser are read, with each profile in its own folder; WebView2 and Electron app profiles and ChromeOS profiles (home/user/<hash>) are not read.",
         "paths": (
             '*/AppData/Local/Google/Chrome/User Data/*/Extension State/*',
             '*/Library/Application Support/Google/Chrome/*/Extension State/*',
@@ -341,6 +341,7 @@ _TAB_SESSION_MANAGER = 'iaiomicjabeggjcfkbimgmglanimpnae'
 _CLIPBOARD_HISTORY = 'ombhfdknibjljckajldielimdjcomcek'
 _OBSIDIAN_CLIPPER = 'cnjifjpddelmedmihgijeibhnjfabmlf'
 _KEY_DELETED = "No (the key's newest record is a deletion)"
+_UNKNOWN = "Unknown (the key's newest value does not decode)"
 
 
 def _settings_folder(extension_id, folder_label):
@@ -458,10 +459,10 @@ def chromiumOneTabSavedTabs(context):
         if records is None:
             continue
         sources.append(store.path)
-        groups = {}
-        for _seq, live, _key, value in records:
-            if live and isinstance(value, dict) and value.get('type') == 'group':
-                groups[value.get('id')] = value
+        group_versions = {}
+        for seq, live, key, value in records:
+            if not live or (isinstance(value, dict) and value.get('type') == 'group'):
+                group_versions.setdefault(key, []).append((seq, value if live else None))
         tab_keys = set()
         for key, versions in sorted(_versions(records).items(), key=lambda item: item[1][0][0]):
             newest_seq = versions[-1][0]
@@ -475,7 +476,10 @@ def chromiumOneTabSavedTabs(context):
                 tab_keys.add(key)
                 parents = value.get('parentIds')
                 group_id = parents[0] if isinstance(parents, list) and parents else ''
-                group = groups.get(group_id, {})
+                group = {}
+                for group_seq, group_value in group_versions.get(group_id, []):
+                    if group_seq <= seq:
+                        group = group_value or {}
                 data_list.append((_ms_time(value.get('createDate')), _ms_time(value.get('modifyDate')),
                                   value.get('title', ''), value.get('url', ''), _ms_time(group.get('createDate')),
                                   group_id, group.get('groupType', ''), _record_label(seq, newest_seq), seq, key)
@@ -501,7 +505,7 @@ def chromiumTabSessionManagerSessions(context):
             newest_seq = versions[-1][0]
             for seq, live, value in versions:
                 if not live:
-                    data_list.append(('', '', '', '', '', '', '', '', '', '', 'Deletion', seq) + row_tail(store))
+                    data_list.append(('', '', '', '', '', '', '', key, '', '', 'Deletion', seq) + row_tail(store))
                     continue
                 if not isinstance(value, dict):
                     logfunc(f'{label}: {store.relative}: session {key!r} seq {seq} is not an object')
@@ -546,14 +550,32 @@ def _json_versions(store, key_name, label, double_encoded=False):
                 decoded = json.loads(decoded)
         except ValueError as ex:
             logfunc(f'{label}: {store.relative}: {key_name} seq {seq} is not JSON ({ex})')
+            out.append((seq, None, None))
             continue
         out.append((seq, True, decoded))
     return out
 
 
-def _newest_live(versions):
-    """The newest version's value when it is live; None when the key's newest record is a deletion."""
-    return versions[-1][2] if versions and versions[-1][1] else None
+def _newest(versions, kind):
+    """(status, value) of a key's newest record: live with a value of the expected type, deleted, or unknown.
+
+    A live value that does not decode or is not of the expected type (JSON null included) is
+    unknown, so an older value is never shown as the newest one.
+    """
+    if not versions:
+        return 'unknown', None
+    _seq, live, value = versions[-1]
+    if live is False:
+        return 'deleted', None
+    if live and isinstance(value, kind):
+        return 'live', value
+    return 'unknown', None
+
+
+def _membership(found, status):
+    if status == 'live':
+        return 'Yes' if found else 'No'
+    return _KEY_DELETED if status == 'deleted' else _UNKNOWN
 
 
 @artifact_processor
@@ -567,8 +589,8 @@ def chromiumObsidianClipperHistory(context):
         if versions is None:
             continue
         sources.append(store.path)
-        newest = _newest_live(versions)
-        newest_entries = {_same(e) for e in newest} if isinstance(newest, list) else set()
+        status, newest = _newest(versions, list)
+        newest_entries = {_same(e) for e in newest} if status == 'live' else set()
         seen = set()
         for seq, live, value in versions:
             if not live:
@@ -584,10 +606,7 @@ def chromiumObsidianClipperHistory(context):
                 time = _iso_time(stored_time)
                 if stored_time and time == '':
                     logfunc(f'{label}: {store.relative}: history seq {seq} datetime {stored_time!r} does not parse')
-                if _same(entry) in newest_entries:
-                    in_newest = 'Yes'
-                else:
-                    in_newest = _KEY_DELETED if newest is None else 'No'
+                in_newest = _membership(_same(entry) in newest_entries, status)
                 data_list.append((time, entry.get('action', ''), entry.get('title', ''), entry.get('url', ''),
                                   entry.get('vault', ''), entry.get('path', ''), in_newest, seq) + row_tail(store))
     data_headers = (('Time', 'datetime'), 'Action (as stored)', 'Title', 'URL', 'Vault', 'Path', 'In Newest Value',
@@ -609,13 +628,14 @@ def chromiumObsidianClipperHighlights(context):
         if versions is None:
             continue
         sources.append(store.path)
-        newest = _newest_live(versions)
+        status, newest = _newest(versions, dict)
         newest_ids = set()
-        if isinstance(newest, dict):
+        if status == 'live':
             for page_url, page in newest.items():
                 for item in (page.get('highlights') or []) if isinstance(page, dict) else []:
                     if isinstance(item, dict):
-                        newest_ids.add((page_url, item.get('id'), _same(item.get('content'))))
+                        newest_ids.add((page_url, item.get('id'), _same(item.get('content')),
+                                        _same(item.get('notes'))))
         seen = set()
         for seq, live, value in versions:
             if not live:
@@ -629,7 +649,7 @@ def chromiumObsidianClipperHighlights(context):
                 for item in page.get('highlights') or []:
                     if not isinstance(item, dict):
                         continue
-                    ident = (page_url, item.get('id'), _same(item.get('content')))
+                    ident = (page_url, item.get('id'), _same(item.get('content')), _same(item.get('notes')))
                     if ident in seen:
                         continue
                     seen.add(ident)
@@ -637,10 +657,7 @@ def chromiumObsidianClipperHighlights(context):
                     created = _ms_time(int(match.group(1))) if match else ''
                     notes = item.get('notes')
                     notes = ' | '.join(str(n) for n in notes) if isinstance(notes, list) else str(notes or '')
-                    if ident in newest_ids:
-                        in_newest = 'Yes'
-                    else:
-                        in_newest = _KEY_DELETED if newest is None else 'No'
+                    in_newest = _membership(ident in newest_ids, status)
                     data_list.append((created, page.get('url', page_url), page.get('title', ''),
                                       item.get('content', ''), notes, in_newest, item.get('id', ''), seq)
                                      + row_tail(store))
@@ -661,8 +678,8 @@ def chromiumClipboardHistoryEntries(context):
         if versions is None:
             continue
         sources.append(store.path)
-        newest = _newest_live(versions)
-        newest_entries = {_same(e) for e in newest} if isinstance(newest, list) else set()
+        status, newest = _newest(versions, list)
+        newest_entries = {_same(e) for e in newest} if status == 'live' else set()
         seen = set()
         for seq, live, value in versions:
             if not live:
@@ -674,10 +691,7 @@ def chromiumClipboardHistoryEntries(context):
                 if not isinstance(entry, dict) or _same(entry) in seen:
                     continue
                 seen.add(_same(entry))
-                if _same(entry) in newest_entries:
-                    in_newest = 'Yes'
-                else:
-                    in_newest = _KEY_DELETED if newest is None else 'No'
+                in_newest = _membership(_same(entry) in newest_entries, status)
                 data_list.append((_ms_time(entry.get('copiedAt')), _ms_time(entry.get('createdAt')),
                                   entry.get('content', ''), in_newest, entry.get('id', ''), seq) + row_tail(store))
     data_headers = (('Copied At', 'datetime'), ('Created At', 'datetime'), 'Content', 'In Newest Value',
@@ -703,6 +717,7 @@ def chromiumClipboardHistoryPasteMenu(context):
             continue
         sources.append(store.path)
         newest_seq, newest_deleted, _value = versions[-1]
+        newest_read = newest_deleted
         texts = {}
         newest_items = set()
         for seq, deleted, value in versions:
@@ -713,7 +728,12 @@ def chromiumClipboardHistoryPasteMenu(context):
             except ValueError as ex:
                 logfunc(f'{label}: {store.relative}: context_menus seq {seq} is not JSON ({ex})')
                 continue
-            for item in items if isinstance(items, list) else []:
+            if not isinstance(items, list):
+                logfunc(f'{label}: {store.relative}: context_menus seq {seq} is not a list')
+                continue
+            if seq == newest_seq:
+                newest_read = True
+            for item in items:
                 if not isinstance(item, dict):
                     continue
                 match = _PASTE_ITEM.fullmatch(str(item.get('string_uid', '')))
@@ -726,9 +746,17 @@ def chromiumClipboardHistoryPasteMenu(context):
                 if seq == newest_seq:
                     newest_items.add(ident)
         for (entry_id, text, menu), (count, first, last) in sorted(texts.items(), key=lambda item: item[1][1]):
-            matches = 'Yes' if hashlib.sha256(text.encode('utf-8')).hexdigest() == entry_id else 'No'
+            try:
+                matches = 'Yes' if hashlib.sha256(text.encode('utf-8')).hexdigest() == entry_id else 'No'
+            except UnicodeEncodeError:
+                # A lone surrogate from an escaped JSON title cannot be hashed as the extension did.
+                logfunc(f'{label}: {store.relative}: a menu title does not encode as UTF-8; shown escaped')
+                matches = 'Unknown (the title does not encode as UTF-8)'
+                text = text.encode('utf-8', 'backslashreplace').decode('utf-8')
             if newest_deleted:
                 in_newest = _KEY_DELETED
+            elif not newest_read:
+                in_newest = _UNKNOWN
             else:
                 in_newest = 'Yes' if (entry_id, text, menu) in newest_items else 'No'
             data_list.append((text, menu, entry_id, matches, count, first, last, in_newest) + row_tail(store))
