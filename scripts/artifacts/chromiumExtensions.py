@@ -2,13 +2,14 @@ __artifacts_v2__ = {
     "chromiumExtensions": {
         "name": "Chromium Extensions",
         "description": "Extension entries that record an install location, other than the browser's own "
-                       "components, from the extensions.settings dictionary in the Preferences and "
+                       "components, from the extensions.settings dictionary (extensions.opsettings for Opera "
+                       "and Opera GX) in the Preferences and "
                        "Secure Preferences files of Google Chrome, Microsoft Edge, Brave, Vivaldi, Opera "
                        "and Chromium profiles, with the stored manifest name and version, install "
                        "location, install times, state and disable reasons.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-23",
-        "last_update_date": "2026-09-27",
+        "last_update_date": "2026-12-01",
         "requirements": "none",
         "category": "Browsers",
         "platforms": ("Windows", "macOS", "Linux"),
@@ -16,7 +17,12 @@ __artifacts_v2__ = {
                  "(https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/extensions/browser/pref_names.h#L70-L72) "
                  "of each Chromium-based browser profile's Preferences and Secure Preferences files; one "
                  "row per file and extension id, so an extension listed in both files has two rows, and "
-                 "Preferences File names the file. An entry with no location is not reported. An entry "
+                 "Preferences File names the file. Opera and Opera GX keep their entries in extensions.opsettings "
+                 "instead, with the same location and manifest keys: on the Opera known data "
+                 "(windows11_arm_operagx_360se_known_20261107 and windows11_arm_opera_360_cache_known_20261120) "
+                 "every Opera and Opera GX entry was there and extensions.settings held none, and no Opera source "
+                 "was found for it; that dictionary is read for every browser, and its rows show "
+                 "(extensions.opsettings) after the file name. An entry with no location is not reported. An entry "
                  "whose location is COMPONENT (5) or EXTERNAL_COMPONENT (10) is not reported either: the "
                  "source describes those as parts of the browser itself "
                  "(https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/extensions/common/mojom/manifest.mojom#L30-L32 "
@@ -119,7 +125,7 @@ __artifacts_v2__ = {
                  " /mnt/lg/cmn_data, is read as the user data folder of a browser named webOS webbrowser (field"
                  " mapped from a private sample); which app writes it is not established, and User is blank for it,"
                  " since it sits in no home folder."
-                 " Opera GX and 360 Safe Browser are read from their Windows user data folders, AppData/Roaming/Opera Software/Opera GX Stable and AppData/Roaming/360se6/User Data; on the known data windows11_arm_operagx_360se_known_20261107 (Opera GX 139.0.6053.42 and 360 Safe Browser 16.1.2000.64 on Windows 11, each opened three local test pages) this artifact gave 0 rows for Opera GX and 2 for 360 Safe Browser.",
+                 " Opera GX and 360 Safe Browser are read from their Windows user data folders, AppData/Roaming/Opera Software/Opera GX Stable and AppData/Roaming/360se6/User Data; on the known data windows11_arm_operagx_360se_known_20261107 (Opera GX 139.0.6053.42 and 360 Safe Browser 16.1.2000.64 on Windows 11, each opened three local test pages) this artifact gave 6 rows for Opera GX, all from extensions.opsettings, and 2 for 360 Safe Browser, and on windows11_arm_opera_360_cache_known_20261120 it gave 6 for Opera GX, 4 for Opera (Opera 140.0.6074.36) and none for 360 Safe Browser; before extensions.opsettings was read it gave none for either.",
         "paths": (
             '*/AppData/Local/Google/Chrome/User Data/*/Preferences*',
             '*/Library/Application Support/Google/Chrome/*/Preferences*',
@@ -187,7 +193,9 @@ __artifacts_v2__ = {
             "szechuan_win10": "Windows 10 2004 build 19041 | 0 rows (no member matches the declared paths)",
             "dleapp_macos_bigsur": "macOS 11.2.1 build 20D74 | 0 rows (no member matches the declared paths)",
             "ubuntu2604_arm64_chromium": "Ubuntu 26.04 LTS aarch64, Chromium 153.0.8010.47 (snap) and 154.0.8037.57 (Flatpak) | 0 rows (the matched files held nothing this artifact reports)",
-            "windows11_arm_operagx_360se_known_20261107": "Windows 11 build 26200 (ARM64), Opera GX 139.0.6053.42 and 360 Safe Browser 16.1.2000.64 | 2 rows",
+            "windows11_arm_operagx_360se_known_20261107": "Windows 11 build 26200 (ARM64), Opera GX 139.0.6053.42 and 360 Safe Browser 16.1.2000.64 | 8 rows",
+            "windows11_arm_opera_360_cache_known_20261120": "Windows 11 build 26200 (ARM64), Opera 140.0.6074.36, Opera GX 139.0.6053.63 and 360 Safe Browser 16.1.2000.64 | 10 rows",
+            "windows11_arm_chrome_extensions_k3_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 2 rows",
         },
     },
 }
@@ -265,29 +273,15 @@ def chromiumExtensions(context):
             logfunc(f'Chromium Extensions: could not read {store.relative}: {ex}')
             continue
         extensions = document.get('extensions') if isinstance(document, dict) else None
-        settings = extensions.get('settings') if isinstance(extensions, dict) else None
         sources.append(store.path)
-        if not isinstance(settings, dict):
-            continue
         components = 0
-        for extension_id in sorted(settings):
-            entry = settings[extension_id]
-            if not isinstance(entry, dict) or entry.get('location') is None:
-                continue
-            if entry.get('location') in _COMPONENT_LOCATIONS:
-                components += 1
-                continue
-            manifest = entry.get('manifest') if isinstance(entry.get('manifest'), dict) else {}
-            data_list.append((webkit_time(entry.get('install_time')),
-                              webkit_time(entry.get('first_install_time')),
-                              webkit_time(entry.get('last_update_time')), extension_id,
-                              manifest.get('name', ''), manifest.get('version', ''),
-                              enum_label(_LOCATIONS, entry.get('location')),
-                              _yes_no(entry.get('from_webstore')),
-                              _yes_no(entry.get('was_installed_by_default')),
-                              enum_label(_STATES, entry.get('state')),
-                              _disable_reasons(entry.get('disable_reasons')), store.name)
-                             + row_tail(store))
+        # Opera and Opera GX keep their entries in extensions.opsettings, with the same
+        # location and manifest keys (measured on the Opera known data), not in settings.
+        for dictionary, file_label in (('settings', store.name),
+                                       ('opsettings', f'{store.name} (extensions.opsettings)')):
+            settings = extensions.get(dictionary) if isinstance(extensions, dict) else None
+            if isinstance(settings, dict):
+                components += _report(settings, file_label, store, data_list)
         if components:
             logfunc(f'Chromium Extensions: {components} component entries in '
                     f'{store.relative} not reported')
@@ -297,3 +291,27 @@ def chromiumExtensions(context):
                     'Disable Reasons', 'Preferences File', 'Browser', 'Profile', 'User',
                     'Source File')
     return data_headers, data_list, '\n'.join(sources)
+
+
+def _report(settings, file_label, store, data_list):
+    """Append a row per reported entry of one settings dictionary; return the component count."""
+    components = 0
+    for extension_id in sorted(settings):
+        entry = settings[extension_id]
+        if not isinstance(entry, dict) or entry.get('location') is None:
+            continue
+        if entry.get('location') in _COMPONENT_LOCATIONS:
+            components += 1
+            continue
+        manifest = entry.get('manifest') if isinstance(entry.get('manifest'), dict) else {}
+        data_list.append((webkit_time(entry.get('install_time')),
+                          webkit_time(entry.get('first_install_time')),
+                          webkit_time(entry.get('last_update_time')), extension_id,
+                          manifest.get('name', ''), manifest.get('version', ''),
+                          enum_label(_LOCATIONS, entry.get('location')),
+                          _yes_no(entry.get('from_webstore')),
+                          _yes_no(entry.get('was_installed_by_default')),
+                          enum_label(_STATES, entry.get('state')),
+                          _disable_reasons(entry.get('disable_reasons')), file_label)
+                         + row_tail(store))
+    return components
