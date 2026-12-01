@@ -265,6 +265,15 @@ class ExtensionDataTest(unittest.TestCase):
         (_headers, rows, _source), _log = self._run('chromiumExtensionDataWithoutInstallRecord')
         self.assertEqual(rows[0][2], 'Yes')
 
+    def test_preferences_in_an_unexpected_shape_are_not_read(self):
+        write_log(self.root / CHROME / 'Local Extension Settings' / OTHER, [(b'k', b'1')])
+        self._prefs(CHROME, {}, plain={})
+        (self.root / CHROME / 'Preferences').write_text(json.dumps({'extensions': {'settings': []}}),
+                                                       encoding='utf-8')
+        (_headers, rows, _source), log = self._run('chromiumExtensionDataWithoutInstallRecord')
+        self.assertEqual(rows[0][1], 'Secure Preferences: no entry; Preferences: not read')
+        self.assertTrue(any('not in the expected shape' in line for line in log))
+
     def test_profile_without_preferences(self):
         write_log(self.root / CHROME / 'Local Extension Settings' / OTHER, [(b'k', b'1')])
         (_headers, rows, _source), _log = self._run('chromiumExtensionDataWithoutInstallRecord')
