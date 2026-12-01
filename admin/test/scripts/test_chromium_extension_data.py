@@ -252,6 +252,19 @@ class ExtensionDataTest(unittest.TestCase):
         write_log(folder, [(b'activeTab', b'{}', 5), (b'activeTab', b'{}', 5), (b'activeTab', b'{}', 6)])
         self.assertEqual([r[0] for r in ext._records(folder)], [5, 6])  # pylint: disable=protected-access
 
+    def test_only_the_package_manifest_counts(self):
+        nested = self.root / CHROME / 'Extensions' / OTHER / '1.0_0' / 'lib' / 'manifest.json'
+        nested.parent.mkdir(parents=True)
+        nested.write_text('{}')
+        write_log(self.root / CHROME / 'Local Extension Settings' / OTHER, [(b'k', b'1')])
+        self._prefs(CHROME, {}, plain={})
+        (_headers, rows, _source), _log = self._run('chromiumExtensionDataWithoutInstallRecord')
+        self.assertEqual(rows[0][2], 'No')
+        package = self.root / CHROME / 'Extensions' / OTHER / '1.0_0' / 'manifest.json'
+        package.write_text('{}')
+        (_headers, rows, _source), _log = self._run('chromiumExtensionDataWithoutInstallRecord')
+        self.assertEqual(rows[0][2], 'Yes')
+
     def test_profile_without_preferences(self):
         write_log(self.root / CHROME / 'Local Extension Settings' / OTHER, [(b'k', b'1')])
         (_headers, rows, _source), _log = self._run('chromiumExtensionDataWithoutInstallRecord')
