@@ -326,5 +326,14 @@ class ExtensionAppsTest(unittest.TestCase):
         self.assertEqual([(r[2], r[5]) for r in rows], [('Old title', 'No'), ('New title', 'Yes')])
 
 
+    def test_sessions_sort_by_first_write(self):
+        self._indexeddb_folder(CHROME, TSM)
+        a = {'name': 'A', 'tag': ['temp'], 'date': 1.0, 'windows': {}}
+        b = {'name': 'B', 'tag': ['winClose'], 'date': 2.0, 'windows': {}}
+        records = [(20, True, 'SA', a), (21, True, 'SB', b), (22, True, 'SA', dict(a))]
+        (_headers, rows, _source), _log = self._run('chromiumTabSessionManagerSessions', records)
+        self.assertEqual([(r[7], r[11]) for r in rows], [('SA', 22), ('SB', 21)])
+
+
 if __name__ == '__main__':
     unittest.main()

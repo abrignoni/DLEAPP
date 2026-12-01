@@ -550,7 +550,10 @@ def chromiumTabSessionManagerSessions(context):
             continue
         records, unsure = read
         sources.append(store.path)
-        for key, versions in sorted(_versions(records).items(), key=lambda item: item[1][0][0]):
+        first_written = {}
+        for seq, _live, key, _value in records:
+            first_written.setdefault(key, seq)
+        for key, versions in sorted(_versions(records).items(), key=lambda item, first=first_written: first[item[0]]):
             newest_seq = versions[-1][0]
             for seq, live, value in versions:
                 if not live:
