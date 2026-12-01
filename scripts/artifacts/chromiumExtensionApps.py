@@ -399,6 +399,15 @@ def _whole(value):
     return value
 
 
+def _cell(value):
+    """A stored value as a report cell: text and numbers as stored, anything else as JSON text."""
+    if value is None:
+        return ''
+    if isinstance(value, (str, int, float)) and not isinstance(value, bool):
+        return value
+    return _same(value)
+
+
 def _same(value):
     return json.dumps(value, sort_keys=True, default=str)
 
@@ -484,27 +493,42 @@ def chromiumOneTabSavedTabs(context):
         for seq, live, key, value in records:
             if not live or (isinstance(value, dict) and value.get('type') == 'group'):
                 group_versions.setdefault(key, []).append((seq, value if live else None))
-        tab_keys = set()
-        for key, versions in sorted(_versions(records).items(), key=lambda item: item[1][0][0]):
-            newest_seq = versions[-1][0]
-            for seq, live, value in versions:
+        by_key = {}
+        for seq, live, key, value in records:
+            by_key.setdefault(key, []).append((seq, live, value))
+        for key, raw in sorted(by_key.items(), key=lambda item: item[1][0][0]):
+            # Resolve each tab write's group at its own sequence, then show a write once when it and
+            # its group match the write before it.
+            versions = []
+            is_tab = False
+            for seq, live, value in raw:
                 if not live:
-                    if key in tab_keys:
-                        data_list.append(('', '', '', '', '', '', '', 'Deletion', seq, key) + row_tail(store))
+                    versions.append((seq, False, None, '', {}))
                     continue
                 if not isinstance(value, dict) or value.get('type') != 'tab':
                     continue
-                tab_keys.add(key)
+                is_tab = True
                 parents = value.get('parentIds')
                 group_id = parents[0] if isinstance(parents, list) and parents else ''
                 group = {}
                 for group_seq, group_value in group_versions.get(group_id, []):
                     if group_seq <= seq:
                         group = group_value or {}
+                if versions and versions[-1][1] and _same((versions[-1][2], versions[-1][4])) == _same((value, group)):
+                    versions[-1] = (seq, True, value, group_id, group)
+                else:
+                    versions.append((seq, True, value, group_id, group))
+            if not is_tab:
+                continue
+            newest_seq = raw[-1][0]
+            for seq, live, value, group_id, group in versions:
+                if not live:
+                    data_list.append(('', '', '', '', '', '', '', 'Deletion', seq, key) + row_tail(store))
+                    continue
                 data_list.append((_ms_time(value.get('createDate')), _ms_time(value.get('modifyDate')),
                                   value.get('title', ''), value.get('url', ''), _ms_time(group.get('createDate')),
-                                  group_id, group.get('groupType', ''), _record_label(seq, newest_seq, key in unsure), seq, key)
-                                 + row_tail(store))
+                                  group_id, group.get('groupType', ''), _record_label(seq, newest_seq, key in unsure),
+                                  seq, key) + row_tail(store))
     data_headers = (('Created', 'datetime'), ('Modified', 'datetime'), 'Title', 'URL', ('Group Created', 'datetime'),
                     'Group ID', 'Group Type (as stored)', 'Record', ('Sequence', 'number'), 'Item ID', 'Browser',
                     'Profile', 'User', 'Source File')
@@ -661,7 +685,7 @@ def chromiumObsidianClipperHighlights(context):
                     break
                 for item in page_items:
                     if isinstance(item, dict):
-                        newest_ids.add((page_url, item.get('id'), _same(item.get('content')),
+                        newest_ids.add((page_url, _same(item.get('id')), _same(item.get('content')),
                                         _same(item.get('notes'))))
         seen = set()
         for seq, live, value in versions:
@@ -678,7 +702,7 @@ def chromiumObsidianClipperHighlights(context):
                 for item in page_items:
                     if not isinstance(item, dict):
                         continue
-                    ident = (page_url, item.get('id'), _same(item.get('content')), _same(item.get('notes')))
+                    ident = (page_url, _same(item.get('id')), _same(item.get('content')), _same(item.get('notes')))
                     if ident in seen:
                         continue
                     seen.add(ident)
@@ -688,7 +712,7 @@ def chromiumObsidianClipperHighlights(context):
                     notes = ' | '.join(str(n) for n in notes) if isinstance(notes, list) else str(notes or '')
                     in_newest = _membership(ident in newest_ids, status)
                     data_list.append((created, page.get('url', page_url), page.get('title', ''),
-                                      item.get('content', ''), notes, in_newest, item.get('id', ''), seq)
+                                      _cell(item.get('content')), notes, in_newest, _cell(item.get('id')), seq)
                                      + row_tail(store))
     data_headers = (('Created', 'datetime'), 'Page URL', 'Page Title', 'Highlighted Content (HTML as stored)',
                     'Notes', 'In Newest Value', 'Highlight ID', ('First Seen Sequence', 'number'), 'Browser',

@@ -290,5 +290,23 @@ class ExtensionAppsTest(unittest.TestCase):
         self.assertEqual([(r[0], r[4]) for r in rows], [('dup', 1)])
 
 
+    def test_fourth_review_fixes(self):
+        # An unchanged tab written again after its group changed keeps both group pairings.
+        self._indexeddb_folder(CHROME, ONETAB)
+        group = {'id': 'G1', 'type': 'group', 'groupType': 'window', 'createDate': 1.0}
+        tab = {'id': 'T1', 'type': 'tab', 'title': 't', 'url': 'u', 'parentIds': ['G1']}
+        records = [(1, True, 'G1', group), (2, True, 'T1', tab), (3, True, 'G1', dict(group, groupType='folder')),
+                   (4, True, 'T1', dict(tab)), (5, True, 'T1', dict(tab))]
+        (_headers, rows, _source), _log = self._run('chromiumOneTabSavedTabs', records)
+        self.assertEqual([(r[6], r[7], r[8]) for r in rows], [('window', 'Earlier value', 2),
+                                                              ('folder', 'Current value', 5)])
+        # A highlight id that is a list does not stop the artifact.
+        page = {'u': {'url': 'u', 'title': 'p', 'highlights': [{'id': [1], 'content': 'c', 'notes': []},
+                                                               {'id': 'ok', 'content': 'd', 'notes': []}]}}
+        self._settings(CHROME, CLIPPER, [(b'highlights', json.dumps(page).encode())])
+        (_headers, rows, _source), _log = self._run('chromiumObsidianClipperHighlights')
+        self.assertEqual([(r[3], r[5], r[6]) for r in rows], [('c', 'Yes', '[1]'), ('d', 'Yes', 'ok')])
+
+
 if __name__ == '__main__':
     unittest.main()
