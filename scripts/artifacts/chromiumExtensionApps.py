@@ -386,7 +386,10 @@ def _iso_time(value):
         return ''
     if parsed.tzinfo is None:
         return ''
-    return parsed.astimezone(datetime.timezone.utc)
+    try:
+        return parsed.astimezone(datetime.timezone.utc)
+    except OverflowError:
+        return ''
 
 
 def _whole(value):
@@ -651,7 +654,12 @@ def chromiumObsidianClipperHighlights(context):
         newest_ids = set()
         if status == 'live':
             for page_url, page in newest.items():
-                for item in (page.get('highlights') or []) if isinstance(page, dict) else []:
+                page_items = page.get('highlights') if isinstance(page, dict) else None
+                if not isinstance(page_items, list):
+                    # The newest value cannot say which highlights it holds.
+                    status = 'unknown'
+                    break
+                for item in page_items:
                     if isinstance(item, dict):
                         newest_ids.add((page_url, item.get('id'), _same(item.get('content')),
                                         _same(item.get('notes'))))
@@ -663,9 +671,11 @@ def chromiumObsidianClipperHighlights(context):
                 logfunc(f'{label}: {store.relative}: highlights seq {seq} is not an object')
                 continue
             for page_url, page in value.items():
-                if not isinstance(page, dict):
+                page_items = page.get('highlights') if isinstance(page, dict) else None
+                if not isinstance(page_items, list):
+                    logfunc(f'{label}: {store.relative}: highlights seq {seq} page {page_url!r} has no list of highlights')
                     continue
-                for item in page.get('highlights') or []:
+                for item in page_items:
                     if not isinstance(item, dict):
                         continue
                     ident = (page_url, item.get('id'), _same(item.get('content')), _same(item.get('notes')))
@@ -752,6 +762,7 @@ def chromiumClipboardHistoryPasteMenu(context):
                 continue
             if seq == newest_seq:
                 newest_read = True
+            counted = set()
             for item in items:
                 if not isinstance(item, dict):
                     continue
@@ -759,6 +770,9 @@ def chromiumClipboardHistoryPasteMenu(context):
                 if not match or not isinstance(item.get('title'), str):
                     continue
                 ident = (match.group(2), item['title'], match.group(1))
+                if ident in counted:
+                    continue
+                counted.add(ident)
                 group = texts.setdefault(ident, [0, seq, seq])
                 group[0] += 1
                 group[2] = seq

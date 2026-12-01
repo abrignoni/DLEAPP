@@ -271,5 +271,24 @@ class ExtensionAppsTest(unittest.TestCase):
         self.assertEqual([(r[0], r[7]) for r in rows], [('\\ud800x', 'Yes')])
 
 
+    def test_third_review_fixes(self):
+        # A time that parses but overflows on conversion to UTC is blank, not fatal.
+        self.assertEqual(apps._iso_time('0001-01-01T00:00:00+01:00'), '')  # pylint: disable=protected-access
+        # A page whose highlights field is not a list is skipped, and an older good value still gives rows.
+        good = {'u': {'url': 'u', 'title': 'p', 'highlights': [{'id': 'x', 'content': 'c', 'notes': []}]}}
+        bad = {'u': {'url': 'u', 'title': 'p', 'highlights': 5}}
+        self._settings(CHROME, CLIPPER, [(b'highlights', json.dumps(good).encode()),
+                                         (b'highlights', json.dumps(bad).encode())])
+        (_headers, rows, _source), _log = self._run('chromiumObsidianClipperHighlights')
+        self.assertEqual([(r[3], r[5]) for r in rows], [('c', "Unknown (the key's newest value does not decode)")])
+        # One text twice in one stored menu counts as one version.
+        uid = hashlib.sha256(b'dup').hexdigest()
+        item = {'string_uid': f'paste/all/{uid}', 'title': 'dup'}
+        write_log(self.root / CHROME / 'Extension State',
+                  [(f'{CLIPBOARD}.context_menus'.encode(), json.dumps([item, item]).encode())])
+        (_headers, rows, _source), _log = self._run('chromiumClipboardHistoryPasteMenu')
+        self.assertEqual([(r[0], r[4]) for r in rows], [('dup', 1)])
+
+
 if __name__ == '__main__':
     unittest.main()
