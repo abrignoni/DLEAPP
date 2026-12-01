@@ -121,7 +121,8 @@ class ExtensionDataTest(unittest.TestCase):
     def test_grammarly_active_tab_versions(self):
         self._grammarly(CHROME)
         (headers, rows, _source), _log = self._run('chromiumGrammarlyActiveTab')
-        self.assertEqual(headers[:5], (('Sequence', 'number'), 'Record', 'URL', 'Tab ID', 'Window ID'))
+        self.assertEqual(headers[:5], (('Sequence', 'number'), 'Record', 'URL', 'id (as stored)',
+                                       'windowId (as stored)'))
         self.assertEqual([row[:5] for row in rows], [
             (1, 'Earlier value', 'https://example.com/', 7, 3),
             (3, 'Earlier value', 'https://example.org/', 7, 3),
