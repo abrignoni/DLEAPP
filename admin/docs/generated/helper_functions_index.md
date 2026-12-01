@@ -19,8 +19,8 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 
 | Used by | Name | Signature | First docstring line |
 | ---: | --- | --- | --- |
-| 434 | `artifact_processor` | `artifact_processor(func)` | (no docstring) |
-| 360 | `logfunc` | `logfunc(message='')` | (no docstring) |
+| 435 | `artifact_processor` | `artifact_processor(func)` | (no docstring) |
+| 361 | `logfunc` | `logfunc(message='')` | (no docstring) |
 | 43 | `open_sqlite_db_readonly` | `open_sqlite_db_readonly(path)` | Opens a sqlite db in read-only mode, so original db (and -wal/journal are intact) |
 | 34 | `get_sqlite_db_records` | `get_sqlite_db_records(path, query, attach_query=None)` | Run a query and return all its rows as a list, [] when it fails. |
 | 28 | `does_table_exist_in_db` | `does_table_exist_in_db(path, table_name)` | Checks if a table with specified name exists in an sqlite db |
@@ -111,7 +111,7 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | 47 | `user_from_path` | `user_from_path(path)` | The folder name after Users in a path, 'root' under private/var/root, or ''. |
 | 46 | `fold_view_rows` | `fold_view_rows(rows)` | rows with a record held by several volume views of one file reported once. |
 | 24 | `load_plist` | `load_plist(path)` | The parsed plist at path, or None when it cannot be read as one. |
-| 17 | `canonical_relative` | `canonical_relative(relative)` | A path inside the extraction with every System/Volumes/Data/ and |
+| 18 | `canonical_relative` | `canonical_relative(relative)` | A path inside the extraction with every System/Volumes/Data/ and |
 | 17 | `mac_absolute_utc` | `mac_absolute_utc(seconds)` | Seconds since 2001-01-01 UTC as an aware datetime, or '' when not a number. |
 | 11 | `as_utc` | `as_utc(value)` | A plist date (naive, UTC in plistlib) as an aware datetime, or ''. |
 | 7 | `resolve_keyed_archive` | `resolve_keyed_archive(archive, root='root')` | The object graph of an NSKeyedArchiver plist, resolved from $top[root]. |
@@ -164,14 +164,14 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 
 | Used by | Name | Signature | First docstring line |
 | ---: | --- | --- | --- |
+| 18 | `row_tail` | `row_tail(store)` | The columns every Chromium row ends with: browser, profile, user and source file. |
 | 18 | `webkit_time` | `webkit_time(value)` | A Chromium time, microseconds since 1601-01-01 UTC, as a datetime. |
-| 17 | `row_tail` | `row_tail(store)` | The columns every Chromium row ends with: browser, profile, user and source file. |
-| 15 | `profile_stores` | `profile_stores(context, names, label='')` | The staged files that are one of `names` in a browser profile. |
+| 16 | `profile_stores` | `profile_stores(context, names, label='')` | The staged files that are one of `names` in a browser profile. |
 | 13 | `open_store` | `open_store(store, label)` | Open a SQLite store read only. Returns a connection, or None when it cannot be read. |
 | 12 | `table_columns` | `table_columns(db, table)` | The column names of `table`, or an empty set when it does not exist. |
 | 8 | `enum_label` | `enum_label(names, value)` | 'NAME (n)' for a stored enum value, 'unknown (n)' when the value is not in `names`. |
 | 6 | `select_list` | `select_list(present, wanted, prefix='')` | A SELECT list naming each wanted column, with NULL for any the table lacks. |
-| 3 | `locate` | `locate(relative_path)` | Browser, profile, user and store name of one path inside an extraction. |
+| 4 | `locate` | `locate(relative_path)` | Browser, profile, user and store name of one path inside an extraction. |
 | 3 | `page_transition` | `page_transition(value)` | Core type and qualifier names of a stored ui::PageTransition value. |
 | 2 | `unix_time` | `unix_time(value)` | Seconds since 1970-01-01 UTC as a datetime; '' for missing, zero or out of range. |
 
@@ -273,6 +273,21 @@ Imported as a module by 7 artifact module(s), whose uses of its names are not co
 | 0 | class `StorageRecord` | `StorageRecord(origin, key, value, sequence, state, source)` | One version of one Local Storage key. |
 | | `StorageRecord.is_live` | property | True when this is not a deletion tombstone. |
 
+## `scripts.chromium.web_storage`
+
+`scripts/chromium/web_storage.py`
+
+| Used by | Name | Signature | First docstring line |
+| ---: | --- | --- | --- |
+| 7 | `profile_folders` | `profile_folders(context, store_name, label='')` | The located Store of each `store_name` folder (LOCAL_STORAGE, SERVICE_WORKER) a browser profile holds. |
+| 3 | `is_deleted` | `is_deleted(state)` | (no docstring) |
+| 3 | `newest_versions` | `newest_versions(folder)` | (newest {key: (seq, state, value)}, earlier {key: [(seq, value)] of live puts}, records read). |
+| 3 | `split_storage_key` | `split_storage_key(serialized)` | (origin, top-level site, other attributes) of a serialized StorageKey. |
+| 2 | class `ProtoError` | | A value that does not decode as the message it is read as. |
+| 1 | `proto_fields` | `proto_fields(data)` | {field number: last value} of one encoded message: an int for a varint, bytes otherwise. |
+| 1 | `proto_items` | `proto_items(data)` | (field number, value) for every field of one encoded message, in order, repeated fields included. |
+| 1 | `signed64` | `signed64(value)` | An int64 field, written as a 64-bit varint, as a signed number. |
+
 ## `scripts.ese_rows`
 
 `scripts/ese_rows.py`
@@ -291,21 +306,6 @@ Imported as a module by 7 artifact module(s), whose uses of its names are not co
 | 0 | class `TableRows` | `TableRows(database, table_name, cap=5000000, long_value_columns=None)` | Iterate the records of one table; `deleted` and `unreadable` count what was skipped. |
 | | `TableRows.summary` | `summary(self)` | A run-log sentence for what was skipped, or '' when nothing was. |
 | 0 | `tagged_items` | `tagged_items(data, flags_always)` | {column id: (header byte, value bytes)} of a record's tagged columns. |
-
-## `scripts.chromium.web_storage`
-
-`scripts/chromium/web_storage.py`
-
-| Used by | Name | Signature | First docstring line |
-| ---: | --- | --- | --- |
-| 6 | `profile_folders` | `profile_folders(context, store_name, label='')` | The located Store of each `store_name` folder (LOCAL_STORAGE, SERVICE_WORKER) a browser profile holds. |
-| 3 | `is_deleted` | `is_deleted(state)` | (no docstring) |
-| 3 | `newest_versions` | `newest_versions(folder)` | (newest {key: (seq, state, value)}, earlier {key: [(seq, value)] of live puts}, records read). |
-| 3 | `split_storage_key` | `split_storage_key(serialized)` | (origin, top-level site, other attributes) of a serialized StorageKey. |
-| 2 | class `ProtoError` | | A value that does not decode as the message it is read as. |
-| 1 | `proto_fields` | `proto_fields(data)` | {field number: last value} of one encoded message: an int for a varint, bytes otherwise. |
-| 1 | `proto_items` | `proto_items(data)` | (field number, value) for every field of one encoded message, in order, repeated fields included. |
-| 1 | `signed64` | `signed64(value)` | An int64 field, written as a 64-bit varint, as a signed number. |
 
 ## `scripts.windows_ntfs`
 
@@ -1308,9 +1308,9 @@ artifact modules importing any one name from it, or the module itself.
 | ---: | --- | --- |
 | 8 | `scripts.vendor.dpapiprobe` | vendored or generated |
 | 5 | `scripts.vendor.impacket_ese` | vendored or generated |
+| 4 | `scripts.vendor.ccl.ccl_leveldb` | vendored or generated |
 | 3 | `scripts.ccl.indexeddb_to_json` | vendored or generated |
 | 3 | `scripts.vendor.ccl.ccl_chromium_indexeddb` | vendored or generated |
-| 3 | `scripts.vendor.ccl.ccl_leveldb` | vendored or generated |
 | 2 | `scripts.ccl.wire_assets` | vendored or generated |
 | 1 | `scripts.artifacts.macosSpotlightStore` | artifact module |
 | 1 | `scripts.artifacts.macosWebKitLocalStorage` | artifact module |
