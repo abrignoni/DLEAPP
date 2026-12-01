@@ -316,5 +316,15 @@ class ExtensionAppsTest(unittest.TestCase):
         self.assertTrue(any('parent id that is not text' in line for line in log))
 
 
+    def test_page_title_change_is_a_new_row(self):
+        item = {'id': 'x', 'content': 'c', 'notes': []}
+        first = {'u': {'url': 'u', 'title': 'Old title', 'highlights': [item]}}
+        second = {'u': {'url': 'u', 'title': 'New title', 'highlights': [item]}}
+        self._settings(CHROME, CLIPPER, [(b'highlights', json.dumps(first).encode()),
+                                         (b'highlights', json.dumps(second).encode())])
+        (_headers, rows, _source), _log = self._run('chromiumObsidianClipperHighlights')
+        self.assertEqual([(r[2], r[5]) for r in rows], [('Old title', 'No'), ('New title', 'Yes')])
+
+
 if __name__ == '__main__':
     unittest.main()
