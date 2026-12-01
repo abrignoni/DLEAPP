@@ -370,5 +370,21 @@ class ExtensionAppsTest(unittest.TestCase):
         self.assertEqual([(r[1], r[2], r[3]) for r in rows], [('cloud', '\\ud800', 'No')])
 
 
+    def test_twelfth_review_fixes(self):
+        # Maps mixing number and text keys compare without stopping the artifact.
+        self._indexeddb_folder(CHROME, TSM)
+        session = {'name': 'A', 'tag': ['temp'], 'date': 1.0, 'windows': {3.0: {7.0: {'id': 7.0, 'url': 'u'}},
+                                                                         'note': 'x'}}
+        (_headers, rows, _source), _log = self._run('chromiumTabSessionManagerSessions',
+                                                    [(1, True, 'S1', session), (2, True, 'S1', dict(session))])
+        self.assertEqual([(r[4], r[10], r[11]) for r in rows], [('u', 'Current value', 2)])
+        # A deletion before the item's first tab write is not reported as a tab deletion.
+        self._indexeddb_folder(CHROME, ONETAB)
+        tab = {'id': 'T1', 'type': 'tab', 'title': 't', 'url': 'u', 'parentIds': ['G1']}
+        (_headers, rows, _source), _log = self._run('chromiumOneTabSavedTabs',
+                                                    [(1, False, 'T1', None), (2, True, 'T1', tab)])
+        self.assertEqual([(r[7], r[8]) for r in rows], [('Current value', 2)])
+
+
 if __name__ == '__main__':
     unittest.main()

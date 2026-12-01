@@ -411,8 +411,22 @@ def _cell(value):
     return _same(value)
 
 
+def _canonical(value):
+    """A JSON-ready form of a decoded value whose map keys keep their type, so maps mixing number and
+    text keys (JavaScript objects can) still compare."""
+    if isinstance(value, dict):
+        return ['map', sorted(([type(k).__name__, str(k)], _canonical(v)) for k, v in value.items())]
+    if isinstance(value, (list, tuple)):
+        return ['list', [_canonical(v) for v in value]]
+    return [type(value).__name__, value if isinstance(value, (str, int, float, bool)) or value is None else str(value)]
+
+
 def _same(value):
-    return json.dumps(value, sort_keys=True, default=str)
+    """A stable text form of a decoded value, for comparing versions and for showing it."""
+    try:
+        return json.dumps(value, sort_keys=True, default=str)
+    except TypeError:
+        return json.dumps(_canonical(value))
 
 
 def _indexeddb_records(store, database_name, object_store, label):
@@ -504,13 +518,19 @@ def chromiumOneTabSavedTabs(context):
             # its group match the write before it.
             versions = []
             is_tab = False
+            previous_tab = False
             for seq, live, value in raw:
                 if not live:
-                    versions.append((seq, False, None, '', {}))
+                    # A deletion is a tab deletion only when the write just before it held a tab.
+                    if previous_tab:
+                        versions.append((seq, False, None, '', {}))
+                    previous_tab = False
                     continue
                 if not isinstance(value, dict) or value.get('type') != 'tab':
+                    previous_tab = False
                     continue
                 is_tab = True
+                previous_tab = True
                 parents = value.get('parentIds')
                 group_id = parents[0] if isinstance(parents, list) and parents else ''
                 if not isinstance(group_id, str):
