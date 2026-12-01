@@ -2,7 +2,7 @@
 
 | folder | what it holds | expected values written by |
 | --- | --- | --- |
-| `extension_state_k3` | the Extension State LevelDB folder (000003.log, CURRENT, MANIFEST-000001) of Google Chrome 157.0.8103.51's Default profile after Video DownloadHelper was installed, used on five test pages and removed: 13 writes of `lmjnegcaeklhafolokijcfjliaokphfk.context_menus` and the deletion of that key, sequence numbers 1 to 14 | ccl_leveldb as vendored in scripts/vendor/ccl, and Python's json, read by hand before the tests were written |
+| `extension_state_k3` | the Extension State LevelDB folder (000003.log, CURRENT, MANIFEST-000001) of Google Chrome 157.0.8103.51's Default profile after Video DownloadHelper was installed, present while five test pages were loaded, and removed: 13 writes of `lmjnegcaeklhafolokijcfjliaokphfk.context_menus` and the deletion of that key, sequence numbers 1 to 14 | ccl_leveldb as vendored in scripts/vendor/ccl, and Python's json, read by hand before the tests were written |
 
 `extension_state_k3` is taken unchanged from the known data `windows11_arm_chrome_extensions_k3_known_20261201`
 (zip member `Users/kd/AppData/Local/Google/Chrome/User Data/Default/Extension State/`), made on a lab VM with

@@ -120,8 +120,10 @@ class ExtensionDataTest(unittest.TestCase):
         self._extension_state(CHROME)
         self._prefs(CHROME, {})
         (headers, rows, source), _log = self._run('chromiumExtensionContextMenus')
-        self.assertEqual(headers[2:9], ('Shown Item Titles', 'Hidden Item Titles', 'Menu Items',
-                                        'Records', 'First Sequence', 'Last Sequence', 'Current'))
+        self.assertEqual(headers[2:9], ('Shown Item Titles', 'Hidden Item Titles',
+                                        ('Menu Items', 'number'), ('Records', 'number'),
+                                        ('First Sequence', 'number'), ('Last Sequence', 'number'),
+                                        'Current'))
         self.assertEqual([row[2:9] for row in rows], [
             ('Video Download Helper | No Media', 'n/a (x12)', 14, 11, 1, 13, 'No'),
             ('Video Download Helper | Download: | Welcome - Video Download Helper.mp4',
@@ -139,7 +141,7 @@ class ExtensionDataTest(unittest.TestCase):
     def test_grammarly_active_tab_versions(self):
         self._grammarly(CHROME)
         (headers, rows, _source), _log = self._run('chromiumGrammarlyActiveTab')
-        self.assertEqual(headers[:5], ('Sequence', 'Record', 'URL', 'Tab ID', 'Window ID'))
+        self.assertEqual(headers[:5], (('Sequence', 'number'), 'Record', 'URL', 'Tab ID', 'Window ID'))
         self.assertEqual([row[:5] for row in rows], [
             (1, 'Earlier value', 'https://example.com/', 7, 3),
             (3, 'Earlier value', 'https://example.org/', 7, 3),
@@ -151,7 +153,7 @@ class ExtensionDataTest(unittest.TestCase):
         self._prefs(CHROME, {GRAMMARLY: {'location': 1, 'manifest': {'name': 'Grammarly'}}})
         (headers, rows, _source), _log = self._run('chromiumExtensionStorageKeys')
         self.assertEqual(headers[:7], ('Extension ID', 'Extension Name', 'Store', 'Key',
-                                       'Newest Record', 'Earlier Values',
+                                       'Newest Record', ('Earlier Values', 'number'),
                                        ('Value Size (bytes)', 'number')))
         self.assertEqual([row[:7] for row in rows], [
             (GRAMMARLY, 'Grammarly', 'Local Extension Settings', 'activeTab', 'Live', 2, 35),
