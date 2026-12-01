@@ -308,5 +308,13 @@ class ExtensionAppsTest(unittest.TestCase):
         self.assertEqual([(r[3], r[5], r[6]) for r in rows], [('c', 'Yes', '[1]'), ('d', 'Yes', 'ok')])
 
 
+    def test_parent_id_of_another_shape(self):
+        self._indexeddb_folder(CHROME, ONETAB)
+        tab = {'id': 'T1', 'type': 'tab', 'title': 't', 'url': 'u', 'parentIds': [{'x': 1}]}
+        (_headers, rows, _source), log = self._run('chromiumOneTabSavedTabs', [(1, True, 'T1', tab)])
+        self.assertEqual([(r[2], r[5], r[6]) for r in rows], [('t', '{"x": 1}', '')])
+        self.assertTrue(any('parent id that is not text' in line for line in log))
+
+
 if __name__ == '__main__':
     unittest.main()
