@@ -52,11 +52,14 @@ def _masked(data):
 def write_log(folder, operations):
     """Write a LevelDB folder holding one .log of single-entry batches.
 
-    operations: [(key bytes, value bytes or None for a deletion)], sequence numbers from 1.
+    operations: [(key bytes, value bytes or None for a deletion[, sequence number])]; without one
+    the sequence number is the operation's position, from 1.
     """
     folder.mkdir(parents=True, exist_ok=True)
     out = bytearray()
-    for seq, (key, value) in enumerate(operations, start=1):
+    for position, operation in enumerate(operations, start=1):
+        key, value = operation[:2]
+        seq = operation[2] if len(operation) > 2 else position
         batch = struct.pack('<QI', seq, 1)
         if value is None:
             batch += b'\x00' + _varint(len(key)) + key
@@ -232,6 +235,22 @@ class ExtensionDataTest(unittest.TestCase):
         row = next(r for r in rows if r[0] == OTHER)
         self.assertEqual(row[1:3], ('Secure Preferences: no entry; Preferences: not read', 'Yes'))
         self.assertIn(str(manifest), source.split('\n'))
+
+    def test_second_review_fixes(self):
+        # An id in both settings (empty) and opsettings (with a location) has an install record.
+        write_log(self.root / CHROME / 'Local Extension Settings' / OTHER, [(b'k', b'1')])
+        (self.root / CHROME / 'Secure Preferences').write_text(json.dumps({'extensions': {
+            'settings': {OTHER: {}},
+            'opsettings': {OTHER: {'location': 1, 'manifest': {'name': 'Kept'}}}}}),
+            encoding='utf-8')
+        (_headers, rows, _source), _log = self._run('chromiumExtensionDataWithoutInstallRecord')
+        self.assertEqual(rows, [])
+        (_headers, rows, _source), _log = self._run('chromiumExtensionStorageKeys')
+        self.assertEqual([(row[0], row[1]) for row in rows], [(OTHER, 'Kept')])
+        # The same write read twice (same sequence, key and value) is one record.
+        folder = self.root / 'dup'
+        write_log(folder, [(b'activeTab', b'{}', 5), (b'activeTab', b'{}', 5), (b'activeTab', b'{}', 6)])
+        self.assertEqual([r[0] for r in ext._records(folder)], [5, 6])  # pylint: disable=protected-access
 
     def test_profile_without_preferences(self):
         write_log(self.root / CHROME / 'Local Extension Settings' / OTHER, [(b'k', b'1')])
