@@ -834,7 +834,7 @@ def chromiumClipboardHistoryPasteMenu(context):
                 in_newest = _UNKNOWN
             else:
                 in_newest = 'Yes' if (entry_id, text, menu) in newest_items else 'No'
-            data_list.append((shown, menu, entry_id, matches, count, first, last, in_newest) + row_tail(store))
+            data_list.append((shown, menu, _cell(entry_id), matches, count, first, last, in_newest) + row_tail(store))
     data_headers = ('Copied Text', 'Menu (as stored)', ('Entry ID', 'hash'), 'Text Matches Entry ID',
                     ('Records', 'number'), ('First Sequence', 'number'), ('Last Sequence', 'number'),
                     'In Newest Menu', 'Browser', 'Profile', 'User', 'Source File')

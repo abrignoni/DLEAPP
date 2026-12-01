@@ -363,5 +363,12 @@ class ExtensionAppsTest(unittest.TestCase):
                           ('', '', 'Deletion', 'a\\ud800')])
 
 
+    def test_entry_id_with_a_lone_surrogate_is_shown_escaped(self):
+        raw = json.dumps([{'string_uid': 'paste/cloud/X', 'title': 't'}]).replace('/X', '/\\ud800').encode()
+        write_log(self.root / CHROME / 'Extension State', [(f'{CLIPBOARD}.context_menus'.encode(), raw)])
+        (_headers, rows, _source), _log = self._run('chromiumClipboardHistoryPasteMenu')
+        self.assertEqual([(r[1], r[2], r[3]) for r in rows], [('cloud', '\\ud800', 'No')])
+
+
 if __name__ == '__main__':
     unittest.main()
