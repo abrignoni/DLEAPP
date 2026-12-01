@@ -118,50 +118,15 @@ class ExtensionDataTest(unittest.TestCase):
             (b'gone', None),
         ])
 
-    # Extension State from the k3 known data: 13 context_menus writes, then the uninstall deletion.
-    def test_context_menus_from_known_data(self):
-        self._extension_state(CHROME)
-        self._prefs(CHROME, {})
-        (headers, rows, source), _log = self._run('chromiumExtensionContextMenus')
-        self.assertEqual(headers[2:9], ('Shown Item Titles', 'Hidden Item Titles',
-                                        ('Menu Items', 'number'), ('Records', 'number'),
-                                        ('First Sequence', 'number'), ('Last Sequence', 'number'),
-                                        'Current'))
-        self.assertEqual([row[2:9] for row in rows], [
-            ('Video Download Helper | No Media', 'n/a (x12)', 14, 11, 1, 13, 'No'),
-            ('Video Download Helper | Download: | Welcome - Video Download Helper.mp4',
-             'n/a (x11)', 14, 1, 2, 2, 'No'),
-            ('Video Download Helper | No Media', 'Welcome - Video Download Helper.mp4 | n/a (x11)',
-             14, 1, 3, 3, 'No'),
-            ('(deletion record)', '', '', 1, 14, 14, 'Yes'),
-        ])
-        self.assertTrue(all(row[0] == VDH and row[1] == '' for row in rows))
-        self.assertEqual(rows[0][9:12], ('Google Chrome', 'Default', 'kd'))
-        self.assertEqual(rows[0][12], CHROME + '/Extension State')
-        self.assertEqual(source.split('\n'), [str(self.root / CHROME / 'Secure Preferences'),
-                                              str(self.root / CHROME / 'Extension State')])
-
     def test_grammarly_active_tab_versions(self):
         self._grammarly(CHROME)
         (headers, rows, _source), _log = self._run('chromiumGrammarlyActiveTab')
-        self.assertEqual(headers[:5], (('Sequence', 'number'), 'Record', 'URL', 'Tab ID', 'Window ID'))
+        self.assertEqual(headers[:5], (('Sequence', 'number'), 'Record', 'URL', 'id (as stored)',
+                                       'windowId (as stored)'))
         self.assertEqual([row[:5] for row in rows], [
             (1, 'Earlier value', 'https://example.com/', 7, 3),
             (3, 'Earlier value', 'https://example.org/', 7, 3),
             (4, 'Current value', '', 7, 3),
-        ])
-
-    def test_storage_keys_count_earlier_values_and_report_no_value(self):
-        self._grammarly(CHROME)
-        self._prefs(CHROME, {GRAMMARLY: {'location': 1, 'manifest': {'name': 'Grammarly'}}})
-        (headers, rows, _source), _log = self._run('chromiumExtensionStorageKeys')
-        self.assertEqual(headers[:7], ('Extension ID', 'Extension Name', 'Store', 'Key',
-                                       'Newest Record', ('Earlier Values', 'number'),
-                                       ('Value Size (bytes)', 'number')))
-        self.assertEqual([row[:7] for row in rows], [
-            (GRAMMARLY, 'Grammarly', 'Local Extension Settings', 'activeTab', 'Live', 2, 35),
-            (GRAMMARLY, 'Grammarly', 'Local Extension Settings', 'gone', 'Deleted', 1, ''),
-            (GRAMMARLY, 'Grammarly', 'Local Extension Settings', 'version', 'Live', 0, 6),
         ])
 
     def test_data_without_install_record(self):
@@ -189,9 +154,9 @@ class ExtensionDataTest(unittest.TestCase):
         self._extension_state('System/Volumes/Data/' + MAC_CHROME)
         self._extension_state(EDGE)
         self._extension_state(WEBVIEW)
-        (_headers, rows, _source), _log = self._run('chromiumExtensionContextMenus')
-        self.assertEqual(len(rows), 8)
-        self.assertEqual(sorted({row[9] for row in rows}), ['Google Chrome', 'Microsoft Edge'])
+        (_headers, rows, _source), _log = self._run('chromiumExtensionDataWithoutInstallRecord')
+        self.assertEqual(sorted((row[0], row[4]) for row in rows),
+                         [(VDH, 'Google Chrome'), (VDH, 'Microsoft Edge')])
 
     def test_opera_opsettings_counts_as_an_install_record(self):
         # Opera keeps its entries in extensions.opsettings (measured on the Opera known data).
@@ -204,19 +169,8 @@ class ExtensionDataTest(unittest.TestCase):
             encoding='utf-8')
         (_headers, rows, _source), _log = self._run('chromiumExtensionDataWithoutInstallRecord')
         self.assertEqual([row[0] for row in rows], [VDH])
-        (_headers, rows, _source), _log = self._run('chromiumExtensionStorageKeys')
-        self.assertEqual(sorted((row[0], row[1]) for row in rows),
-                         [(OTHER, 'Opera thing'), (VDH, '')])
 
-    def test_review_fixes(self):
-        # Two title lists that render alike stay two rows.
-        state = self.root / CHROME / 'Extension State'
-        menu = lambda titles: json.dumps([{'title': t} for t in titles]).encode()  # noqa: E731
-        write_log(state, [(f'{VDH}.context_menus'.encode(), menu(['A | B', 'C'])),
-                          (f'{VDH}.context_menus'.encode(), menu(['A', 'B | C']))])
-        (_headers, rows, _source), _log = self._run('chromiumExtensionContextMenus')
-        self.assertEqual([(row[2], row[5], row[6]) for row in rows],
-                         [('A | B | C', 1, 1), ('A | B | C', 1, 2)])
+    def test_undecodable_active_tab_and_unread_preferences(self):
         # An activeTab value that is not a JSON object is not shown as a URL.
         write_log(self.root / CHROME / 'Local Extension Settings' / GRAMMARLY,
                   [(b'activeTab', b'not json'), (b'activeTab', b'[1, 2]')])
@@ -245,8 +199,6 @@ class ExtensionDataTest(unittest.TestCase):
             encoding='utf-8')
         (_headers, rows, _source), _log = self._run('chromiumExtensionDataWithoutInstallRecord')
         self.assertEqual(rows, [])
-        (_headers, rows, _source), _log = self._run('chromiumExtensionStorageKeys')
-        self.assertEqual([(row[0], row[1]) for row in rows], [(OTHER, 'Kept')])
         # The same write read twice (same sequence, key and value) is one record.
         folder = self.root / 'dup'
         write_log(folder, [(b'activeTab', b'{}', 5), (b'activeTab', b'{}', 5), (b'activeTab', b'{}', 6)])
@@ -274,14 +226,7 @@ class ExtensionDataTest(unittest.TestCase):
         self.assertEqual(rows[0][1], 'Secure Preferences: no entry; Preferences: not read')
         self.assertTrue(any('not in the expected shape' in line for line in log))
 
-    def test_fifth_review_fixes(self):
-        # A deletion between two writes is its own row, in sequence order.
-        key = f'{VDH}.context_menus'.encode()
-        menu = json.dumps([{'title': 'A'}]).encode()
-        write_log(self.root / CHROME / 'Extension State', [(key, menu), (key, None), (key, menu)])
-        (_headers, rows, _source), _log = self._run('chromiumExtensionContextMenus')
-        self.assertEqual([(row[2], row[5], row[6], row[7], row[8]) for row in rows],
-                         [('A', 2, 1, 3, 'Yes'), ('(deletion record)', 1, 2, 2, 'No')])
+    def test_active_tab_fields_of_the_wrong_type(self):
         # activeTab fields of the wrong type are left blank and logged.
         write_log(self.root / CHROME / 'Local Extension Settings' / GRAMMARLY,
                   [(b'activeTab', json.dumps({'id': [1], 'url': {'a': 1}, 'windowId': True}).encode())])
@@ -294,16 +239,6 @@ class ExtensionDataTest(unittest.TestCase):
         (_headers, rows, _source), _log = self._run('chromiumExtensionDataWithoutInstallRecord')
         self.assertEqual(rows[0][1], 'no Preferences or Secure Preferences file read for this profile')
 
-    def test_menu_titles_helpers(self):
-        value = json.dumps([{'title': 'A'}, {'title': 'n/a', 'visible': False},
-                            {'title': 'n/a', 'visible': False}, {'type': 'separator'},
-                            {'title': 'B', 'visible': True}]).encode()
-        shown, hidden, items = ext._menu_titles(value, 'w', 'l')  # pylint: disable=protected-access
-        self.assertEqual((shown, hidden, items), (('A', 'B'), ('n/a', 'n/a'), 5))
-        self.assertEqual((ext._collapse(shown), ext._collapse(hidden)), ('A | B', 'n/a (x2)'))  # pylint: disable=protected-access
-        with mock.patch.object(ext, 'logfunc'):
-            self.assertIsNone(ext._menu_titles(b'{"a": 1}', 'w', 'l'))  # pylint: disable=protected-access
-            self.assertIsNone(ext._menu_titles(b'not json', 'w', 'l'))  # pylint: disable=protected-access
 
 
 if __name__ == '__main__':
