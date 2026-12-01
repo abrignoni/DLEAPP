@@ -127,3 +127,5 @@ samples.json
 # Personal Claude Code context, not shared with the team
 CLAUDE.local.md
 .claude/settings.local.json
+# LevelDB log files are fixture data for the Chromium extension tests
+!admin/test/data/chromium_extensions/**/*.log
