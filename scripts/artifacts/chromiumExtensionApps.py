@@ -403,7 +403,10 @@ def _cell(value):
     """A stored value as a report cell: text and numbers as stored, anything else as JSON text."""
     if value is None:
         return ''
-    if isinstance(value, (str, int, float)) and not isinstance(value, bool):
+    if isinstance(value, str):
+        # A lone surrogate (from an escaped JSON string) is shown escaped so the report can be written.
+        return value.encode('utf-8', 'backslashreplace').decode('utf-8')
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
         return value
     return _same(value)
 
@@ -659,8 +662,8 @@ def chromiumObsidianClipperHistory(context):
                 if stored_time and time == '':
                     logfunc(f'{label}: {store.relative}: history seq {seq} datetime {stored_time!r} does not parse')
                 in_newest = _membership(_same(entry) in newest_entries, status)
-                data_list.append((time, entry.get('action', ''), entry.get('title', ''), entry.get('url', ''),
-                                  entry.get('vault', ''), entry.get('path', ''), in_newest, seq) + row_tail(store))
+                data_list.append((time, _cell(entry.get('action')), _cell(entry.get('title')), _cell(entry.get('url')),
+                                  _cell(entry.get('vault')), _cell(entry.get('path')), in_newest, seq) + row_tail(store))
     data_headers = (('Time', 'datetime'), 'Action (as stored)', 'Title', 'URL', 'Vault', 'Path', 'In Newest Value',
                     ('First Seen Sequence', 'number'), 'Browser', 'Profile', 'User', 'Source File')
     return data_headers, data_list, '\n'.join(sources)
@@ -718,8 +721,8 @@ def chromiumObsidianClipperHighlights(context):
                     notes = item.get('notes')
                     notes = ' | '.join(str(n) for n in notes) if isinstance(notes, list) else str(notes or '')
                     in_newest = _membership(ident in newest_ids, status)
-                    data_list.append((created, page.get('url', page_url), page.get('title', ''),
-                                      _cell(item.get('content')), notes, in_newest, _cell(item.get('id')), seq)
+                    data_list.append((created, _cell(page.get('url', page_url)), _cell(page.get('title')),
+                                      _cell(item.get('content')), _cell(notes), in_newest, _cell(item.get('id')), seq)
                                      + row_tail(store))
     data_headers = (('Created', 'datetime'), 'Page URL', 'Page Title', 'Highlighted Content (HTML as stored)',
                     'Notes', 'In Newest Value', 'Highlight ID', ('First Seen Sequence', 'number'), 'Browser',
@@ -753,7 +756,7 @@ def chromiumClipboardHistoryEntries(context):
                 seen.add(_same(entry))
                 in_newest = _membership(_same(entry) in newest_entries, status)
                 data_list.append((_ms_time(entry.get('copiedAt')), _ms_time(entry.get('createdAt')),
-                                  entry.get('content', ''), in_newest, entry.get('id', ''), seq) + row_tail(store))
+                                  _cell(entry.get('content')), in_newest, _cell(entry.get('id')), seq) + row_tail(store))
     data_headers = (('Copied At', 'datetime'), ('Created At', 'datetime'), 'Content', 'In Newest Value',
                     ('Entry ID', 'hash'), ('First Seen Sequence', 'number'), 'Browser', 'Profile', 'User',
                     'Source File')

@@ -335,5 +335,13 @@ class ExtensionAppsTest(unittest.TestCase):
         self.assertEqual([(r[7], r[11]) for r in rows], [('SA', 22), ('SB', 21)])
 
 
+    def test_copied_text_with_a_lone_surrogate_is_shown_escaped(self):
+        entry_json = '[{"id": "e", "createdAt": 1, "copiedAt": 1, "content": "a\\ud800b"}]'
+        self._settings(CHROME, CLIPBOARD, [(b'entryIdSetentries', json.dumps(entry_json).encode())])
+        (_headers, rows, _source), _log = self._run('chromiumClipboardHistoryEntries')
+        self.assertEqual([(r[2], r[3]) for r in rows], [('a\\ud800b', 'Yes')])
+        rows[0][2].encode('utf-8')
+
+
 if __name__ == '__main__':
     unittest.main()
