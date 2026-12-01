@@ -8,7 +8,7 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Browsers",
         "platforms": ("Windows", "macOS", "Linux"),
-        "notes": "Reads the IndexedDB database onetab, object store item, of the OneTab extension (id chphlpgkkbolifaimnlloiipkdnihall) from the profile's IndexedDB/chrome-extension_<id>_0.indexeddb.leveldb folder, with the vendored ccl_chromium_indexeddb reader. OneTab publishes no source, so the field meanings are from the known data windows11_arm_chrome_ext_batch1_k1, k2 and k3_known_20261201 (Chrome 157.0.8103.51 on Windows 11, the extension installed from the Chrome Web Store, no account; k2 is k1 after Chrome's Clear browsing data, run with the dialog's default time range and boxes, not All time, k3 is k2 after the extension was removed): with four fictional test pages open, OneTab's toolbar button was clicked; OneTab closed the four tabs, and the store then held one item per tab (type tab, with title, url, createDate, modifyDate and parentIds) and one group item of groupType window, with its createDate, that the tabs' parentIds named; three other group items (root, quickList and trash) were already there from install. One row per stored version of each tab item; items are in the order they were first written, and each item's versions follow it in write order; a version identical to the one before it is shown once. Created, Modified and Group Created are createDate, modifyDate and the group's createDate read as milliseconds since 1970 UTC. The four tabs were saved together, so on k1 Created and Modified held one value on all 4 rows (13:30:34.832 UTC), Group Created held one value (13:30:34.834 UTC), Group ID held one value and Group Type (as stored) held window. Group ID is the first id in the tab's parentIds. Record is Current value for an item's newest record, Earlier value for older versions still in the LevelDB files, and Deletion for a deletion record of an item that held a tab (no title or URL is shown for it); Record held Current value on all 4 rows. Sequence numbers are LevelDB sequence numbers, which order the writes in the folder and are not times. Earlier values survive only until LevelDB compaction removes them (https://github.com/google/leveldb/blob/068d5ee1a3ac40dabd00d211d5013af44be55bea/doc/impl.md#L104), so their survival in a larger or older store is not established by the known data. Clear browsing data left the 4 rows (k2); removal deleted the folder (k3, no row). Not read: the other object stores of the database (attr held install times and the version on the known data) and the localBackup values in OneTab's Local Extension Settings (a gzip of the items; on k1 the last one was written before the tabs were saved). Browser, Profile and User come from the path, as in the other Chromium artifacts. Source File names the folder each row came from. Only the user data folders of Google Chrome, Chromium, Microsoft Edge, Brave, Vivaldi, Opera, Opera GX and 360 Safe Browser are read, with each profile in its own folder; WebView2 and Electron app profiles and ChromeOS profiles (home/user/<hash>) are not read.",
+        "notes": "Reads the IndexedDB database onetab, object store item, of the OneTab extension (id chphlpgkkbolifaimnlloiipkdnihall) from the profile's IndexedDB/chrome-extension_<id>_0.indexeddb.leveldb folder, with the vendored ccl_chromium_indexeddb reader. OneTab publishes no source, so the field meanings are from the known data windows11_arm_chrome_ext_batch1_k1, k2 and k3_known_20261201 (Chrome 157.0.8103.51 on Windows 11, the extension installed from the Chrome Web Store, no account; k2 is k1 after Chrome's Clear browsing data, run with the dialog's default time range and boxes, not All time, k3 is k2 after the extension was removed): with four fictional test pages open, OneTab's toolbar button was clicked; OneTab closed the four tabs, and the store then held one item per tab (type tab, with title, url, createDate, modifyDate and parentIds) and one group item of groupType window, with its createDate, that the tabs' parentIds named; three other group items (root, quickList and trash) were already there from install. One row per stored version of each tab item; items are in the order they were first written, and each item's versions follow it in write order; a version identical to the one before it is shown once. Created, Modified and Group Created are createDate, modifyDate and the group's createDate read as milliseconds since 1970 UTC. The four tabs were saved together, so on k1 Created and Modified held one value on all 4 rows (13:30:34.832 UTC), Group Created held one value (13:30:34.834 UTC), Group ID held one value and Group Type (as stored) held window. Group ID is the first id in the tab's parentIds. Only the onetab database's item store is read. Record is Current value for an item's newest record, Earlier value for older versions still in the LevelDB files, Unknown (a version of this key did not decode) on the newest decoded version when the reader could not decode another version of that item, and Deletion for a deletion record of an item that held a tab (no title or URL is shown for it); Record held Current value on all 4 rows. Sequence numbers are LevelDB sequence numbers, which order the writes in the folder and are not times. Earlier values survive only until LevelDB compaction removes them (https://github.com/google/leveldb/blob/068d5ee1a3ac40dabd00d211d5013af44be55bea/doc/impl.md#L104), so their survival in a larger or older store is not established by the known data. Clear browsing data left the 4 rows (k2); removal deleted the folder (k3, no row). Not read: the other object stores of the database (attr held install times and the version on the known data) and the localBackup values in OneTab's Local Extension Settings (a gzip of the items; on k1 the last one was written before the tabs were saved). Browser, Profile and User come from the path, as in the other Chromium artifacts. Source File names the folder each row came from. Only the user data folders of Google Chrome, Chromium, Microsoft Edge, Brave, Vivaldi, Opera, Opera GX and 360 Safe Browser are read, with each profile in its own folder; WebView2 and Electron app profiles and ChromeOS profiles (home/user/<hash>) are not read.",
         "paths": (
             '*/AppData/Local/Google/Chrome/User Data/*/IndexedDB/chrome-extension_chphlpgkkbolifaimnlloiipkdnihall_0.indexeddb.leveldb/*',
             '*/Library/Application Support/Google/Chrome/*/IndexedDB/chrome-extension_chphlpgkkbolifaimnlloiipkdnihall_0.indexeddb.leveldb/*',
@@ -62,7 +62,7 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Browsers",
         "platforms": ("Windows", "macOS", "Linux"),
-        "notes": "Reads the IndexedDB database sessions, object store sessions, of the Tab Session Manager extension (id iaiomicjabeggjcfkbimgmglanimpnae; src/background/sessions.js lines 12-16 at https://github.com/sienori/Tab-Session-Manager/blob/113b272d6b5a2159f50181d1771163c20381ad6c/src/background/sessions.js#L12-L16) from the profile's IndexedDB/chrome-extension_<id>_0.indexeddb.leveldb folder, with the vendored ccl_chromium_indexeddb reader. A session holds the name, tag, date and sessionStartTime the extension sets and the tab objects the browser's tabs.query returned, keyed by window id and tab id (https://github.com/sienori/Tab-Session-Manager/blob/113b272d6b5a2159f50181d1771163c20381ad6c/src/background/save.js#L24-L70); tabs of private windows are skipped unless the extension's setting saves them (same file lines 50-54). One row per tab of each stored version of each session, in the order the browser wrote them; a version identical to the one before it is shown once, and a session with no tab is one row. Session Saved is date, milliseconds since 1970 UTC: Date.now() when the session was built (save.js line 32), reset when a window-close session is saved (autoSave.js line 138); a browserExit session is a copy of the temp session and keeps its date. Browser Session Start is sessionStartTime (save.js line 35), which the extension sets when the browser starts and when the extension is installed or updated (background.js line 61, onInstalledListener.js line 22); on k1 it is the install time, not Chrome's start. Tab Last Accessed is the tab's lastAccessed, which Chromium defines as the last time the tab became active in its window in milliseconds since 1970 (https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/chrome/common/extensions/api/tabs.json#L64). Tags is the session's tag list as stored: the extension tags its running autosave temp, the save made when a window closes winClose and the save made at browser exit browserExit (https://github.com/sienori/Tab-Session-Manager/blob/113b272d6b5a2159f50181d1771163c20381ad6c/src/background/autoSave.js#L62, same file lines 139 and 158). Record is Current value for a session's newest record, Earlier value for older versions still in the LevelDB files, and Deletion for a deletion record. On the known data windows11_arm_chrome_ext_batch1_k1, k2 and k3_known_20261201 (Chrome 157.0.8103.51 on Windows 11, the extension installed from the Chrome Web Store, no account; k2 is k1 after Chrome's Clear browsing data, run with the dialog's default time range and boxes, not All time, k3 is k2 after the extension was removed), the temp session was saved again about 1.5 s after tab changes (autoSave.js line 91), and its 13 stored versions on k1 (12 earlier, 1 current) list the tabs open at each save, so the rows read as a timeline of open tabs: k1 gave 26 rows from 14 stored versions (13 of the temp session and one winClose session from a closed second window); Browser Session Start held one value on all 26 k1 rows. k2 gave 35 rows: the browserExit session (written when Chrome next started, with Session Saved equal to the last temp save) and 3 more temp versions. Clear browsing data did not remove the sessions; removal deleted the folder (k3, no row). Session Name is the name as stored; on the known data it was the active tab's title. Sequence numbers are LevelDB sequence numbers, which order the writes in the folder and are not times. Earlier values survive only until LevelDB compaction removes them (https://github.com/google/leveldb/blob/068d5ee1a3ac40dabd00d211d5013af44be55bea/doc/impl.md#L104), so their survival in a larger or older store is not established by the known data. Not read: the extension's settings in its Local Extension Settings. Browser, Profile and User come from the path, as in the other Chromium artifacts. Source File names the folder each row came from. Only the user data folders of Google Chrome, Chromium, Microsoft Edge, Brave, Vivaldi, Opera, Opera GX and 360 Safe Browser are read, with each profile in its own folder; WebView2 and Electron app profiles and ChromeOS profiles (home/user/<hash>) are not read.",
+        "notes": "Reads the IndexedDB database sessions, object store sessions, of the Tab Session Manager extension (id iaiomicjabeggjcfkbimgmglanimpnae; src/background/sessions.js lines 12-16 at https://github.com/sienori/Tab-Session-Manager/blob/113b272d6b5a2159f50181d1771163c20381ad6c/src/background/sessions.js#L12-L16) from the profile's IndexedDB/chrome-extension_<id>_0.indexeddb.leveldb folder, with the vendored ccl_chromium_indexeddb reader. A session holds the name, tag, date and sessionStartTime the extension sets and the tab objects the browser's tabs.query returned, keyed by window id and tab id (https://github.com/sienori/Tab-Session-Manager/blob/113b272d6b5a2159f50181d1771163c20381ad6c/src/background/save.js#L24-L70); tabs of private windows are skipped unless the extension's setting saves them (same file lines 50-54). One row per tab of each stored version of each session, in the order the browser wrote them; a version identical to the one before it is shown once, and a session with no tab is one row. Session Saved is date, milliseconds since 1970 UTC: Date.now() when the session was built (save.js line 32), reset when a window-close session is saved (autoSave.js line 138); a browserExit session is a copy of the temp session and keeps its date. Browser Session Start is sessionStartTime (save.js line 35), which the extension sets when the browser starts and when the extension is installed or updated (background.js line 61, onInstalledListener.js line 22); on k1 it is the install time, not Chrome's start. Tab Last Accessed is the tab's lastAccessed, which Chromium defines as the last time the tab became active in its window in milliseconds since 1970 (https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/chrome/common/extensions/api/tabs.json#L64). Tags is the session's tag list as stored: the extension tags its running autosave temp, the save made when a window closes winClose and the save made at browser exit browserExit (https://github.com/sienori/Tab-Session-Manager/blob/113b272d6b5a2159f50181d1771163c20381ad6c/src/background/autoSave.js#L62, same file lines 139 and 158). Only the sessions database's sessions store is read. Record is Current value for a session's newest record, Earlier value for older versions still in the LevelDB files, Unknown (a version of this key did not decode) on the newest decoded version when the reader could not decode another version of that session, and Deletion for a deletion record (Session ID is kept on it). On the known data windows11_arm_chrome_ext_batch1_k1, k2 and k3_known_20261201 (Chrome 157.0.8103.51 on Windows 11, the extension installed from the Chrome Web Store, no account; k2 is k1 after Chrome's Clear browsing data, run with the dialog's default time range and boxes, not All time, k3 is k2 after the extension was removed), the temp session was saved again about 1.5 s after tab changes (autoSave.js line 91), and its 13 stored versions on k1 (12 earlier, 1 current) list the tabs open at each save, so the rows read as a timeline of open tabs: k1 gave 26 rows from 14 stored versions (13 of the temp session and one winClose session from a closed second window); Browser Session Start held one value on all 26 k1 rows. k2 gave 35 rows: the browserExit session (written when Chrome next started, with Session Saved equal to the last temp save) and 3 more temp versions. Clear browsing data did not remove the sessions; removal deleted the folder (k3, no row). Session Name is the name as stored; on the known data it was the active tab's title. Sequence numbers are LevelDB sequence numbers, which order the writes in the folder and are not times. Earlier values survive only until LevelDB compaction removes them (https://github.com/google/leveldb/blob/068d5ee1a3ac40dabd00d211d5013af44be55bea/doc/impl.md#L104), so their survival in a larger or older store is not established by the known data. Not read: the extension's settings in its Local Extension Settings. Browser, Profile and User come from the path, as in the other Chromium artifacts. Source File names the folder each row came from. Only the user data folders of Google Chrome, Chromium, Microsoft Edge, Brave, Vivaldi, Opera, Opera GX and 360 Safe Browser are read, with each profile in its own folder; WebView2 and Electron app profiles and ChromeOS profiles (home/user/<hash>) are not read.",
         "paths": (
             '*/AppData/Local/Google/Chrome/User Data/*/IndexedDB/chrome-extension_iaiomicjabeggjcfkbimgmglanimpnae_0.indexeddb.leveldb/*',
             '*/Library/Application Support/Google/Chrome/*/IndexedDB/chrome-extension_iaiomicjabeggjcfkbimgmglanimpnae_0.indexeddb.leveldb/*',
@@ -278,7 +278,7 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Browsers",
         "platforms": ("Windows", "macOS", "Linux"),
-        "notes": "Reads the Extension State folder of each Chromium-based browser profile, a LevelDB store whose keys are <extension id>.<key> (https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/extensions/browser/state_store.cc#L25-L28), with the LevelDB reader in scripts/vendor/ccl, and reports the context_menus key of the Clipboard History Manager extension (id ombhfdknibjljckajldielimdjcomcek): Chromium stores an extension's context menu items there (https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/chrome/browser/extensions/menu_manager.cc#L64-L76). The extension builds a Paste menu whose items are the newest 20 copied texts, each with the id paste/all/<entry id> and the text as its title, and up to 40 favorites under paste/favorites (https://github.com/ayoung19/clipboard-history/blob/2a6f7364db8e4c3e214e167e495ad3880afd7394/background/messages/updateContextMenus.ts#L140-L155). One row per distinct copied text and menu found in any stored version of the key. Copied Text is the item title; Menu (as stored) is all, favorites or cloud from the item id; Entry ID is the id's last part. Items under paste/tags, which also carry a copied text as title, are not read. Text Matches Entry ID is Yes when the SHA-256 of the title equals the entry id, the extension's own id for the text, which shows the title is the whole copied text; it held Yes on every known-data row. A No does not show the title was cut: cloud entries have another kind of id, and an empty text is stored as a one-space title. Records counts the stored versions holding the text, and First Sequence and Last Sequence are the LevelDB sequence numbers of the first and last. In Newest Menu is Yes when the text is in the key's newest value says so when the key's newest record is a deletion, and is Unknown when the newest value does not decode or is not of the expected shape, so an older value is never shown as current. Chromium deletes an extension's Extension State keys when it is uninstalled and also when it is installed or updated (https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/extensions/browser/state_store.cc#L167-L180), so a deletion alone does not show that the extension was removed. On the known data windows11_arm_chrome_ext_batch1_k1, k2 and k3_known_20261201 (Chrome 157.0.8103.51 on Windows 11, the extension installed from the Chrome Web Store, no account; k2 is k1 after Chrome's Clear browsing data, run with the dialog's default time range and boxes, not All time, k3 is k2 after the extension was removed): 5 rows on k1 and k2, the same five texts as the entries artifact; on k3, after the extension was removed and its Local Extension Settings folder deleted, the 5 texts were still in the folder's earlier values behind one deletion record. The menu items hold no copy time. Sequence numbers are LevelDB sequence numbers, which order the writes in the folder and are not times. Earlier values survive only until LevelDB compaction removes them (https://github.com/google/leveldb/blob/068d5ee1a3ac40dabd00d211d5013af44be55bea/doc/impl.md#L104), so their survival in a larger or older store is not established by the known data. Browser, Profile and User come from the path, as in the other Chromium artifacts. Source File names the folder each row came from. Only the user data folders of Google Chrome, Chromium, Microsoft Edge, Brave, Vivaldi, Opera, Opera GX and 360 Safe Browser are read, with each profile in its own folder; WebView2 and Electron app profiles and ChromeOS profiles (home/user/<hash>) are not read.",
+        "notes": "Reads the Extension State folder of each Chromium-based browser profile, a LevelDB store whose keys are <extension id>.<key> (https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/extensions/browser/state_store.cc#L25-L28), with the LevelDB reader in scripts/vendor/ccl, and reports the context_menus key of the Clipboard History Manager extension (id ombhfdknibjljckajldielimdjcomcek): Chromium stores an extension's context menu items there (https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/chrome/browser/extensions/menu_manager.cc#L64-L76). The extension builds a Paste menu whose items are the newest 20 copied texts, each with the id paste/all/<entry id> and the text as its title, and up to 40 favorites under paste/favorites (https://github.com/ayoung19/clipboard-history/blob/2a6f7364db8e4c3e214e167e495ad3880afd7394/background/messages/updateContextMenus.ts#L140-L155). One row per distinct copied text and menu found in any stored version of the key. Copied Text is the item title; Menu (as stored) is all, favorites or cloud from the item id; Entry ID is the id's last part. Items under paste/tags, which also carry a copied text as title, are not read. Text Matches Entry ID is Yes when the SHA-256 of the title equals the entry id, the extension's own id for the text, which shows the title is the whole copied text; it held Yes on every known-data row. A No does not show the title was cut: cloud entries have another kind of id, and an empty text is stored as a one-space title. Records counts the stored versions holding the text, and First Sequence and Last Sequence are the LevelDB sequence numbers of the first and last. In Newest Menu is Yes when the text is in the key's newest value, No when it is only in earlier values, says so when the key's newest record is a deletion, and is Unknown when the newest value does not decode or is not of the expected shape, so an older value is never shown as current. Chromium deletes an extension's Extension State keys when it is uninstalled and also when it is installed or updated (https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/extensions/browser/state_store.cc#L167-L180), so a deletion alone does not show that the extension was removed. On the known data windows11_arm_chrome_ext_batch1_k1, k2 and k3_known_20261201 (Chrome 157.0.8103.51 on Windows 11, the extension installed from the Chrome Web Store, no account; k2 is k1 after Chrome's Clear browsing data, run with the dialog's default time range and boxes, not All time, k3 is k2 after the extension was removed): 5 rows on k1 and k2, the same five texts as the entries artifact; on k3, after the extension was removed and its Local Extension Settings folder deleted, the 5 texts were still in the folder's earlier values behind one deletion record. The menu items hold no copy time. Sequence numbers are LevelDB sequence numbers, which order the writes in the folder and are not times. Earlier values survive only until LevelDB compaction removes them (https://github.com/google/leveldb/blob/068d5ee1a3ac40dabd00d211d5013af44be55bea/doc/impl.md#L104), so their survival in a larger or older store is not established by the known data. Browser, Profile and User come from the path, as in the other Chromium artifacts. Source File names the folder each row came from. Only the user data folders of Google Chrome, Chromium, Microsoft Edge, Brave, Vivaldi, Opera, Opera GX and 360 Safe Browser are read, with each profile in its own folder; WebView2 and Electron app profiles and ChromeOS profiles (home/user/<hash>) are not read.",
         "paths": (
             '*/AppData/Local/Google/Chrome/User Data/*/Extension State/*',
             '*/Library/Application Support/Google/Chrome/*/Extension State/*',
@@ -342,6 +342,7 @@ _CLIPBOARD_HISTORY = 'ombhfdknibjljckajldielimdjcomcek'
 _OBSIDIAN_CLIPPER = 'cnjifjpddelmedmihgijeibhnjfabmlf'
 _KEY_DELETED = "No (the key's newest record is a deletion)"
 _UNKNOWN = "Unknown (the key's newest value does not decode)"
+_UNSURE_CURRENT = 'Unknown (a version of this key did not decode)'
 
 
 def _settings_folder(extension_id, folder_label):
@@ -399,8 +400,9 @@ def _same(value):
     return json.dumps(value, sort_keys=True, default=str)
 
 
-def _indexeddb_records(store, object_store, label):
-    """[(seq, live, key, value)] for every record version of one object store, by sequence; None if unreadable.
+def _indexeddb_records(store, database_name, object_store, label):
+    """([(seq, live, key, value)] by sequence, keys with a version that did not decode) for one object store
+    of the named database; None if unreadable.
 
     A write read twice, from a .log file and from an .ldb file, with the same sequence number and
     key, is kept once. A deletion has the value None.
@@ -414,6 +416,8 @@ def _indexeddb_records(store, object_store, label):
     out = {}
     try:
         for database in db.global_metadata.db_ids:
+            if database.name != database_name:
+                continue
             top = db.get_database_metadata(database.dbid_no, idb.DatabaseMetadataType.MaximumObjectStoreId) or 0
             for store_id in range(1, top + 1):
                 name = db.get_object_store_metadata(database.dbid_no, store_id, idb.ObjectStoreMetadataType.StoreName)
@@ -428,9 +432,15 @@ def _indexeddb_records(store, object_store, label):
         return None
     finally:
         db.close()
+    unsure = set()
+    for key in skipped:
+        try:
+            unsure.add(key.value)
+        except TypeError:
+            unsure.add(repr(key.value))
     if skipped:
         logfunc(f'{label}: {store.relative}: {len(skipped)} record(s) whose value does not decode, not shown')
-    return sorted(out.values(), key=lambda item: item[0])
+    return sorted(out.values(), key=lambda item: item[0]), unsure
 
 
 def _versions(records):
@@ -445,8 +455,15 @@ def _versions(records):
     return keys
 
 
-def _record_label(seq, newest_seq):
-    return 'Current value' if seq == newest_seq else 'Earlier value'
+def _record_label(seq, newest_seq, unsure=False):
+    """Current value for the newest decoded version, unless a version of the key did not decode.
+
+    The reader does not give the sequence of a version it cannot decode, so when a key has one the
+    newest decoded version may not be the newest version.
+    """
+    if seq != newest_seq:
+        return 'Earlier value'
+    return _UNSURE_CURRENT if unsure else 'Current value'
 
 
 @artifact_processor
@@ -455,9 +472,10 @@ def chromiumOneTabSavedTabs(context):
     data_list = []
     sources = []
     for store in profile_folders(context, _indexeddb_folder(_ONETAB, 'OneTab IndexedDB'), label):
-        records = _indexeddb_records(store, 'item', label)
-        if records is None:
+        read = _indexeddb_records(store, 'onetab', 'item', label)
+        if read is None:
             continue
+        records, unsure = read
         sources.append(store.path)
         group_versions = {}
         for seq, live, key, value in records:
@@ -482,7 +500,7 @@ def chromiumOneTabSavedTabs(context):
                         group = group_value or {}
                 data_list.append((_ms_time(value.get('createDate')), _ms_time(value.get('modifyDate')),
                                   value.get('title', ''), value.get('url', ''), _ms_time(group.get('createDate')),
-                                  group_id, group.get('groupType', ''), _record_label(seq, newest_seq), seq, key)
+                                  group_id, group.get('groupType', ''), _record_label(seq, newest_seq, key in unsure), seq, key)
                                  + row_tail(store))
     data_headers = (('Created', 'datetime'), ('Modified', 'datetime'), 'Title', 'URL', ('Group Created', 'datetime'),
                     'Group ID', 'Group Type (as stored)', 'Record', ('Sequence', 'number'), 'Item ID', 'Browser',
@@ -497,9 +515,10 @@ def chromiumTabSessionManagerSessions(context):
     sources = []
     folder = _indexeddb_folder(_TAB_SESSION_MANAGER, 'Tab Session Manager IndexedDB')
     for store in profile_folders(context, folder, label):
-        records = _indexeddb_records(store, 'sessions', label)
-        if records is None:
+        read = _indexeddb_records(store, 'sessions', 'sessions', label)
+        if read is None:
             continue
+        records, unsure = read
         sources.append(store.path)
         for key, versions in sorted(_versions(records).items(), key=lambda item: item[1][0][0]):
             newest_seq = versions[-1][0]
@@ -513,7 +532,7 @@ def chromiumTabSessionManagerSessions(context):
                 tags = value.get('tag')
                 tags = ', '.join(str(t) for t in tags) if isinstance(tags, list) else str(tags or '')
                 head = (_ms_time(value.get('date')), _ms_time(value.get('sessionStartTime')))
-                record = _record_label(seq, newest_seq)
+                record = _record_label(seq, newest_seq, key in unsure)
                 tabs = []
                 windows = value.get('windows')
                 for window_id, window in (windows.items() if isinstance(windows, dict) else ()):
@@ -752,14 +771,16 @@ def chromiumClipboardHistoryPasteMenu(context):
                 # A lone surrogate from an escaped JSON title cannot be hashed as the extension did.
                 logfunc(f'{label}: {store.relative}: a menu title does not encode as UTF-8; shown escaped')
                 matches = 'Unknown (the title does not encode as UTF-8)'
-                text = text.encode('utf-8', 'backslashreplace').decode('utf-8')
+                shown = text.encode('utf-8', 'backslashreplace').decode('utf-8')
+            else:
+                shown = text
             if newest_deleted:
                 in_newest = _KEY_DELETED
             elif not newest_read:
                 in_newest = _UNKNOWN
             else:
                 in_newest = 'Yes' if (entry_id, text, menu) in newest_items else 'No'
-            data_list.append((text, menu, entry_id, matches, count, first, last, in_newest) + row_tail(store))
+            data_list.append((shown, menu, entry_id, matches, count, first, last, in_newest) + row_tail(store))
     data_headers = ('Copied Text', 'Menu (as stored)', ('Entry ID', 'hash'), 'Text Matches Entry ID',
                     ('Records', 'number'), ('First Sequence', 'number'), ('Last Sequence', 'number'),
                     'In Newest Menu', 'Browser', 'Profile', 'User', 'Source File')

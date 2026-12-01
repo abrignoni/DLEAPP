@@ -55,7 +55,7 @@ class ExtensionAppsTest(unittest.TestCase):
     def _files(self):
         return sorted(str(p) for p in self.root.rglob('*') if p.is_file())
 
-    def _run(self, function, records=None):
+    def _run(self, function, records=None, unsure=frozenset()):
         context = SimpleNamespace(
             get_files_found=self._files,
             get_relative_path=lambda p: pathlib.Path(p).relative_to(self.root).as_posix())
@@ -66,7 +66,7 @@ class ExtensionAppsTest(unittest.TestCase):
                 stack.enter_context(mock.patch(target))
             if records is not None:
                 stack.enter_context(mock.patch.object(apps, '_indexeddb_records',
-                                                      lambda store, name, label: records))
+                                                      lambda store, database, name, label: (records, set(unsure))))
             result = getattr(apps, function).__wrapped__(context)
         headers, rows, _source = result
         for row in rows:
@@ -239,6 +239,36 @@ class ExtensionAppsTest(unittest.TestCase):
         (_headers, rows, _source), _log = self._run('chromiumClipboardHistoryPasteMenu')
         self.assertEqual([(r[0], r[3]) for r in rows],
                          [('ok', 'No'), ('\\ud800x', 'Unknown (the title does not encode as UTF-8)')])
+
+
+    def test_second_review_fixes(self):
+        # A key with a version the reader could not decode does not show Current value.
+        self._indexeddb_folder(CHROME, TSM)
+        session = {'name': 'A', 'tag': ['temp'], 'date': 1.0, 'windows': {3.0: {7.0: {'id': 7.0, 'url': 'u'}}}}
+        (_headers, rows, _source), _log = self._run('chromiumTabSessionManagerSessions',
+                                                    [(5, True, 'S1', session)], unsure={'S1'})
+        self.assertEqual(rows[0][10], 'Unknown (a version of this key did not decode)')
+        # Only the named database's store is read.
+        class _Db:
+            def __init__(self, name, dbid_no):
+                self.name, self.dbid_no = name, dbid_no
+        fake = mock.MagicMock()
+        fake.global_metadata.db_ids = [_Db('other', 1), _Db('sessions', 2)]
+        fake.get_database_metadata.return_value = 1
+        fake.get_object_store_metadata.return_value = 'sessions'
+        fake.iterate_records.return_value = []
+        store = SimpleNamespace(path='p', relative='r')
+        with mock.patch.object(apps.idb, 'IndexedDb', return_value=fake):
+            self.assertEqual(apps._indexeddb_records(store, 'sessions', 'sessions', 'l'),  # pylint: disable=protected-access
+                             ([], set()))
+        self.assertEqual([c.args[0] for c in fake.iterate_records.call_args_list], [2])
+        # A title with a lone surrogate in the newest menu is still found there.
+        key = f'{CLIPBOARD}.context_menus'.encode()
+        raw = json.dumps([{'string_uid': 'paste/all/' + 'b' * 64, 'title': '\\ud800x'}]).replace(
+            '\\\\ud800', '\\ud800').encode()
+        write_log(self.root / CHROME / 'Extension State', [(key, raw)])
+        (_headers, rows, _source), _log = self._run('chromiumClipboardHistoryPasteMenu')
+        self.assertEqual([(r[0], r[7]) for r in rows], [('\\ud800x', 'Yes')])
 
 
 if __name__ == '__main__':
