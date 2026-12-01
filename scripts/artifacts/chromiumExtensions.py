@@ -2,21 +2,29 @@ __artifacts_v2__ = {
     "chromiumExtensions": {
         "name": "Chromium Extensions",
         "description": "Extension entries that record an install location, other than the browser's own "
-                       "components, from the extensions.settings dictionary in the Preferences and "
-                       "Secure Preferences files of Google Chrome, Microsoft Edge, Brave, Vivaldi, Opera "
-                       "and Chromium profiles, with the stored manifest name and version, install "
+                       "components, from the extensions.settings and extensions.opsettings dictionaries in the "
+                       "Preferences and Secure Preferences files of Chromium-based browser profiles (the "
+                       "browsers are listed in the notes), with the stored manifest name and version, install "
                        "location, install times, state and disable reasons.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-23",
-        "last_update_date": "2026-09-27",
+        "last_update_date": "2026-12-01",
         "requirements": "none",
         "category": "Browsers",
         "platforms": ("Windows", "macOS", "Linux"),
         "notes": "Reads the extensions.settings dictionary "
                  "(https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/extensions/browser/pref_names.h#L70-L72) "
                  "of each Chromium-based browser profile's Preferences and Secure Preferences files; one "
-                 "row per file and extension id, so an extension listed in both files has two rows, and "
-                 "Preferences File names the file. An entry with no location is not reported. An entry "
+                 "row per file, dictionary and extension id, so an extension listed in both files has two rows, and "
+                 "Preferences File names the file. On the Opera known data "
+                 "(windows11_arm_operagx_360se_known_20261107 and windows11_arm_opera_360_cache_known_20261120), "
+                 "Opera 140 and Opera GX 139 on Windows kept their entries in extensions.opsettings: in each of "
+                 "their Secure Preferences files it held 29 entries, with the same location and manifest keys, "
+                 "and extensions.settings was absent. No Opera source was found, so what extensions.opsettings "
+                 "is for is not established, and the Chromium names shown for Location and Disable Reasons, and "
+                 "the component filter below, are applied to its entries on the key names alone. That "
+                 "dictionary is read for every browser, and its rows show (extensions.opsettings) after the "
+                 "file name. An entry with no location is not reported. An entry "
                  "whose location is COMPONENT (5) or EXTERNAL_COMPONENT (10) is not reported either: the "
                  "source describes those as parts of the browser itself "
                  "(https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/extensions/common/mojom/manifest.mojom#L30-L32 "
@@ -24,7 +32,8 @@ __artifacts_v2__ = {
                  "https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/extensions/common/mojom/manifest.mojom#L42-L45), "
                  "and the run log counts them per file. That left out 26 component entries on "
                  "pc_mus_001_win11 and 10 on lonewolf_win10, and 20 entries with no location in the "
-                 "Microsoft Edge Secure Preferences of pc_mus_001_win11. Browser, Profile and User come "
+                 "Microsoft Edge Secure Preferences of pc_mus_001_win11; on the Opera known data it left out 23 of the 29 "
+                 "entries in each Opera GX Secure Preferences and 25 of 29 in the Opera one. Browser, Profile and User come "
                  "from the path: the browser from the user data folder, the profile from the folder inside "
                  "it, and the user from the home folder that holds it; Source File names the file "
                  "each row came from, since Browser, Profile and User do not separate two copies "
@@ -53,7 +62,9 @@ __artifacts_v2__ = {
                  "(https://github.com/chromium/chromium/blob/abb5172872b726072a64dfabaf45894c6ecf7369/base/time/time.h#L5-L7). "
                  "The entries reported on pc_mus_001_win11 and lonewolf_win10 carry install_time only, so First "
                  "Install Time and Last Update Time are blank on every row of those images; the only entries on "
-                 "ubuntu2604_arm64_chromium are component extensions, which are not reported. State (as stored) is "
+                 "ubuntu2604_arm64_chromium are component extensions, which are not reported. On the three Windows 11 "
+                 "known-data images and mvs2026_macbookpro_macos15 every row carries first_install_time and "
+                 "last_update_time and no install_time, so Install Time is blank on every row there. State (as stored) is "
                  "the state key with its name "
                  "from the Chrome 65 extension.h "
                  "(https://github.com/chromium/chromium/blob/abb5172872b726072a64dfabaf45894c6ecf7369/extensions/common/extension.h#L50-L56). "
@@ -69,7 +80,8 @@ __artifacts_v2__ = {
                  "(https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/extensions/browser/disable_reason.h#L26-L72). "
                  "Disable Reasons was blank on every row of pc_mus_001_win11; on lonewolf_win10 it was "
                  "EXTERNAL_EXTENSION (8192) on the one row whose State is DISABLED (0). From Web Store and "
-                 "Installed By Default are from_webstore and was_installed_by_default as stored. From Web "
+                 "Installed By Default show from_webstore and was_installed_by_default as Yes or No, blank when the key "
+                 "is absent. From Web "
                  "Store held one value, Yes, on every row of lonewolf_win10, and Preferences File held one "
                  "value, Secure Preferences, on every row of pc_mus_001_win11 and lonewolf_win10: their "
                  "Preferences files held no "
@@ -77,15 +89,17 @@ __artifacts_v2__ = {
                  "of lonewolf_win10, which carries one Chrome profile in one home folder, and User held "
                  "one value on every row of pc_mus_001_win11, whose Chrome and Edge profiles sit in one "
                  "home folder. Tested: Chrome 108.0.5359.125 and Microsoft Edge 108.0.1462.54 on "
-                 "pc_mus_001_win11, and Chrome 65.0.3325.181 on lonewolf_win10. The extension files under "
+                 "pc_mus_001_win11, where Edge gave no row, Chrome 65.0.3325.181 on lonewolf_win10, and Chrome "
+                 "157.0.8103.51, Opera 140.0.6074.36, Opera GX 139 and 360 Safe Browser 16.1.2000.64 on the Windows 11 "
+                 "known data. The extension files under "
                  "a profile's Extensions folder are not read. No member of af_case2_win10, szechuan_win10 "
                  "or dleapp_macos_bigsur matched any of the declared paths. The user data folders read are "
                  "those of Google Chrome, Chromium, Microsoft Edge, Brave, Vivaldi and Opera (and Opera GX and 360 Safe Browser, Windows only) on Windows, "
                  "macOS and Linux, and a store directly inside an Opera user data folder is "
-                 "reported with that folder as its Profile. Only the Windows Google Chrome and "
-                 "Microsoft Edge folders and the Linux Chromium snap and Flatpak folders were exercised by a "
-                 "registered image, the last two by ubuntu2604_arm64_chromium; a constructed tree exercised the "
-                 "Brave macOS, Vivaldi "
+                 "reported with that folder as its Profile. Registered images exercised the Windows Google Chrome, "
+                 "Microsoft Edge, Opera, Opera GX and 360 Safe Browser folders, the macOS Google Chrome folder and "
+                 "the Linux Chromium snap and Flatpak folders, the last two by ubuntu2604_arm64_chromium; a "
+                 "constructed tree exercised the Brave macOS, Vivaldi "
                  "Linux and Opera Windows folders, the last with its profile kept directly in the user "
                  "data folder, and the remaining folders were exercised by neither. "
                  "When a logical extraction holds a profile under Users/ and under "
@@ -97,7 +111,9 @@ __artifacts_v2__ = {
                  "Not read: other Chrome "
                  "channels (Beta, Dev, Canary), extension storage partitions under a profile's Storage "
                  "folder, and WebView2 or Electron app profiles such as EBWebView folders, which share the "
-                 "layout but sit in other applications' folders. Chromium source is cited at commit "
+                 "layout but sit in other applications' folders. Secure Preferences.backup and Preferences.backup, "
+                 "which Opera GX kept beside the live files on the Opera known data with a second copy of "
+                 "extensions.opsettings, are staged and not read. Chromium source is cited at commit "
                  "33f34ef179f55596f6c2fc8a55878b7ccf6276e4 and, for the Chrome 65 release, at "
                  "abb5172872b726072a64dfabaf45894c6ecf7369, the 65.0.3325.181 tag."
                  " Chromium installed as a snap keeps its user data folder in snap/chromium/common/chromium in the "
@@ -119,7 +135,7 @@ __artifacts_v2__ = {
                  " /mnt/lg/cmn_data, is read as the user data folder of a browser named webOS webbrowser (field"
                  " mapped from a private sample); which app writes it is not established, and User is blank for it,"
                  " since it sits in no home folder."
-                 " Opera GX and 360 Safe Browser are read from their Windows user data folders, AppData/Roaming/Opera Software/Opera GX Stable and AppData/Roaming/360se6/User Data; on the known data windows11_arm_operagx_360se_known_20261107 (Opera GX 139.0.6053.42 and 360 Safe Browser 16.1.2000.64 on Windows 11, each opened three local test pages) this artifact gave 0 rows for Opera GX and 2 for 360 Safe Browser.",
+                 " Opera GX and 360 Safe Browser are read from their Windows user data folders, AppData/Roaming/Opera Software/Opera GX Stable and AppData/Roaming/360se6/User Data; on the known data windows11_arm_operagx_360se_known_20261107 (Opera GX 139.0.6053.42 and 360 Safe Browser 16.1.2000.64 on Windows 11, each opened three local test pages) this artifact gave 6 rows for Opera GX, all from extensions.opsettings, and 2 for 360 Safe Browser, and on windows11_arm_opera_360_cache_known_20261120 it gave 6 for Opera GX, 4 for Opera (Opera 140.0.6074.36) and none for 360 Safe Browser; before extensions.opsettings was read it gave no Opera or Opera GX rows on either image.",
         "paths": (
             '*/AppData/Local/Google/Chrome/User Data/*/Preferences*',
             '*/Library/Application Support/Google/Chrome/*/Preferences*',
@@ -187,7 +203,10 @@ __artifacts_v2__ = {
             "szechuan_win10": "Windows 10 2004 build 19041 | 0 rows (no member matches the declared paths)",
             "dleapp_macos_bigsur": "macOS 11.2.1 build 20D74 | 0 rows (no member matches the declared paths)",
             "ubuntu2604_arm64_chromium": "Ubuntu 26.04 LTS aarch64, Chromium 153.0.8010.47 (snap) and 154.0.8037.57 (Flatpak) | 0 rows (the matched files held nothing this artifact reports)",
-            "windows11_arm_operagx_360se_known_20261107": "Windows 11 build 26200 (ARM64), Opera GX 139.0.6053.42 and 360 Safe Browser 16.1.2000.64 | 2 rows",
+            "windows11_arm_operagx_360se_known_20261107": "Windows 11 build 26200 (ARM64), Opera GX 139.0.6053.42 and 360 Safe Browser 16.1.2000.64 | 8 rows",
+            "windows11_arm_opera_360_cache_known_20261120": "Windows 11 build 26200 (ARM64), Opera 140.0.6074.36, Opera GX 139.0.6053.63 and 360 Safe Browser 16.1.2000.64 | 10 rows",
+            "windows11_arm_chrome_extensions_k3_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 2 rows",
+            "mvs2026_macbookpro_macos15": "macOS 15.4, Google Chrome 142.0.7444.176 | 3 rows",
         },
     },
 }
@@ -265,29 +284,15 @@ def chromiumExtensions(context):
             logfunc(f'Chromium Extensions: could not read {store.relative}: {ex}')
             continue
         extensions = document.get('extensions') if isinstance(document, dict) else None
-        settings = extensions.get('settings') if isinstance(extensions, dict) else None
         sources.append(store.path)
-        if not isinstance(settings, dict):
-            continue
         components = 0
-        for extension_id in sorted(settings):
-            entry = settings[extension_id]
-            if not isinstance(entry, dict) or entry.get('location') is None:
-                continue
-            if entry.get('location') in _COMPONENT_LOCATIONS:
-                components += 1
-                continue
-            manifest = entry.get('manifest') if isinstance(entry.get('manifest'), dict) else {}
-            data_list.append((webkit_time(entry.get('install_time')),
-                              webkit_time(entry.get('first_install_time')),
-                              webkit_time(entry.get('last_update_time')), extension_id,
-                              manifest.get('name', ''), manifest.get('version', ''),
-                              enum_label(_LOCATIONS, entry.get('location')),
-                              _yes_no(entry.get('from_webstore')),
-                              _yes_no(entry.get('was_installed_by_default')),
-                              enum_label(_STATES, entry.get('state')),
-                              _disable_reasons(entry.get('disable_reasons')), store.name)
-                             + row_tail(store))
+        # On the Opera known data, Opera and Opera GX kept their entries in
+        # extensions.opsettings, with the same location and manifest keys, not in settings.
+        for dictionary, file_label in (('settings', store.name),
+                                       ('opsettings', f'{store.name} (extensions.opsettings)')):
+            settings = extensions.get(dictionary) if isinstance(extensions, dict) else None
+            if isinstance(settings, dict):
+                components += _report(settings, file_label, store, data_list)
         if components:
             logfunc(f'Chromium Extensions: {components} component entries in '
                     f'{store.relative} not reported')
@@ -297,3 +302,27 @@ def chromiumExtensions(context):
                     'Disable Reasons', 'Preferences File', 'Browser', 'Profile', 'User',
                     'Source File')
     return data_headers, data_list, '\n'.join(sources)
+
+
+def _report(settings, file_label, store, data_list):
+    """Append a row per reported entry of one settings dictionary; return the component count."""
+    components = 0
+    for extension_id in sorted(settings):
+        entry = settings[extension_id]
+        if not isinstance(entry, dict) or entry.get('location') is None:
+            continue
+        if entry.get('location') in _COMPONENT_LOCATIONS:
+            components += 1
+            continue
+        manifest = entry.get('manifest') if isinstance(entry.get('manifest'), dict) else {}
+        data_list.append((webkit_time(entry.get('install_time')),
+                          webkit_time(entry.get('first_install_time')),
+                          webkit_time(entry.get('last_update_time')), extension_id,
+                          manifest.get('name', ''), manifest.get('version', ''),
+                          enum_label(_LOCATIONS, entry.get('location')),
+                          _yes_no(entry.get('from_webstore')),
+                          _yes_no(entry.get('was_installed_by_default')),
+                          enum_label(_STATES, entry.get('state')),
+                          _disable_reasons(entry.get('disable_reasons')), file_label)
+                         + row_tail(store))
+    return components
