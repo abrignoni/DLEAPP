@@ -516,8 +516,11 @@ def chromiumOneTabSavedTabs(context):
                 if not isinstance(group_id, str):
                     logfunc(f'{label}: {store.relative}: item {key!r} seq {seq} has a parent id that is not text')
                     group_id = _same(group_id)
+                    resolvable = False
+                else:
+                    resolvable = group_id not in unsure
                 group = {}
-                if group_id not in unsure:
+                if resolvable:
                     # A group with a version the reader could not decode is left blank, not shown stale.
                     for group_seq, group_value in group_versions.get(group_id, []):
                         if group_seq <= seq:
@@ -531,7 +534,7 @@ def chromiumOneTabSavedTabs(context):
             newest_seq = raw[-1][0]
             for seq, live, value, group_id, group in versions:
                 if not live:
-                    data_list.append(('', '', '', '', '', '', '', 'Deletion', seq, key) + row_tail(store))
+                    data_list.append(('', '', '', '', '', '', '', 'Deletion', seq, _cell(key)) + row_tail(store))
                     continue
                 data_list.append((_ms_time(value.get('createDate')), _ms_time(value.get('modifyDate')),
                                   _cell(value.get('title')), _cell(value.get('url')), _ms_time(group.get('createDate')),

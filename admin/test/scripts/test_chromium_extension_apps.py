@@ -352,5 +352,16 @@ class ExtensionAppsTest(unittest.TestCase):
         self.assertEqual([(r[2], r[4], r[5], r[6]) for r in rows], [('a\\ud800b', '', 'G1', '')])
 
 
+    def test_tenth_review_fixes(self):
+        self._indexeddb_folder(CHROME, ONETAB)
+        group = {'id': '123', 'type': 'group', 'groupType': 'window', 'createDate': 1.0}
+        tab = {'id': 'T1', 'type': 'tab', 'title': 't', 'url': 'u', 'parentIds': [123]}
+        records = [(1, True, '123', group), (2, True, 'T1', tab), (3, True, 'a\ud800', tab), (4, False, 'a\ud800', None)]
+        (_headers, rows, _source), _log = self._run('chromiumOneTabSavedTabs', records)
+        self.assertEqual([(r[5], r[6], r[7], r[9]) for r in rows],
+                         [('123', '', 'Current value', 'T1'), ('123', '', 'Earlier value', 'a\\ud800'),
+                          ('', '', 'Deletion', 'a\\ud800')])
+
+
 if __name__ == '__main__':
     unittest.main()
