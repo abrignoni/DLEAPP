@@ -133,7 +133,7 @@ class ExtensionDataTest(unittest.TestCase):
              'n/a (x11)', 14, 1, 2, 2, 'No'),
             ('Video Download Helper | No Media', 'Welcome - Video Download Helper.mp4 | n/a (x11)',
              14, 1, 3, 3, 'No'),
-            ('(newest record is a deletion)', '', '', 1, 14, 14, 'Yes'),
+            ('(deletion record)', '', '', 1, 14, 14, 'Yes'),
         ])
         self.assertTrue(all(row[0] == VDH and row[1] == '' for row in rows))
         self.assertEqual(rows[0][9:12], ('Google Chrome', 'Default', 'kd'))
@@ -273,6 +273,21 @@ class ExtensionDataTest(unittest.TestCase):
         (_headers, rows, _source), log = self._run('chromiumExtensionDataWithoutInstallRecord')
         self.assertEqual(rows[0][1], 'Secure Preferences: no entry; Preferences: not read')
         self.assertTrue(any('not in the expected shape' in line for line in log))
+
+    def test_fifth_review_fixes(self):
+        # A deletion between two writes is its own row, in sequence order.
+        key = f'{VDH}.context_menus'.encode()
+        menu = json.dumps([{'title': 'A'}]).encode()
+        write_log(self.root / CHROME / 'Extension State', [(key, menu), (key, None), (key, menu)])
+        (_headers, rows, _source), _log = self._run('chromiumExtensionContextMenus')
+        self.assertEqual([(row[2], row[5], row[6], row[7], row[8]) for row in rows],
+                         [('A', 2, 1, 3, 'Yes'), ('(deletion record)', 1, 2, 2, 'No')])
+        # activeTab fields of the wrong type are left blank and logged.
+        write_log(self.root / CHROME / 'Local Extension Settings' / GRAMMARLY,
+                  [(b'activeTab', json.dumps({'id': [1], 'url': {'a': 1}, 'windowId': True}).encode())])
+        (_headers, rows, _source), log = self._run('chromiumGrammarlyActiveTab')
+        self.assertEqual(rows[0][:5], (1, 'Current value', '', '', ''))
+        self.assertEqual(sum('activeTab seq 1' in line for line in log), 3)
 
     def test_profile_without_preferences(self):
         write_log(self.root / CHROME / 'Local Extension Settings' / OTHER, [(b'k', b'1')])
