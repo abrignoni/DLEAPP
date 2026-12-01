@@ -8,7 +8,7 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Browsers",
         "platforms": ("Windows", "macOS", "Linux"),
-        "notes": "Reads the IndexedDB database onetab, object store item, of the OneTab extension (id chphlpgkkbolifaimnlloiipkdnihall) from the profile's IndexedDB/chrome-extension_<id>_0.indexeddb.leveldb folder, with the vendored ccl_chromium_indexeddb reader. OneTab publishes no source, so the field meanings are from the known data windows11_arm_chrome_ext_batch1_k1, k2 and k3_known_20261201 (Chrome 157.0.8103.51 on Windows 11, the extension installed from the Chrome Web Store, no account; k2 is k1 after Chrome's Clear browsing data, run with the dialog's default time range and boxes, not All time, k3 is k2 after the extension was removed): with four fictional test pages open, OneTab's toolbar button was clicked; OneTab closed the four tabs, and the store then held one item per tab (type tab, with title, url, createDate, modifyDate and parentIds) and one group item of groupType window, with its createDate, that the tabs' parentIds named; three other group items (root, quickList and trash) were already there from install. One row per stored version of each tab item; items are in the order they were first written, and each item's versions follow it in write order; a version identical to the one before it is shown once. Created, Modified and Group Created are createDate, modifyDate and the group's createDate read as milliseconds since 1970 UTC. The four tabs were saved together, so on k1 Created and Modified held one value on all 4 rows (13:30:34.832 UTC), Group Created held one value (13:30:34.834 UTC), Group ID held one value and Group Type (as stored) held window. Group ID is the first id in the tab's parentIds. Only the onetab database's item store is read. Record is Current value for an item's newest record, Earlier value for older versions still in the LevelDB files, Unknown (a version of this key did not decode) on the newest decoded version when the reader could not decode another version of that item, and Deletion for a deletion record of an item that held a tab (no title or URL is shown for it); Record held Current value on all 4 rows. Sequence numbers are LevelDB sequence numbers, which order the writes in the folder and are not times. Earlier values survive only until LevelDB compaction removes them (https://github.com/google/leveldb/blob/068d5ee1a3ac40dabd00d211d5013af44be55bea/doc/impl.md#L104), so their survival in a larger or older store is not established by the known data. Clear browsing data left the 4 rows (k2); removal deleted the folder (k3, no row). Not read: the other object stores of the database (attr held install times and the version on the known data) and the localBackup values in OneTab's Local Extension Settings (a gzip of the items; on k1 the last one was written before the tabs were saved). Browser, Profile and User come from the path, as in the other Chromium artifacts. Source File names the folder each row came from. Only the user data folders of Google Chrome, Chromium, Microsoft Edge, Brave, Vivaldi, Opera, Opera GX and 360 Safe Browser are read, with each profile in its own folder; WebView2 and Electron app profiles and ChromeOS profiles (home/user/<hash>) are not read.",
+        "notes": "Reads the IndexedDB database onetab, object store item, of the OneTab extension (id chphlpgkkbolifaimnlloiipkdnihall) from the profile's IndexedDB/chrome-extension_<id>_0.indexeddb.leveldb folder, with the vendored ccl_chromium_indexeddb reader. OneTab publishes no source, so the field meanings are from the known data windows11_arm_chrome_ext_batch1_k1, k2 and k3_known_20261201 (Chrome 157.0.8103.51 on Windows 11, the extension installed from the Chrome Web Store, no account; k2 is k1 after Chrome's Clear browsing data, run with the dialog's default time range and boxes, not All time, k3 is k2 after the extension was removed): with four fictional test pages open, OneTab's toolbar button was clicked; OneTab closed the four tabs, and the store then held one item per tab (type tab, with title, url, createDate, modifyDate and parentIds) and one group item of groupType window, with its createDate, that the tabs' parentIds named; three other group items (root, quickList and trash) were already there from install. One row per stored version of each tab item; items are in the order they were first written, and each item's versions follow it in write order; a version identical to the one before it is shown once. Created, Modified and Group Created are createDate, modifyDate and the group's createDate read as milliseconds since 1970 UTC. The four tabs were saved together, so on k1 Created and Modified held one value on all 4 rows (13:30:34.832 UTC), Group Created held one value (13:30:34.834 UTC), Group ID held one value and Group Type (as stored) held window. Group ID is the first id in the tab's parentIds; Group Created and Group Type (as stored) come from the group's version at or before the tab's write, and are blank when the reader could not decode a version of that group. Only the onetab database's item store is read. Record is Current value for an item's newest record, Earlier value for older versions still in the LevelDB files, Unknown (a version of this key did not decode) on the newest decoded version when the reader could not decode another version of that item, and Deletion for a deletion record of an item that held a tab (no title or URL is shown for it); Record held Current value on all 4 rows. Sequence numbers are LevelDB sequence numbers, which order the writes in the folder and are not times. Earlier values survive only until LevelDB compaction removes them (https://github.com/google/leveldb/blob/068d5ee1a3ac40dabd00d211d5013af44be55bea/doc/impl.md#L104), so their survival in a larger or older store is not established by the known data. Clear browsing data left the 4 rows (k2); removal deleted the folder (k3, no row). Not read: the other object stores of the database (attr held install times and the version on the known data) and the localBackup values in OneTab's Local Extension Settings (a gzip of the items; on k1 the last one was written before the tabs were saved). Browser, Profile and User come from the path, as in the other Chromium artifacts. Source File names the folder each row came from. Only the user data folders of Google Chrome, Chromium, Microsoft Edge, Brave, Vivaldi, Opera, Opera GX and 360 Safe Browser are read, with each profile in its own folder; WebView2 and Electron app profiles and ChromeOS profiles (home/user/<hash>) are not read.",
         "paths": (
             '*/AppData/Local/Google/Chrome/User Data/*/IndexedDB/chrome-extension_chphlpgkkbolifaimnlloiipkdnihall_0.indexeddb.leveldb/*',
             '*/Library/Application Support/Google/Chrome/*/IndexedDB/chrome-extension_chphlpgkkbolifaimnlloiipkdnihall_0.indexeddb.leveldb/*',
@@ -517,9 +517,11 @@ def chromiumOneTabSavedTabs(context):
                     logfunc(f'{label}: {store.relative}: item {key!r} seq {seq} has a parent id that is not text')
                     group_id = _same(group_id)
                 group = {}
-                for group_seq, group_value in group_versions.get(group_id, []):
-                    if group_seq <= seq:
-                        group = group_value or {}
+                if group_id not in unsure:
+                    # A group with a version the reader could not decode is left blank, not shown stale.
+                    for group_seq, group_value in group_versions.get(group_id, []):
+                        if group_seq <= seq:
+                            group = group_value or {}
                 if versions and versions[-1][1] and _same((versions[-1][2], versions[-1][4])) == _same((value, group)):
                     versions[-1] = (seq, True, value, group_id, group)
                 else:
@@ -532,9 +534,9 @@ def chromiumOneTabSavedTabs(context):
                     data_list.append(('', '', '', '', '', '', '', 'Deletion', seq, key) + row_tail(store))
                     continue
                 data_list.append((_ms_time(value.get('createDate')), _ms_time(value.get('modifyDate')),
-                                  value.get('title', ''), value.get('url', ''), _ms_time(group.get('createDate')),
-                                  group_id, group.get('groupType', ''), _record_label(seq, newest_seq, key in unsure),
-                                  seq, key) + row_tail(store))
+                                  _cell(value.get('title')), _cell(value.get('url')), _ms_time(group.get('createDate')),
+                                  _cell(group_id), _cell(group.get('groupType')),
+                                  _record_label(seq, newest_seq, key in unsure), seq, _cell(key)) + row_tail(store))
     data_headers = (('Created', 'datetime'), ('Modified', 'datetime'), 'Title', 'URL', ('Group Created', 'datetime'),
                     'Group ID', 'Group Type (as stored)', 'Record', ('Sequence', 'number'), 'Item ID', 'Browser',
                     'Profile', 'User', 'Source File')
@@ -560,7 +562,7 @@ def chromiumTabSessionManagerSessions(context):
             newest_seq = versions[-1][0]
             for seq, live, value in versions:
                 if not live:
-                    data_list.append(('', '', '', '', '', '', '', key, '', '', 'Deletion', seq) + row_tail(store))
+                    data_list.append(('', '', '', '', '', '', '', _cell(key), '', '', 'Deletion', seq) + row_tail(store))
                     continue
                 if not isinstance(value, dict):
                     logfunc(f'{label}: {store.relative}: session {key!r} seq {seq} is not an object')
@@ -576,12 +578,13 @@ def chromiumTabSessionManagerSessions(context):
                         if isinstance(tab, dict):
                             tabs.append((window_id, tab))
                 if not tabs:
-                    data_list.append((head[0], '', head[1], '', '', value.get('name', ''), tags, key, '', '',
-                                      record, seq) + row_tail(store))
+                    data_list.append((head[0], '', head[1], '', '', _cell(value.get('name')), _cell(tags), _cell(key),
+                                      '', '', record, seq) + row_tail(store))
                 for window_id, tab in tabs:
                     data_list.append((head[0], _ms_time(tab.get('lastAccessed')), head[1],
-                                      tab.get('title', ''), tab.get('url', ''), value.get('name', ''), tags, key,
-                                      _whole(window_id), _whole(tab.get('id', '')), record, seq) + row_tail(store))
+                                      _cell(tab.get('title')), _cell(tab.get('url')), _cell(value.get('name')),
+                                      _cell(tags), _cell(key), _cell(_whole(window_id)), _cell(_whole(tab.get('id'))),
+                                      record, seq) + row_tail(store))
     data_headers = (('Session Saved', 'datetime'), ('Tab Last Accessed', 'datetime'),
                     ('Browser Session Start', 'datetime'), 'Tab Title', 'Tab URL', 'Session Name', 'Tags',
                     'Session ID', 'Window ID', 'Tab ID', 'Record', ('Sequence', 'number'), 'Browser', 'Profile',

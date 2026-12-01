@@ -343,5 +343,14 @@ class ExtensionAppsTest(unittest.TestCase):
         rows[0][2].encode('utf-8')
 
 
+    def test_ninth_review_fixes(self):
+        self._indexeddb_folder(CHROME, ONETAB)
+        group = {'id': 'G1', 'type': 'group', 'groupType': 'window', 'createDate': 1.0}
+        tab = {'id': 'T1', 'type': 'tab', 'title': 'a\ud800b', 'url': 'u', 'parentIds': ['G1']}
+        (_headers, rows, _source), _log = self._run('chromiumOneTabSavedTabs',
+                                                    [(1, True, 'G1', group), (2, True, 'T1', tab)], unsure={'G1'})
+        self.assertEqual([(r[2], r[4], r[5], r[6]) for r in rows], [('a\\ud800b', '', 'G1', '')])
+
+
 if __name__ == '__main__':
     unittest.main()
