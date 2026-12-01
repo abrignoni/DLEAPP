@@ -205,6 +205,34 @@ class ExtensionDataTest(unittest.TestCase):
         self.assertEqual(sorted((row[0], row[1]) for row in rows),
                          [(OTHER, 'Opera thing'), (VDH, '')])
 
+    def test_review_fixes(self):
+        # Two title lists that render alike stay two rows.
+        state = self.root / CHROME / 'Extension State'
+        menu = lambda titles: json.dumps([{'title': t} for t in titles]).encode()  # noqa: E731
+        write_log(state, [(f'{VDH}.context_menus'.encode(), menu(['A | B', 'C'])),
+                          (f'{VDH}.context_menus'.encode(), menu(['A', 'B | C']))])
+        (_headers, rows, _source), _log = self._run('chromiumExtensionContextMenus')
+        self.assertEqual([(row[2], row[5], row[6]) for row in rows],
+                         [('A | B | C', 1, 1), ('A | B | C', 1, 2)])
+        # An activeTab value that is not a JSON object is not shown as a URL.
+        write_log(self.root / CHROME / 'Local Extension Settings' / GRAMMARLY,
+                  [(b'activeTab', b'not json'), (b'activeTab', b'[1, 2]')])
+        (_headers, rows, _source), _log = self._run('chromiumGrammarlyActiveTab')
+        self.assertEqual([row[:5] for row in rows],
+                         [(1, 'Earlier value (does not decode)', '', '', ''),
+                          (2, 'Current value (does not decode)', '', '', '')])
+        # The manifest behind Extension Files Present is a source; a Preferences file that is
+        # not there is "not read", not "no entry".
+        manifest = self.root / CHROME / 'Extensions' / OTHER / '1.0_0' / 'manifest.json'
+        manifest.parent.mkdir(parents=True)
+        manifest.write_text('{}')
+        write_log(self.root / CHROME / 'Local Extension Settings' / OTHER, [(b'k', b'1')])
+        self._prefs(CHROME, {})
+        (_headers, rows, source), _log = self._run('chromiumExtensionDataWithoutInstallRecord')
+        row = next(r for r in rows if r[0] == OTHER)
+        self.assertEqual(row[1:3], ('Secure Preferences: no entry; Preferences: not read', 'Yes'))
+        self.assertIn(str(manifest), source.split('\n'))
+
     def test_profile_without_preferences(self):
         write_log(self.root / CHROME / 'Local Extension Settings' / OTHER, [(b'k', b'1')])
         (_headers, rows, _source), _log = self._run('chromiumExtensionDataWithoutInstallRecord')
@@ -214,7 +242,9 @@ class ExtensionDataTest(unittest.TestCase):
         value = json.dumps([{'title': 'A'}, {'title': 'n/a', 'visible': False},
                             {'title': 'n/a', 'visible': False}, {'type': 'separator'},
                             {'title': 'B', 'visible': True}]).encode()
-        self.assertEqual(ext._menu_titles(value, 'w', 'l'), ('A | B', 'n/a (x2)', 5))  # pylint: disable=protected-access
+        shown, hidden, items = ext._menu_titles(value, 'w', 'l')  # pylint: disable=protected-access
+        self.assertEqual((shown, hidden, items), (('A', 'B'), ('n/a', 'n/a'), 5))
+        self.assertEqual((ext._collapse(shown), ext._collapse(hidden)), ('A | B', 'n/a (x2)'))  # pylint: disable=protected-access
         with mock.patch.object(ext, 'logfunc'):
             self.assertIsNone(ext._menu_titles(b'{"a": 1}', 'w', 'l'))  # pylint: disable=protected-access
             self.assertIsNone(ext._menu_titles(b'not json', 'w', 'l'))  # pylint: disable=protected-access

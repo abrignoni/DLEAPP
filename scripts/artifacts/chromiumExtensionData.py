@@ -250,7 +250,7 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Browsers",
         "platforms": ("Windows", "macOS", "Linux"),
-        "notes": "Reads the activeTab key of the Grammarly extension (id kbfnbcaeplbcioakkpcpgfkobkghlhen) in its Local Extension Settings folder, with the LevelDB reader in scripts/vendor/ccl; one row per record of the key still in the folder's .log and .ldb files. The value is JSON holding id, url and windowId, shown as URL, Tab ID and Window ID. Grammarly's code was not read: the field meanings are from the known data, windows11_arm_chrome_extensions_k1, k2 and k3_known_20261201 (Chrome 157.0.8103.51, Grammarly 14.1352.0 installed from the Chrome Web Store, no Grammarly account), where a new activeTab value holding the page's URL followed each logged navigation, and other values were written when the tab or window id changed with no logged action. URL was blank on the first value written for three of the six tab ids; why is not established. Sequence is the LevelDB sequence number, which orders the writes in this folder and is not a time; no time is stored with the value, and times of neighbouring records are not used. Record is Current value for the key's newest record, Earlier value for the others and Deletion for a deletion. On k1 the 12 values were, in order, a Web Store page, a blank URL, two Grammarly pages, a Web Store page, a blank URL, Video DownloadHelper's welcome page and the five logged pages. On k2, after Chrome's own Clear browsing data (All time) left History with no URL, the same values were still there, with 3 more for the new tab page and two settings pages. Earlier values survive only until LevelDB compaction removes them (https://github.com/google/leveldb/blob/068d5ee1a3ac40dabd00d211d5013af44be55bea/doc/impl.md#L104), so their survival in a larger or older store is not established by the known data. None of the seven real images in sample_data holds the Grammarly folder. Browser, Profile and User come from the path, as in the other Chromium artifacts. Source File names the folder each row came from. Only the user data folders of Google Chrome, Chromium, Microsoft Edge, Brave, Vivaldi, Opera, Opera GX and 360 Safe Browser, and the webOS webbrowser folder (webbrowser/chrome), which no tested image exercised, are read, with each profile in its own folder; a store directly inside an Opera user data folder is not matched, and WebView2 and Electron app profiles and ChromeOS profiles (home/user/<hash>) are not read, so hexordia_mvs2025_chromeos gave no row. ",
+        "notes": "Reads the activeTab key of the Grammarly extension (id kbfnbcaeplbcioakkpcpgfkobkghlhen) in its Local Extension Settings folder, with the LevelDB reader in scripts/vendor/ccl; one row per record of the key still in the folder's .log and .ldb files. The value is JSON holding id, url and windowId, shown as URL, Tab ID and Window ID. Grammarly's code was not read: the field meanings are from the known data, windows11_arm_chrome_extensions_k1, k2 and k3_known_20261201 (Chrome 157.0.8103.51, Grammarly 14.1352.0 installed from the Chrome Web Store, no Grammarly account), where a new activeTab value holding the page's URL followed each logged navigation, and other values were written when the tab or window id changed with no logged action. URL was blank on the first value written for three of the six tab ids; why is not established. Sequence is the LevelDB sequence number, which orders the writes in this folder and is not a time; no time is stored with the value, and times of neighbouring records are not used. Record is Current value for the key's newest record, Earlier value for the others and Deletion for a deletion; a value that is not a JSON object has (does not decode) added and no URL, Tab ID or Window ID, and the run log names it. On k1 the 12 values were, in order, a Web Store page, a blank URL, two Grammarly pages, a Web Store page, a blank URL, Video DownloadHelper's welcome page and the five logged pages. On k2, after Chrome's own Clear browsing data (All time) left History with no URL, the same values were still there, with 3 more for the new tab page and two settings pages. Earlier values survive only until LevelDB compaction removes them (https://github.com/google/leveldb/blob/068d5ee1a3ac40dabd00d211d5013af44be55bea/doc/impl.md#L104), so their survival in a larger or older store is not established by the known data. None of the seven real images in sample_data holds the Grammarly folder. Browser, Profile and User come from the path, as in the other Chromium artifacts. Source File names the folder each row came from. Only the user data folders of Google Chrome, Chromium, Microsoft Edge, Brave, Vivaldi, Opera, Opera GX and 360 Safe Browser, and the webOS webbrowser folder (webbrowser/chrome), which no tested image exercised, are read, with each profile in its own folder; a store directly inside an Opera user data folder is not matched, and WebView2 and Electron app profiles and ChromeOS profiles (home/user/<hash>) are not read, so hexordia_mvs2025_chromeos gave no row. ",
         "paths": (
             '*/AppData/Local/Google/Chrome/User Data/*/Local Extension Settings/kbfnbcaeplbcioakkpcpgfkobkghlhen/*',
             '*/Library/Application Support/Google/Chrome/*/Local Extension Settings/kbfnbcaeplbcioakkpcpgfkobkghlhen/*',
@@ -302,7 +302,7 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Browsers",
         "platforms": ("Windows", "macOS", "Linux"),
-        "notes": "Lists, per Chromium-based browser profile, extension ids that have a file in the profile's Local, Sync or Managed Extension Settings folder for the id or in its Storage/ext folder for the id, or at least one Extension State key, but whose entry in the profile's Secure Preferences and Preferences carries no install location (the rule the Chromium Extensions artifact uses to report an entry). Entries are read from extensions.settings (https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/extensions/browser/pref_names.h#L70-L72) and extensions.opsettings, which on the Opera known data held every Opera and Opera GX extension entry with the same location and manifest keys; no Opera source was found for it. Preferences Entries gives the shape of each file's entry: no entry, empty object, not an object, or an entry without location with its key names; when neither file was read for the profile it says so. Extension Files Present is Yes when a manifest.json under the profile's Extensions/<id>/ folder was found. Data Found In names each store; an Extension State whose keys for the id all end in a deletion is marked. Nothing here says the extension was removed: Chromium deletes an extension's Extension State keys when it is installed or updated as well as when it is uninstalled (https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/extensions/browser/state_store.cc#L167-L180). On windows11_arm_chrome_extensions_k3_known_20261201, after Video DownloadHelper was removed through Chrome's Remove dialog, its Secure Preferences entry was an empty object, its Extensions and Local Extension Settings folders were gone and its Extension State keys ended in a deletion: one row. On k1 and k2, before the removal, no row. Browser, Profile and User come from the path, as in the other Chromium artifacts. Source File names the profile folder. On a Mac logical extraction the two views of one profile (under the root and under System/Volumes/Data) are treated as one profile; no Mac row was produced on the tested images. Only the user data folders of Google Chrome, Chromium, Microsoft Edge, Brave, Vivaldi, Opera, Opera GX and 360 Safe Browser, and the webOS webbrowser folder (webbrowser/chrome), which no tested image exercised, are read, with each profile in its own folder; a store directly inside an Opera user data folder is not matched, and WebView2 and Electron app profiles and ChromeOS profiles (home/user/<hash>) are not read, so hexordia_mvs2025_chromeos gave no row. ",
+        "notes": "Lists, per Chromium-based browser profile, extension ids that have a file in the profile's Local, Sync or Managed Extension Settings folder for the id or in its Storage/ext folder for the id, or at least one Extension State key, but whose entry in the profile's Secure Preferences and Preferences carries no install location (the rule the Chromium Extensions artifact uses to report an entry). Entries are read from extensions.settings (https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/extensions/browser/pref_names.h#L70-L72) and extensions.opsettings, which on the Opera known data held every Opera and Opera GX extension entry with the same location and manifest keys; no Opera source was found for it. Preferences Entries gives the shape of each file's entry: no entry, empty object, not an object, or an entry without location with its key names; a file that was not found or could not be read for the profile is shown as not read, and when neither file was read it says so. Extension Files Present is Yes when a manifest.json under the profile's Extensions/<id>/ folder was found. Data Found In names each store; an Extension State whose keys for the id all end in a deletion is marked. Nothing here says the extension was removed: Chromium deletes an extension's Extension State keys when it is installed or updated as well as when it is uninstalled (https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/extensions/browser/state_store.cc#L167-L180). On windows11_arm_chrome_extensions_k3_known_20261201, after Video DownloadHelper was removed through Chrome's Remove dialog, its Secure Preferences entry was an empty object, its Extensions and Local Extension Settings folders were gone and its Extension State keys ended in a deletion: one row. On k1 and k2, before the removal, no row. Browser, Profile and User come from the path, as in the other Chromium artifacts. Source File names the profile folder. On a Mac logical extraction the two views of one profile (under the root and under System/Volumes/Data) are treated as one profile; no Mac row was produced on the tested images. Only the user data folders of Google Chrome, Chromium, Microsoft Edge, Brave, Vivaldi, Opera, Opera GX and 360 Safe Browser, and the webOS webbrowser folder (webbrowser/chrome), which no tested image exercised, are read, with each profile in its own folder; a store directly inside an Opera user data folder is not matched, and WebView2 and Electron app profiles and ChromeOS profiles (home/user/<hash>) are not read, so hexordia_mvs2025_chromeos gave no row. ",
         "paths": (
             '*/AppData/Local/Google/Chrome/User Data/*/Local Extension Settings/*',
             '*/Library/Application Support/Google/Chrome/*/Local Extension Settings/*',
@@ -531,6 +531,7 @@ _STATE_STORE = 'Extension State'
 _CONTEXT_MENUS = '.context_menus'
 _GRAMMARLY = 'kbfnbcaeplbcioakkpcpgfkobkghlhen'
 _SETTINGS_DICTIONARIES = ('settings', 'opsettings')
+_READ = ('files read',)
 
 
 def _settings_folder(name):
@@ -581,7 +582,10 @@ def _by_key(records):
 
 
 def _preferences(context, label):
-    """({profile container: {extension id: {file name: entry}}}, files read)."""
+    """({profile container: {extension id: {file name: entry}}}, files read).
+
+    The names of the files read for a profile are kept under the key _READ.
+    """
     found = {}
     sources = []
     for store in profile_stores(context, {'Preferences', 'Secure Preferences'}, label):
@@ -593,6 +597,7 @@ def _preferences(context, label):
             continue
         sources.append(store.path)
         per_profile = found.setdefault(store.container, {})
+        per_profile.setdefault(_READ, set()).add(store.name)
         extensions = document.get('extensions') if isinstance(document, dict) else None
         # Opera and Opera GX keep their entries in extensions.opsettings, with the same
         # location and manifest keys (measured on the Opera known data), not in settings.
@@ -675,7 +680,7 @@ def _menu_titles(value, where, label):
     for item in items:
         if isinstance(item, dict) and isinstance(item.get('title'), str):
             (hidden if item.get('visible') is False else shown).append(item['title'])
-    return _collapse(shown), _collapse(hidden), len(items)
+    return tuple(shown), tuple(hidden), len(items)
 
 
 @artifact_processor
@@ -706,15 +711,15 @@ def chromiumExtensionContextMenus(context):
                     continue
                 decoded = _menu_titles(value, f'{store.relative}: {key_text} seq {seq}', label)
                 if decoded is None:
-                    decoded = ('(value does not decode)', '', '')
+                    decoded = (('(value does not decode)',), (), '')
                 group = groups.setdefault(decoded, [0, seq, seq])
                 group[0] += 1
                 group[2] = seq
             for (shown, hidden, items), (count, first, last) in sorted(groups.items(),
                                                                        key=lambda g: g[1][1]):
                 current = 'Yes' if (not newest_deleted and last == newest_seq) else 'No'
-                data_list.append((extension_id, name, shown, hidden, items, count, first,
-                                  last, current) + row_tail(store))
+                data_list.append((extension_id, name, _collapse(shown), _collapse(hidden), items,
+                                  count, first, last, current) + row_tail(store))
             if newest_deleted:
                 data_list.append((extension_id, name, '(newest record is a deletion)', '', '', 1,
                                   newest_seq, newest_seq, 'Yes') + row_tail(store))
@@ -751,8 +756,11 @@ def chromiumGrammarlyActiveTab(context):
                 logfunc(f'{label}: {store.relative}: activeTab seq {seq} is not JSON ({ex})')
                 tab = None
             if not isinstance(tab, dict):
-                data_list.append((seq, 'Current value' if seq == newest_seq else 'Earlier value',
-                                  _text(value), '', '') + row_tail(store))
+                if tab is not None:
+                    logfunc(f'{label}: {store.relative}: activeTab seq {seq} is not a JSON object')
+                record = 'Current value' if seq == newest_seq else 'Earlier value'
+                data_list.append((seq, f'{record} (does not decode)', '', '', '')
+                                 + row_tail(store))
                 continue
             data_list.append((seq, 'Current value' if seq == newest_seq else 'Earlier value',
                               tab.get('url', ''), tab.get('id', ''), tab.get('windowId', ''))
@@ -803,6 +811,7 @@ def chromiumExtensionDataWithoutInstallRecord(context):
         elif len(parts) >= 3 and parts[0] == 'Extensions' and parts[-1] == 'manifest.json' \
                 and _EXTENSION_ID.fullmatch(parts[1]):
             files_present.setdefault(container, set()).add(parts[1])
+            sources.append(path)
     for store in profile_folders(context, _STATE_STORE, label):
         records = _read(store, label)
         if records is None:
@@ -827,11 +836,14 @@ def chromiumExtensionDataWithoutInstallRecord(context):
             if any(isinstance(e, dict) and e.get('location') is not None
                    for e in entries.values()):
                 continue
-            if container not in preferences:
+            read = preferences.get(container, {}).get(_READ, set())
+            if not read:
                 shapes = 'no Preferences or Secure Preferences file read for this profile'
             else:
                 shapes = '; '.join(f'{file_name}: {_entry_shape(entries[file_name])}'
-                                   if file_name in entries else f'{file_name}: no entry'
+                                   if file_name in entries
+                                   else (f'{file_name}: no entry' if file_name in read
+                                         else f'{file_name}: not read')
                                    for file_name in ('Secure Preferences', 'Preferences'))
             present = 'Yes' if extension_id in files_present.get(container, set()) else 'No'
             data_list.append((extension_id, shapes, present,
