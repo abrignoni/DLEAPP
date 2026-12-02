@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If DLEAPP helped your research, training or product, please cite it as below."
+type: software
+title: "DLEAPP: Desktop Logs, Events and Protobuf Parser"
+authors:
+  - given-names: Alexis
+    family-names: Brignoni
+  - name: "DLEAPP contributors"
+repository-code: "https://github.com/abrignoni/DLEAPP"
+license: MIT
+keywords:
+  - "digital forensics"
+  - "DFIR"
+  - "desktop applications"
