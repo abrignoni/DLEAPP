@@ -6,7 +6,7 @@ __artifacts_v2__ = {
                        "each visit's urls row, the transition and the visit source.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-23",
-        "last_update_date": "2026-11-08",
+        "last_update_date": "2026-12-03",
         "requirements": "none",
         "category": "Browsers",
         "platforms": ("Windows", "macOS", "Linux"),
@@ -45,6 +45,12 @@ __artifacts_v2__ = {
                  "row is shown as BROWSED (no visit_source row); a stored value is shown with its name "
                  "from history_types.h "
                  "(https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/components/history/core/browser/history_types.h#L50-L59). "
+                 "Chromium 139.0.7258.154 named 0 to 5 "
+                 "(https://github.com/chromium/chromium/blob/9e0d6b2b47ffb17007b713429c9a302f9e43847f/components/history/core/browser/history_types.h#L49-L56) "
+                 "and 140.0.7339.0 names 6, ACTOR, and 7, OS_MIGRATION_IMPORTED, as well "
+                 "(https://github.com/chromium/chromium/blob/6f88d301153935f5ea3ad43fbbb4096ddfe25685/components/history/core/browser/history_types.h#L49-L58); "
+                 "the build that first named them was not identified. A 6 or 7 written by a build from "
+                 "before those names existed has no Chromium name and is still shown with these. "
                  "Visit Source was SYNCED (0) on 4 of the 2293 rows of lonewolf_win10 and IE_IMPORTED (4) "
                  "on 12 of the 42 Microsoft Edge rows of pc_mus_001_win11. The names are Chromium's; "
                  "Microsoft Edge's own source was not examined, so their meaning in Edge was not "
