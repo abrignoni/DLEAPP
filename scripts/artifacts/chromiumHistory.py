@@ -651,7 +651,7 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Browsers",
         "platforms": ("Windows", "macOS", "Linux"),
-        "notes": "Reads three tables of each History database that Chromium keys by visit ID, "
+        "notes": "Reads three tables of each History database that carry a visit ID, "
                  "content_annotations, context_annotations and clusters_and_visits "
                  "(CREATE TABLE statements in visit_annotations_database.cc lines 227 to 258, "
                  "https://github.com/chromium/chromium/blob/4481a926e7a0232eef1826357fedf6ea61f945f2/components/history/core/browser/visit_annotations_database.cc#L227-L258, "
@@ -659,8 +659,8 @@ __artifacts_v2__ = {
                  "and gives one row per visit ID found in any of them. Visit Time and a URL from the "
                  "urls table are added when the visits table still holds a row with that ID; Visits "
                  "Row Present says whether it does. "
-                 "On john_whitaker_pc_ccleaner_unige2026, a Windows image whose browser history was "
-                 "cleaned, the visits, urls, keyword_search_terms and segments tables of the Chrome "
+                 "On john_whitaker_pc_ccleaner_unige2026, a Windows image acquired after cleaning tools "
+                 "were run, per its publisher, the visits, urls, keyword_search_terms and segments tables of the Chrome "
                  "and Microsoft Edge History databases held no rows while these three tables still "
                  "named 71 and 11 visits, so all 82 rows there have Visits Row Present No and no "
                  "Visit Time. "
@@ -668,7 +668,8 @@ __artifacts_v2__ = {
                  "clusters_and_visits.normalized_url, or from content_annotations.search_normalized_url, "
                  "and URL Source names which one; it is blank when none holds one, which was the case "
                  "for 40 of the 82 rows of john_whitaker_pc_ccleaner_unige2026. Such a row still "
-                 "carries the visit's ID, tab, durations and Task ID Time. "
+                 "carries the Visit ID, Tab ID and Task ID Time; Foreground Duration was present on "
+                 "23 of the 40 and Seconds Since Last Visit to URL on 8. "
                  "Task ID Time is context_annotations.task_id read as microseconds since "
                  "1601-01-01 UTC. Chromium copies onto each visit the task ID of the navigation entry "
                  "the tab had last committed (history_tab_helper.cc lines 326 to 335, "
@@ -681,8 +682,8 @@ __artifacts_v2__ = {
                  "(https://github.com/chromium/chromium/blob/4481a926e7a0232eef1826357fedf6ea61f945f2/content/public/browser/navigation_entry.h#L209-L220) "
                  "and base::Time counts microseconds from the Windows epoch, 1601 "
                  "(https://github.com/chromium/chromium/blob/4481a926e7a0232eef1826357fedf6ea61f945f2/base/time/time.h#L539). "
-                 "It is therefore the time of a navigation in the same tab when it was first given an "
-                 "ID, not the visit's own time, and several visits can share one: the 82 rows of "
+                 "It is the timestamp of the navigation entry when that entry was first given an ID. "
+                 "It can be earlier than the visit's own time, and several visits can share one: the 82 rows of "
                  "john_whitaker_pc_ccleaner_unige2026 held 57 distinct values. On "
                  "pc_mus_001_win11, mvs2026_macbookpro_macos15 and ubuntu2604_arm64_chromium, whose "
                  "visits rows remain, Task ID Time was never later than Visit Time on any of the 895 "
@@ -711,7 +712,8 @@ __artifacts_v2__ = {
                  "come from clusters_and_visits, the state named from history_types.h lines 1086 to "
                  "1093; that table's key is the cluster and visit pair, so a visit in several "
                  "clusters lists each, separated by commas. Not shown: browser_type, root_task_id, parent_task_id, the context and content "
-                 "flags, model scores, categories, entities and page_language. "
+                 "flags, model scores, categories, entities, related_searches, page_topics_model_version, "
+                 "has_url_keyed_image, url_for_deduping, url_for_display and page_language. "
                  "Profile and User each held one value on every row of "
                  "john_whitaker_pc_ccleaner_unige2026 and of mvs2026_macbookpro_macos15, whose "
                  "browsers each kept one Default profile in one home folder, and Alternative Title "
@@ -752,7 +754,7 @@ __artifacts_v2__ = {
         "output_types": "standard",
         "artifact_icon": "globe",
         "sample_data": {
-            "john_whitaker_pc_ccleaner_unige2026": "Windows, Chrome and Microsoft Edge profiles after a history clean | 82 rows",
+            "john_whitaker_pc_ccleaner_unige2026": "Windows, Chrome and Microsoft Edge profiles, acquired after cleaning tools were run | 82 rows",
             "pc_mus_001_win11": "Windows 11 22H2 build 22621 | 835 rows",
             "lonewolf_win10": "Windows 10 Education build 16299 | 0 rows (its Chrome 65 History has none of the three tables)",
             "af_case2_win10": "Windows 10 1809 build 17763 | 0 rows (no member matches the declared paths)",
@@ -766,9 +768,9 @@ __artifacts_v2__ = {
     "chromiumVisitedLinks": {
         "name": "Chromium Link History (visited_links)",
         "description": "Rows of the visited_links table from Chromium-based History databases: "
-                       "the page a link was followed from, the origin that started the navigation, "
-                       "and how many visits share that pair, kept even where the visits and urls "
-                       "rows are gone.",
+                       "the top-level page a navigation to a URL started from, the origin that started the "
+                       "navigation, and how many visits share that URL, page and origin. The rows "
+                       "can remain where the visits and urls rows are gone.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-12-04",
         "last_update_date": "2026-12-04",
@@ -776,8 +778,10 @@ __artifacts_v2__ = {
         "category": "Browsers",
         "platforms": ("Windows", "macOS", "Linux"),
         "notes": "Reads the visited_links table of each History database; one row per row. "
-                 "Chromium adds a row, or adds one to its visit_count, for each visit it records "
-                 "with a valid top-level URL and frame URL (history_backend.cc lines 1458 to 1485, "
+                 "While the kPopulateVisitedLinkDatabase feature is on (its default, "
+                 "https://github.com/chromium/chromium/blob/4481a926e7a0232eef1826357fedf6ea61f945f2/components/history/core/browser/features.cc#L75), Chromium adds a "
+                 "row, or adds one to its visit_count, for each visit it records outside an "
+                 "ephemeral context with a valid top-level URL and frame URL (history_backend.cc lines 288 to 302 and 1458 to 1485, "
                  "https://github.com/chromium/chromium/blob/4481a926e7a0232eef1826357fedf6ea61f945f2/components/history/core/browser/history_backend.cc#L1458-L1485). "
                  "Top-Level URL is the page the tab showed before the navigation, or for a link "
                  "opened in a new tab the opener's URL, and Frame URL is the origin that started the "
@@ -791,7 +795,7 @@ __artifacts_v2__ = {
                  "the row. On john_whitaker_pc_ccleaner_unige2026 the urls tables held no rows, so "
                  "Link URL is blank on all 47 rows, while Top-Level URL still names the pages "
                  "navigated from. Every Frame URL on that image and on mvs2026_macbookpro_macos15 "
-                 "(47 and 45 rows) was an origin, a scheme and host followed by a slash. The "
+                 "(47 and 45 rows) was an origin: a scheme and a host (an extension ID on 4 rows of the first) followed by a slash. The "
                  "History databases of pc_mus_001_win11 (Chrome 108 and Edge 108) have no "
                  "visited_links table, and those of ubuntu2604_arm64_chromium and "
                  "windows11_arm_operagx_360se_known_20261107 have one with no rows. Visit Count is the number of visits that share the link URL, Top-Level "
@@ -833,7 +837,7 @@ __artifacts_v2__ = {
         "output_types": "standard",
         "artifact_icon": "link",
         "sample_data": {
-            "john_whitaker_pc_ccleaner_unige2026": "Windows, Chrome and Microsoft Edge profiles after a history clean | 47 rows",
+            "john_whitaker_pc_ccleaner_unige2026": "Windows, Chrome and Microsoft Edge profiles, acquired after cleaning tools were run | 47 rows",
             "pc_mus_001_win11": "Windows 11 22H2 build 22621 | 0 rows (its History databases have no visited_links table)",
             "lonewolf_win10": "Windows 10 Education build 16299 | 0 rows (its History database has no visited_links table)",
             "af_case2_win10": "Windows 10 1809 build 17763 | 0 rows (no member matches the declared paths)",
