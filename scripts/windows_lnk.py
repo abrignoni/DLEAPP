@@ -42,6 +42,9 @@ _KNOWN_GUIDS = {
     "031e4825-7b94-4dc3-b131-e946b44c8dd5": "Libraries",
     "21ec2020-3aea-1069-a2dd-08002b30309d": "Control Panel",
     "645ff040-5081-101b-9f08-00aa002f954e": "Recycle Bin",
+    # The This PC Downloads and Documents folders; see windowsShellbags.py for the source.
+    "088e3905-0323-4b02-9826-5d99428e115f": "Downloads",
+    "d3162b92-9365-467a-956b-92703aca08af": "Documents",
 }
 
 
@@ -125,6 +128,9 @@ def _shell_item_name(data):
         return ""
     item_type = data[2]
     if item_type == 0x1F:                       # root / known folder (GUID)
+        guid = _guid(data[4:20])
+        return _KNOWN_GUIDS.get(guid, "{%s}" % guid) if guid else ""
+    if item_type == 0x2E and (data[3] == 0x80 or len(data) in (0x14, 0x16)):  # GUID at byte 4
         guid = _guid(data[4:20])
         return _KNOWN_GUIDS.get(guid, "{%s}" % guid) if guid else ""
     if item_type == 0x2F:                       # volume / drive

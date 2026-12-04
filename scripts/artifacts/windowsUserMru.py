@@ -201,7 +201,7 @@ __artifacts_v2__ = {
                        "first, per user.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-17",
-        "last_update_date": "2026-09-27",
+        "last_update_date": "2026-12-04",
         "requirements": "none (vendored regfprobe)",
         "category": "Windows - File & Folder Activity",
         "platforms": ("Windows",),
@@ -211,8 +211,12 @@ __artifacts_v2__ = {
                  "file can appear both under its extension and under *). File is "
                  "the shell path rebuilt from the entry's shell item id list "
                  "(the same reader the shell-link and ShellBags parsers use); it "
-                 "is the item as the dialog recorded it, which may be a full path "
-                 "or only a file name under a shell root such as This PC. MRU "
+                 "is the item as the dialog recorded it, usually a path from a shell "
+                 "root such as This PC. A 0x2e item, such as This PC's Downloads "
+                 "and Documents folders, is read as described in ShellBags; "
+                 "before it was, the folder was left out on 51 rows on "
+                 "af_case2_win10, lonewolf_win10 and szechuan_win10: 50 read as a "
+                 "single name directly under This PC and 1 as This PC alone. MRU "
                  "Rank is the entry's place in the sub-key's MRUListEx order, 1 "
                  "first (most recently used). Key Last Modified (UTC) is the "
                  "extension sub-key's last-write time, shown on the rank 1 entry "
@@ -249,7 +253,7 @@ __artifacts_v2__ = {
                        "user.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-17",
-        "last_update_date": "2026-09-27",
+        "last_update_date": "2026-12-04",
         "requirements": "none (vendored regfprobe)",
         "category": "Windows - File & Folder Activity",
         "platforms": ("Windows",),
@@ -258,7 +262,9 @@ __artifacts_v2__ = {
                  "stores, as stored; some entries store a class identifier "
                  "instead of a file name. Folder is the shell path rebuilt from "
                  "the entry's shell item id list, the folder that application "
-                 "last used in a file dialog. MRU Rank is the entry's place in "
+                 "last used in a file dialog; 8 rows on af_case2_win10, "
+                 "lonewolf_win10 and szechuan_win10 read as This PC alone before "
+                 "0x2e items were read, as described in ShellBags. MRU Rank is the entry's place in "
                  "the key's MRUListEx order, 1 first (most recently used). Key "
                  "Last Modified (UTC) is the key's last-write time, shown on the "
                  "rank 1 entry only because it dates the key as a whole rather "

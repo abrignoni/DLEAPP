@@ -39,6 +39,11 @@ _KNOWN_GUIDS = {
     "031e4825-7b94-4dc3-b131-e946b44c8dd5": "Libraries",
     "21ec2020-3aea-1069-a2dd-08002b30309d": "Control Panel",
     "645ff040-5081-101b-9f08-00aa002f954e": "Recycle Bin",
+    # The two This PC folders seen as 0x2e items on john_whitaker_pc_ccleaner_unige2026. In
+    # that image's SOFTWARE hive each CLSID's Instance\InitPropertyBag TargetKnownFolder is a
+    # FolderDescriptions entry with RelativePath Downloads or Documents.
+    "088e3905-0323-4b02-9826-5d99428e115f": "Downloads",
+    "d3162b92-9365-467a-956b-92703aca08af": "Documents",
 }
 
 __artifacts_v2__ = {
@@ -49,7 +54,7 @@ __artifacts_v2__ = {
                        "folder's registry last-write time.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-16",
-        "last_update_date": "2026-11-04",
+        "last_update_date": "2026-12-04",
         "requirements": "none (vendored regfprobe)",
         "category": "Windows - File & Folder Activity",
         "platforms": ("Windows",),
@@ -68,7 +73,7 @@ __artifacts_v2__ = {
                  "shows its location, a server without its leading backslashes and a share by the last part of its "
                  "UNC path, or (network location) when the stored string is empty or not printable; any other item type that carries a "
                  "0xBEEF0004 block shows that block's long name, and an item type the parser does not decode to a "
-                 "name is shown as <shell item 0xNN>. On five corpus images 102 rows showed a network item that "
+                 "name is shown as <shell item 0xNN>. A 0x2e item whose byte 3 is 0x80, or that is 20 or 22 bytes long, is read as Eric Zimmerman's ExtensionBlocks reads it, with a GUID at byte 4 shown like a root item's (https://github.com/EricZimmerman/ExtensionBlocks/blob/eb7543cdca79cec90103734ce6fe1bb4f88bb1c6/ExtensionBlocks/ShellItems/ShellBag0x2e.cs#L29-L36, https://github.com/EricZimmerman/ExtensionBlocks/blob/eb7543cdca79cec90103734ce6fe1bb4f88bb1c6/ExtensionBlocks/ShellItems/ShellBag0x2e.cs#L247-L260). Downloads and Documents are the names given to the GUIDs 088e3905-0323-4b02-9826-5d99428e115f and d3162b92-9365-467a-956b-92703aca08af: in the SOFTWARE hive of john_whitaker_pc_ccleaner_unige2026 each is a This PC namespace entry whose CLSID key names, as TargetKnownFolder, a known folder with RelativePath Downloads or Documents. Read the earlier way, 25 rows on six corpus images showed <shell item 0x2e>; 18 now show a folder name and 7, on szechuan_win10, a {GUID} not in the list. The two GUIDs also name the root of 6 rows on pc_mus_001_win11 that was shown as {GUID}: 2 root items and the 4 rows below one of them. On five corpus images 102 rows showed a network item that "
                  "way before these kinds were read; 101 now show names, and the one left, on "
                  "cfreds_hacking_case_winxp, is a 0x4e item, which libfwsi describes separately and which is not read. On the 15 corpus images with "
                  "ShellBags rows, no Shell Path segment is a short (8.3) name in its tilde form. Before the long name was read from that "
@@ -109,6 +114,7 @@ __artifacts_v2__ = {
             "lonewolf_win10": "Windows 10 Education build 16299 | 38 rows",
             "szechuan_win10": "Windows 10 2004 build 19041 | 48 rows",
             "cfreds_hacking_case_winxp": "Windows XP build 2600 | 38 rows",
+            "john_whitaker_pc_ccleaner_unige2026": "Windows | 13 rows",
         },
     },
 }
@@ -198,6 +204,9 @@ def _shell_item(data):
         return "", ""
     item_type = data[2]
     if item_type == 0x1F:                       # root / known folder (GUID)
+        guid = _guid(data[4:20])
+        return _KNOWN_GUIDS.get(guid, "{%s}" % guid) if guid else "", ""
+    if item_type == 0x2E and (data[3] == 0x80 or len(data) in (0x14, 0x16)):  # GUID at byte 4
         guid = _guid(data[4:20])
         return _KNOWN_GUIDS.get(guid, "{%s}" % guid) if guid else "", ""
     if item_type == 0x2F:                       # volume / drive
