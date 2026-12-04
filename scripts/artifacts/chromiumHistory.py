@@ -711,7 +711,7 @@ __artifacts_v2__ = {
                  "IDs, shown as stored, and blank when -1. Cluster ID and Cluster Interaction State "
                  "come from clusters_and_visits, the state named from history_types.h lines 1086 to "
                  "1093; that table's key is the cluster and visit pair, so a visit in several "
-                 "clusters lists each, separated by commas. Not shown: browser_type, root_task_id, parent_task_id, the context and content "
+                 "clusters lists each, separated by commas, with one state per cluster in the same order. Not shown: browser_type, root_task_id, parent_task_id, the context and content "
                  "flags, model scores, categories, entities, related_searches, page_topics_model_version, "
                  "has_url_keyed_image, url_for_deduping, url_for_display and page_language. "
                  "Profile and User each held one value on every row of "
@@ -1147,9 +1147,7 @@ def _clusters_by_visit(db):
             f'ORDER BY visit_id, cluster_id'):
         ids, url, states = clusters.setdefault(visit_id, ([], normalized_url, []))
         ids.append('' if cluster_id is None else str(cluster_id))
-        state = enum_label(_INTERACTION_STATES, interaction)
-        if state not in states:
-            states.append(state)
+        states.append(enum_label(_INTERACTION_STATES, interaction))
         if not url and normalized_url:
             clusters[visit_id] = (ids, normalized_url, states)
     return {visit_id: (', '.join(ids), url, ', '.join(states))
@@ -1167,9 +1165,10 @@ def read_visit_annotations(db):
     has_visits = bool(table_columns(db, 'visits'))
     visits = {}
     if has_visits:
+        url_join = 'LEFT JOIN urls ON urls.id = visits.url' if table_columns(db, 'urls') else ''
+        url_column = 'urls.url' if url_join else 'NULL'
         visits = {row[0]: row[1:] for row in db.execute(
-            'SELECT visits.id, visits.visit_time, urls.url '
-            'FROM visits LEFT JOIN urls ON urls.id = visits.url')}
+            f'SELECT visits.id, visits.visit_time, {url_column} FROM visits {url_join}')}
     rows = []
     for visit_id in sorted(set(content) | set(context_rows) | set(clustered)):
         search_terms, search_url, alternative_title, password_state = content.get(

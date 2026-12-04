@@ -99,6 +99,19 @@ class VisitAnnotationsTest(unittest.TestCase):
         self.assertEqual(third[1], '')                     # no context_annotations row
         self.assertEqual(third[13:15], ('5, 6', 'kHidden (1), kDone (2)'))
 
+    def test_repeated_states_stay_paired_with_their_clusters(self):
+        db = _history(cleaned=True)
+        db.execute("INSERT INTO clusters_and_visits VALUES (7, 3, 0, 0, 'b.test', 'https://b.test/', 'b.test', 1)")
+        third = read_visit_annotations(db)[2]
+        self.assertEqual(third[13:15], ('5, 6, 7', 'kHidden (1), kDone (2), kHidden (1)'))
+
+    def test_visits_without_a_urls_table_keep_their_time(self):
+        db = _history(cleaned=False)
+        db.execute('DROP TABLE urls')
+        first = read_visit_annotations(db)[0]
+        self.assertEqual(first[0], WHEN + datetime.timedelta(seconds=2))
+        self.assertEqual(first[2:4], ('https://a.test/page', 'clusters_and_visits.normalized_url'))
+
     def test_a_surviving_visit_takes_its_time_and_url(self):
         first = read_visit_annotations(_history(cleaned=False))[0]
         self.assertEqual(first[0], WHEN + datetime.timedelta(seconds=2))
