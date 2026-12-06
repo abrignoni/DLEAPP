@@ -501,7 +501,7 @@ def powershellScriptBlocks(context):
     blocks = {}
     order = []
     for record in records:
-        block_key = (record.channel, record.get('ScriptBlockId'))
+        block_key = (record.source, record.channel, record.get('ScriptBlockId'))
         if block_key not in blocks:
             blocks[block_key] = []
             order.append(block_key)
@@ -516,7 +516,7 @@ def powershellScriptBlocks(context):
                 number = 0
             parts.setdefault(number, record)
         ordered = [parts[number] for number in sorted(parts)]
-        block_id = block_key[1]
+        block_id = block_key[2]
         first = ordered[0]
         totals = sorted({record.get('MessageTotal') for record in ordered})
         times = [record.time for record in ordered if record.time]
