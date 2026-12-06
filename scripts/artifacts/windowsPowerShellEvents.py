@@ -2,11 +2,12 @@
 
 Author: @AlexisBrignoni, Claude.
 
-Reads two logs: the classic "Windows PowerShell" log (Windows PowerShell.evtx),
+Reads three logs: the classic "Windows PowerShell" log (Windows PowerShell.evtx),
 where the PowerShell engine records its engine and provider lifecycle and
-pipeline execution details, and Microsoft-Windows-PowerShell/Operational, where
+pipeline execution details, Microsoft-Windows-PowerShell/Operational, where
 it records script blocks (4104), pipeline execution detail (4103) and console
-start-up (40961, 40962, 53504). Event IDs and field names are sourced in the
+start-up (40961, 40962, 53504), and PowerShellCore/Operational, where PowerShell 7
+writes the same three kinds of event. Event IDs and field names are sourced in the
 notes.
 """
 
@@ -19,6 +20,9 @@ _CLASSIC_LOG = 'Windows PowerShell.evtx'
 _OPERATIONAL_LOG = 'Microsoft-Windows-PowerShell%4Operational.evtx'
 _CLASSIC_PROVIDER = 'PowerShell'
 _OPERATIONAL_PROVIDER = 'Microsoft-Windows-PowerShell'
+# PowerShell 7 writes the same events under its own provider, to its own log.
+_CORE_LOG = 'PowerShellCore%4Operational.evtx'
+_CORE_PROVIDER = 'PowerShellCore'
 
 # Engine lifecycle (400 to 403) and provider lifecycle (600, 601) event IDs,
 # as PowerShell's EventLogLogProvider assigns them (see notes).
@@ -158,18 +162,19 @@ __artifacts_v2__ = {
     "powershellPipelineExecution": {
         "name": "PowerShell Pipeline Execution Details",
         "description": "Pipeline execution detail events (800 in the Windows "
-                       "PowerShell log, 4103 in the PowerShell Operational log) "
+                       "PowerShell log, 4103 in the Windows PowerShell and PowerShell 7 Operational logs) "
                        "with the command, script, user and invocation details "
                        "they store.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-23",
-        "last_update_date": "2026-09-27",
+        "last_update_date": "2026-12-06",
         "requirements": "python-evtx",
         "category": "Windows - Command Line",
         "platforms": ("Windows",),
         "notes": "Read from Windows PowerShell.evtx (PowerShell provider, Event ID 800) and "
                  "Microsoft-Windows-PowerShell%4Operational.evtx (Microsoft-Windows-PowerShell "
-                 "provider, Event ID 4103), both named in the report's located-at line; "
+                 "provider, Event ID 4103) and PowerShellCore%4Operational.evtx (PowerShellCore "
+                 "provider, Event ID 4103), all named in the report's located-at line; "
                  "Channel is the log each record stores. PowerShell's event log writer "
                  "assigns 800 to pipeline execution detail and splits a long detail across "
                  "several 800 events (EventLogLogProvider.cs at v6.0.0, "
@@ -180,15 +185,15 @@ __artifacts_v2__ = {
                  "and Payload (https://github.com/PowerShell/PowerShell/blob/"
                  "0817ada8e7b95717fda4483054ee8ed0f1367ac8/src/PowerShell.Core.Instrumentation/"
                  "PowerShell.Core.Instrumentation.man#L900-L911 and #L3927-L3940); that "
-                 "manifest is PowerShell 7's, for its PowerShellCore provider, and the tested "
-                 "4103 record carries the same field names. For 800, Command Line, Script "
+                 "manifest is PowerShell 7's, for its PowerShellCore provider, and the 4103 records on af_case2_win10 and windows11_arm_powershell7_known_20261206 "
+                 "carry the same field names. For 800, Command Line, Script "
                  "Name, User, Host Application and Host Name are CommandLine, ScriptName, "
                  "UserId, HostApplication and HostName from the record's context block, "
                  "Details is the pipeline execution detail text and Detail Part is "
                  "DetailSequence of DetailTotal. For 4103, Command Name, Command Type, Script "
                  "Name, User, Host Application and Host Name come from the ContextInfo block "
-                 "and Details is Payload with any white space at either end removed (the one tested 4103 record, "
-                 "on af_case2_win10, stores a line feed at the end of its Payload); Command Line and Detail Part "
+                 "and Details is Payload with any white space at either end removed (the 4103 record on af_case2_win10 stores a line feed at the end of its Payload, "
+                 "and the 6 on windows11_arm_powershell7_known_20261206 store white space at an end of theirs); Command Line and Detail Part "
                  "are blank because 4103 "
                  "stores neither. Event Time (UTC) is the record's TimeCreated SystemTime, "
                  "which scripts/windows_evtx.py renders from the FILETIME the record stores with integer "
@@ -201,12 +206,14 @@ __artifacts_v2__ = {
                  "4103 record, and pc_mus_001_win11, lonewolf_win10 and szechuan_win10 carry "
                  "neither. A record "
                  "python-evtx cannot render, or whose XML does not parse, is counted in the run "
-                 "log and not reported; every record in both logs rendered on the registered "
+                 "log and not reported; every record in these logs rendered on the registered "
                  "images. The absence of these events does not establish that no command "
                  "ran. Reading needs the python-evtx package (pip install python-evtx)."
-                 " On hexordia_mvs2025_win11 Command Name and Command Type are empty on all 4 rows: the context text of its 800 records holds no CommandName or CommandType line.",
+                 " On hexordia_mvs2025_win11 Command Name and Command Type are empty on all 4 rows: the context text of its 800 records holds no CommandName or CommandType line."
+                 " PowerShellCore%4Operational.evtx, the PowerShell 7 Operational log, is read as well: PowerShell 7's manifest names its provider PowerShellCore (https://github.com/PowerShell/PowerShell/blob/16ac95d24d87c61a5d8300dae2d0619db06c555c/src/PowerShell.Core.Instrumentation/PowerShell.Core.Instrumentation.man#L36) and its channel PowerShellCore/Operational (https://github.com/PowerShell/PowerShell/blob/16ac95d24d87c61a5d8300dae2d0619db06c555c/src/PowerShell.Core.Instrumentation/PowerShell.Core.Instrumentation.man#L2272), and the Channel column holds the channel each record stores, which tells the logs apart. Only PowerShellCore records are read from it. On windows11_arm_powershell7_known_20261206 (PowerShell 7.6.10 on Windows 11: one log of 23 records from three pwsh processes, the last two started after Script Block Logging and Module Logging were set by policy under Software\\Policies\\Microsoft\\PowerShellCore, as the record kept with the capture states (the zip holds no registry hive), keys PowerShell 7 documents in https://github.com/PowerShell/PowerShell/blob/16ac95d24d87c61a5d8300dae2d0619db06c555c/src/System.Management.Automation/engine/PSConfiguration.cs#L660-L663) this artifact gave 6 rows, all 4103 from the two processes that ran with Module Logging and none from the first; Script Name held the -File script's path on 2 of the 3 rows from the -File process and was blank on the third. Event ID, Channel, User, Host Name and Computer each held one value on all 6 rows (4103, PowerShellCore/Operational, one account, ConsoleHost, one machine name).",
         "paths": ("*/Windows/System32/winevt/Logs/Windows PowerShell.evtx",
-                  "*/Windows/System32/winevt/Logs/Microsoft-Windows-PowerShell%4Operational.evtx"),
+                  "*/Windows/System32/winevt/Logs/Microsoft-Windows-PowerShell%4Operational.evtx",
+                  "*/Windows/System32/winevt/Logs/PowerShellCore%4Operational.evtx"),
         "output_types": ["standard"],
         "artifact_icon": "terminal",
         "sample_data": {
@@ -227,22 +234,22 @@ __artifacts_v2__ = {
             "alihadi_challenge3_win81": "Windows 8.1 Enterprise build 9600 | 0 rows (the matched logs hold no records)",
             "ou_ransomware_server2022": "Windows Server 2022 Standard build 20348 | 0 rows (the matched logs hold no record this artifact reads)",
             "alihadi_threatsim_server2019": "Windows Server 2019 Standard build 17763 | 0 rows (the matched logs hold no record this artifact reads)",
+            "windows11_arm_powershell7_known_20261206": "Windows 11 build 26200 (ARM64), PowerShell 7.6.10 | 6 rows",
         },
     },
     "powershellScriptBlocks": {
         "name": "PowerShell Script Blocks",
-        "description": "Script block text from event 4104 in the PowerShell "
-                       "Operational log, with the parts of each script block "
+        "description": "Script block text from event 4104 in the Windows PowerShell and "
+                       "PowerShell 7 Operational logs, with the parts of each script block "
                        "joined in order.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-23",
-        "last_update_date": "2026-09-27",
+        "last_update_date": "2026-12-06",
         "requirements": "python-evtx",
         "category": "Windows - Command Line",
         "platforms": ("Windows",),
-        "notes": "Read from Microsoft-Windows-PowerShell%4Operational.evtx, named in the "
-                 "report's located-at line; only Microsoft-Windows-PowerShell records with "
-                 "Event ID 4104 are read. Microsoft documents 4104 as the event PowerShell "
+        "notes": "Read from Microsoft-Windows-PowerShell%4Operational.evtx and PowerShellCore%4Operational.evtx, named in the "
+                 "report's located-at line; only Event ID 4104 records of each log's own provider (Microsoft-Windows-PowerShell, PowerShellCore) are read. Microsoft documents 4104 as the event PowerShell "
                  "writes to this log for Script Block Logging, at Verbose level "
                  "(about_Logging for Windows PowerShell 5.1, "
                  "https://github.com/MicrosoftDocs/PowerShell-Docs/blob/5f0f622fc6579cf4b635eb4ac6b99ceef091460e/reference/5.1/Microsoft.PowerShell.Core/About/about_Logging.md#L41-L48). "
@@ -261,7 +268,7 @@ __artifacts_v2__ = {
                  "written at Warning level and any other at Verbose "
                  "(CompiledScriptBlock.cs, "
                  "https://github.com/PowerShell/PowerShell/blob/0817ada8e7b95717fda4483054ee8ed0f1367ac8/src/System.Management.Automation/engine/runtime/CompiledScriptBlock.cs#L1553-L1580). "
-                 "One row per ScriptBlockId: Script Block Text is the ScriptBlockText of "
+                 "One row per Channel and ScriptBlockId: Script Block Text is the ScriptBlockText of "
                  "its parts joined in MessageNumber order, and Parts is how many parts "
                  "were found of the MessageTotal the parts store. Checked against a "
                  "separate join of the raw records, the text matched for the 47, 4, 1 and 3 script blocks on af_case2_win10, pc_mus_001_win11, lonewolf_win10 and szechuan_win10, "
@@ -276,7 +283,7 @@ __artifacts_v2__ = {
                  "one part, as on all 4 rows of pc_mus_001_win11. Level is the record's "
                  "level with Microsoft's name for it "
                  "(https://github.com/MicrosoftDocs/win32/blob/e103fa4e8810bd8d42c4777e17081e24dbe62dbd/desktop-src/WES/eventmanifestschema-leveltype-complextype.md#L70-L76): "
-                 "it held 3 (Warning) on every row on the registered images. Path is the "
+                 "it held 3 (Warning) on every row of the registered Windows PowerShell logs and 5 (Verbose) on all 8 rows of windows11_arm_powershell7_known_20261206. Path is the "
                  "script file the record names and is blank when it names none (10 of 47 rows on af_case2_win10 and 3 of 3 on szechuan_win10). User SID is the SID in the record's "
                  "Security "
                  "element and Process ID the process ID in its Execution element, both "
@@ -285,11 +292,13 @@ __artifacts_v2__ = {
                  "and Parts held 1 of 1 on every row. Record IDs are the EventRecordIDs of "
                  "the parts. Computer is the machine name the record stores and held one value on every row of af_case2_win10, pc_mus_001_win11 and szechuan_win10. A record "
                  "python-evtx cannot render, or whose XML does not parse, is counted in "
-                 "the run log and not reported; every record in this log rendered on the "
+                 "the run log and not reported; every record in these logs rendered on the "
                  "registered images. A script block records text PowerShell compiled; it "
                  "does not by itself establish who ran it or that it finished. Reading "
-                 "needs the python-evtx package (pip install python-evtx).",
-        "paths": ("*/Windows/System32/winevt/Logs/Microsoft-Windows-PowerShell%4Operational.evtx",),
+                 "needs the python-evtx package (pip install python-evtx)."
+                 " PowerShellCore%4Operational.evtx, the PowerShell 7 Operational log, is read as well: PowerShell 7's manifest names its provider PowerShellCore (https://github.com/PowerShell/PowerShell/blob/16ac95d24d87c61a5d8300dae2d0619db06c555c/src/PowerShell.Core.Instrumentation/PowerShell.Core.Instrumentation.man#L36) and its channel PowerShellCore/Operational (https://github.com/PowerShell/PowerShell/blob/16ac95d24d87c61a5d8300dae2d0619db06c555c/src/PowerShell.Core.Instrumentation/PowerShell.Core.Instrumentation.man#L2272), and the Channel column holds the channel each record stores, which tells the logs apart. Only PowerShellCore records are read from it. On windows11_arm_powershell7_known_20261206 (PowerShell 7.6.10 on Windows 11: one log of 23 records from three pwsh processes, the last two started after Script Block Logging and Module Logging were set by policy under Software\\Policies\\Microsoft\\PowerShellCore, as the record kept with the capture states (the zip holds no registry hive), keys PowerShell 7 documents in https://github.com/PowerShell/PowerShell/blob/16ac95d24d87c61a5d8300dae2d0619db06c555c/src/System.Management.Automation/engine/PSConfiguration.cs#L660-L663) this artifact gave 8 rows, all with Level 5 (Verbose) and Parts 1 of 1: the -Command text, the -File script's text with its Path, and for each of those two processes two blocks whose Path names a .psd1 module manifest in PowerShell 7's own Modules folder and a block of the text $global:?; the first process, which the capture's record places before the policies were set, wrote none. A block is one row per Channel and Script Block ID. Channel held PowerShellCore/Operational on all 8 rows.",
+        "paths": ("*/Windows/System32/winevt/Logs/Microsoft-Windows-PowerShell%4Operational.evtx",
+                  "*/Windows/System32/winevt/Logs/PowerShellCore%4Operational.evtx"),
         "output_types": ["standard"],
         "artifact_icon": "file-text",
         "sample_data": {
@@ -308,22 +317,22 @@ __artifacts_v2__ = {
             "hexordia_mvs2025_win11": "Windows 11 24H2 build 26100 | 15 rows",
             "ou_ransomware_server2022": "Windows Server 2022 Standard build 20348 | 30 rows",
             "alihadi_threatsim_server2019": "Windows Server 2019 Standard build 17763 | 0 rows (the matched logs hold no records)",
+            "windows11_arm_powershell7_known_20261206": "Windows 11 build 26200 (ARM64), PowerShell 7.6.10 | 8 rows",
         },
     },
     "powershellConsoleEvents": {
         "name": "PowerShell Console Start-up Events",
         "description": "PowerShell console start-up events (40961, 40962) and IPC listening thread "
-                       "events (53504) from the PowerShell Operational log, with the process ID "
+                       "events (53504) from the Windows PowerShell and PowerShell 7 Operational logs, with the process ID "
                        "and account SID each record stores.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-23",
-        "last_update_date": "2026-09-27",
+        "last_update_date": "2026-12-06",
         "requirements": "python-evtx",
         "category": "Windows - Command Line",
         "platforms": ("Windows",),
-        "notes": "Read from Microsoft-Windows-PowerShell%4Operational.evtx, named in the "
-                 "report's located-at line; only Microsoft-Windows-PowerShell records with "
-                 "Event ID 40961, 40962 or 53504 are read. Event is the message "
+        "notes": "Read from Microsoft-Windows-PowerShell%4Operational.evtx and PowerShellCore%4Operational.evtx, named in the "
+                 "report's located-at line; only Event ID 40961, 40962 or 53504 records of each log's own provider (Microsoft-Windows-PowerShell, PowerShellCore) are read. Event is the message "
                  "PowerShell's instrumentation manifest gives each, for 53504 only as far "
                  "as 'listening thread': 40961 (0xA001) 'PowerShell console is starting "
                  "up', 40962 (0xA002) 'PowerShell console is ready for user input' and "
@@ -334,7 +343,7 @@ __artifacts_v2__ = {
                  "whose event IDs and 53504 fields param1 and param2 the tested records "
                  "carry). Process ID is the process ID in the record's Execution element, "
                  "and for 53504 its param1, which equalled the Execution process ID on all "
-                 "52 53504 rows on the registered images. AppDomain is the 53504 param2 "
+                 "52 53504 rows on the registered images other than windows11_arm_powershell7_known_20261206, and on its 3. AppDomain is the 53504 param2 "
                  "and is blank on 40961 and 40962 rows; it held DefaultAppDomain on every "
                  "53504 row of the four public images and ou_ransomware_server2022, and on 40 of the 42 on "
                  "hexordia_mvs2025_win11. User SID is the SID in the record's "
@@ -348,13 +357,15 @@ __artifacts_v2__ = {
                  "the record stores: it held one value on every row of af_case2_win10, pc_mus_001_win11 "
                  "and szechuan_win10 and two values on lonewolf_win10. A record python-evtx "
                  "cannot render, or whose XML does not parse, is counted in the run log "
-                 "and not reported; every record in this log rendered on the registered "
+                 "and not reported; every record in these logs rendered on the registered "
                  "images. On the four public images the other records in this log were 4104 "
                  "(the PowerShell Script Blocks artifact) and 4103 (the PowerShell "
                  "Pipeline Execution Details artifact); szechuan_dc01_server2012r2, hexordia_mvs2025_win11 and "
                  "ou_ransomware_server2022 also hold other Event IDs of this provider, which are not read. Reading needs the python-evtx "
-                 "package (pip install python-evtx).",
-        "paths": ("*/Windows/System32/winevt/Logs/Microsoft-Windows-PowerShell%4Operational.evtx",),
+                 "package (pip install python-evtx)."
+                 " PowerShellCore%4Operational.evtx, the PowerShell 7 Operational log, is read as well: PowerShell 7's manifest names its provider PowerShellCore (https://github.com/PowerShell/PowerShell/blob/16ac95d24d87c61a5d8300dae2d0619db06c555c/src/PowerShell.Core.Instrumentation/PowerShell.Core.Instrumentation.man#L36) and its channel PowerShellCore/Operational (https://github.com/PowerShell/PowerShell/blob/16ac95d24d87c61a5d8300dae2d0619db06c555c/src/PowerShell.Core.Instrumentation/PowerShell.Core.Instrumentation.man#L2272), and the Channel column holds the channel each record stores, which tells the logs apart. Only PowerShellCore records are read from it. On windows11_arm_powershell7_known_20261206 (PowerShell 7.6.10 on Windows 11: one log of 23 records from three pwsh processes, the last two started after Script Block Logging and Module Logging were set by policy under Software\\Policies\\Microsoft\\PowerShellCore, as the record kept with the capture states (the zip holds no registry hive), keys PowerShell 7 documents in https://github.com/PowerShell/PowerShell/blob/16ac95d24d87c61a5d8300dae2d0619db06c555c/src/System.Management.Automation/engine/PSConfiguration.cs#L660-L663) this artifact gave 9 rows: 40961, 53504 and 40962 once for each of the three pwsh processes, with AppDomain DefaultAppDomain on the three 53504 rows. Channel held PowerShellCore/Operational on all 9 rows. The other events of that log (4103 and 4104) are not read by this artifact; PowerShell 7's manifest defines other events for this channel, 53506 (0xD102) among them (https://github.com/PowerShell/PowerShell/blob/16ac95d24d87c61a5d8300dae2d0619db06c555c/src/PowerShell.Core.Instrumentation/PowerShell.Core.Instrumentation.man#L1115-L1126), which are not read; this log holds none.",
+        "paths": ("*/Windows/System32/winevt/Logs/Microsoft-Windows-PowerShell%4Operational.evtx",
+                  "*/Windows/System32/winevt/Logs/PowerShellCore%4Operational.evtx"),
         "output_types": ["standard"],
         "artifact_icon": "terminal",
         "sample_data": {
@@ -373,6 +384,7 @@ __artifacts_v2__ = {
             "hexordia_mvs2025_win11": "Windows 11 24H2 build 26100 | 112 rows",
             "ou_ransomware_server2022": "Windows Server 2022 Standard build 20348 | 857 rows",
             "alihadi_threatsim_server2019": "Windows Server 2019 Standard build 17763 | 0 rows (the matched logs hold no records)",
+            "windows11_arm_powershell7_known_20261206": "Windows 11 build 26200 (ARM64), PowerShell 7.6.10 | 9 rows",
         },
     },
 }
@@ -405,6 +417,15 @@ def _info_context(text):
 def _level(value):
     label = _LEVELS.get(value)
     return f'{value} ({label})' if label else value
+
+
+def _read_operational(context, label, event_ids):
+    """Read the events from the Windows PowerShell and the PowerShell 7 Operational logs."""
+    records, sources = read_event_records(
+        context, _OPERATIONAL_LOG, label, event_ids=event_ids, provider=_OPERATIONAL_PROVIDER)
+    core, core_sources = read_event_records(
+        context, _CORE_LOG, label, event_ids=event_ids, provider=_CORE_PROVIDER)
+    return records + core, sources + core_sources
 
 
 @artifact_processor
@@ -446,8 +467,7 @@ def powershellPipelineExecution(context):
     label = 'PowerShell Pipeline Execution Details'
     classic, classic_sources = read_event_records(
         context, _CLASSIC_LOG, label, event_ids={'800'}, provider=_CLASSIC_PROVIDER)
-    operational, operational_sources = read_event_records(
-        context, _OPERATIONAL_LOG, label, event_ids={'4103'}, provider=_OPERATIONAL_PROVIDER)
+    operational, operational_sources = _read_operational(context, label, {'4103'})
     data_list = []
     for record in classic:
         strings = classic_strings(record.values)
@@ -475,34 +495,33 @@ def powershellPipelineExecution(context):
 @artifact_processor
 def powershellScriptBlocks(context):
     data_headers = (('First Part Time (UTC)', 'datetime'), ('Last Part Time (UTC)', 'datetime'),
-                    'Script Block ID', 'Parts', 'Level', 'Path', 'Script Block Text',
+                    'Channel', 'Script Block ID', 'Parts', 'Level', 'Path', 'Script Block Text',
                     'User SID', 'Process ID', 'Record IDs', 'Computer')
-    records, sources = read_event_records(
-        context, _OPERATIONAL_LOG, 'PowerShell Script Blocks', event_ids={'4104'},
-        provider=_OPERATIONAL_PROVIDER)
+    records, sources = _read_operational(context, 'PowerShell Script Blocks', {'4104'})
     blocks = {}
     order = []
     for record in records:
-        block_id = record.get('ScriptBlockId')
-        if block_id not in blocks:
-            blocks[block_id] = []
-            order.append(block_id)
-        blocks[block_id].append(record)
+        block_key = (record.channel, record.get('ScriptBlockId'))
+        if block_key not in blocks:
+            blocks[block_key] = []
+            order.append(block_key)
+        blocks[block_key].append(record)
     data_list = []
-    for block_id in order:
+    for block_key in order:
         parts = {}
-        for record in blocks[block_id]:
+        for record in blocks[block_key]:
             try:
                 number = int(record.get('MessageNumber'))
             except ValueError:
                 number = 0
             parts.setdefault(number, record)
         ordered = [parts[number] for number in sorted(parts)]
+        block_id = block_key[1]
         first = ordered[0]
         totals = sorted({record.get('MessageTotal') for record in ordered})
         times = [record.time for record in ordered if record.time]
         data_list.append((
-            min(times) if times else '', max(times) if times else '', block_id,
+            min(times) if times else '', max(times) if times else '', first.channel, block_id,
             f"{len(ordered)} of {'/'.join(totals)}",
             ', '.join(sorted({_level(record.level) for record in ordered})),
             first.get('Path'),
@@ -514,11 +533,10 @@ def powershellScriptBlocks(context):
 
 @artifact_processor
 def powershellConsoleEvents(context):
-    data_headers = (('Event Time (UTC)', 'datetime'), 'Event ID', 'Event', 'Process ID',
+    data_headers = (('Event Time (UTC)', 'datetime'), 'Event ID', 'Channel', 'Event', 'Process ID',
                     'AppDomain', 'User SID', 'Record ID', 'Computer')
-    records, sources = read_event_records(
-        context, _OPERATIONAL_LOG, 'PowerShell Console Start-up Events',
-        event_ids=set(_CONSOLE_EVENTS), provider=_OPERATIONAL_PROVIDER)
+    records, sources = _read_operational(
+        context, 'PowerShell Console Start-up Events', set(_CONSOLE_EVENTS))
     data_list = []
     for record in records:
         process_id = record.process_id
@@ -527,6 +545,6 @@ def powershellConsoleEvents(context):
             process_id = record.get('param1') or process_id
             app_domain = record.get('param2')
         data_list.append((
-            record.time, record.event_id, _CONSOLE_EVENTS[record.event_id], process_id,
+            record.time, record.event_id, record.channel, _CONSOLE_EVENTS[record.event_id], process_id,
             app_domain, record.user_sid, record.record_id, record.computer))
     return data_headers, data_list, '\n'.join(sources)
