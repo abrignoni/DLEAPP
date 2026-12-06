@@ -62,6 +62,17 @@ class PowerShell7LogTest(unittest.TestCase):
         self.assertEqual([(row[column], row[text]) for row in rows],
                          [(WINDOWS, 'windows text'), (CORE, 'core text')])
 
+    def test_same_id_and_same_stored_channel_in_two_logs_stay_two_rows(self):
+        blank = {'ScriptBlockId': 'same-id', 'MessageNumber': '1', 'MessageTotal': '1', 'Path': ''}
+        records = {
+            module._OPERATIONAL_LOG: [_record('4104', '', '1', dict(blank, ScriptBlockText='first log'))],  # pylint: disable=protected-access
+            module._CORE_LOG: [_record('4104', '', '1', dict(blank, ScriptBlockText='second log'))],  # pylint: disable=protected-access
+        }
+        with mock.patch.dict(RECORDS, records):
+            (headers, rows, _src), _calls = self._run(module.powershellScriptBlocks)
+        text = headers.index('Script Block Text')
+        self.assertEqual([row[text] for row in rows], ['first log', 'second log'])
+
     def test_console_events_carry_the_channel_after_the_event_id(self):
         (headers, rows, _src), _calls = self._run(module.powershellConsoleEvents)
         self.assertEqual(headers[1:3], ('Event ID', 'Channel'))

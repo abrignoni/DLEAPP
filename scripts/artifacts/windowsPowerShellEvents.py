@@ -419,13 +419,22 @@ def _level(value):
     return f'{value} ({label})' if label else value
 
 
+def _read_operational_by_log(context, label, event_ids):
+    """Read the events from each Operational log, as (log file name, records) pairs and the sources."""
+    found = []
+    sources = []
+    for log_name, provider in ((_OPERATIONAL_LOG, _OPERATIONAL_PROVIDER), (_CORE_LOG, _CORE_PROVIDER)):
+        records, log_sources = read_event_records(
+            context, log_name, label, event_ids=event_ids, provider=provider)
+        found.append((log_name, records))
+        sources += log_sources
+    return found, sources
+
+
 def _read_operational(context, label, event_ids):
     """Read the events from the Windows PowerShell and the PowerShell 7 Operational logs."""
-    records, sources = read_event_records(
-        context, _OPERATIONAL_LOG, label, event_ids=event_ids, provider=_OPERATIONAL_PROVIDER)
-    core, core_sources = read_event_records(
-        context, _CORE_LOG, label, event_ids=event_ids, provider=_CORE_PROVIDER)
-    return records + core, sources + core_sources
+    found, sources = _read_operational_by_log(context, label, event_ids)
+    return [record for _log, records in found for record in records], sources
 
 
 @artifact_processor
@@ -497,15 +506,16 @@ def powershellScriptBlocks(context):
     data_headers = (('First Part Time (UTC)', 'datetime'), ('Last Part Time (UTC)', 'datetime'),
                     'Channel', 'Script Block ID', 'Parts', 'Level', 'Path', 'Script Block Text',
                     'User SID', 'Process ID', 'Record IDs', 'Computer')
-    records, sources = _read_operational(context, 'PowerShell Script Blocks', {'4104'})
+    found, sources = _read_operational_by_log(context, 'PowerShell Script Blocks', {'4104'})
     blocks = {}
     order = []
-    for record in records:
-        block_key = (record.channel, record.get('ScriptBlockId'))
-        if block_key not in blocks:
-            blocks[block_key] = []
-            order.append(block_key)
-        blocks[block_key].append(record)
+    for log_name, records in found:
+        for record in records:
+            block_key = (log_name, record.get('ScriptBlockId'))
+            if block_key not in blocks:
+                blocks[block_key] = []
+                order.append(block_key)
+            blocks[block_key].append(record)
     data_list = []
     for block_key in order:
         parts = {}
