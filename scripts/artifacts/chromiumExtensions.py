@@ -5,10 +5,11 @@ __artifacts_v2__ = {
                        "components, from the extensions.settings and extensions.opsettings dictionaries in the "
                        "Preferences and Secure Preferences files of Chromium-based browser profiles (the "
                        "browsers are listed in the notes), with the stored manifest name and version, install "
-                       "location, install times, state and disable reasons.",
+                       "location, the path stored with the entry, install times, state, disable reasons and "
+                       "whether the profile's Developer Mode setting was on.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-23",
-        "last_update_date": "2026-12-01",
+        "last_update_date": "2026-12-06",
         "requirements": "none",
         "category": "Browsers",
         "platforms": ("Windows", "macOS", "Linux"),
@@ -135,7 +136,29 @@ __artifacts_v2__ = {
                  " /mnt/lg/cmn_data, is read as the user data folder of a browser named webOS webbrowser (field"
                  " mapped from a private sample); which app writes it is not established, and User is blank for it,"
                  " since it sits in no home folder."
-                 " Opera GX and 360 Safe Browser are read from their Windows user data folders, AppData/Roaming/Opera Software/Opera GX Stable and AppData/Roaming/360se6/User Data; on the known data windows11_arm_operagx_360se_known_20261107 (Opera GX 139.0.6053.42 and 360 Safe Browser 16.1.2000.64 on Windows 11, each opened three local test pages) this artifact gave 6 rows for Opera GX, all from extensions.opsettings, and 2 for 360 Safe Browser, and on windows11_arm_opera_360_cache_known_20261120 it gave 6 for Opera GX, 4 for Opera (Opera 140.0.6074.36) and none for 360 Safe Browser; before extensions.opsettings was read it gave no Opera or Opera GX rows on either image.",
+                 " Opera GX and 360 Safe Browser are read from their Windows user data folders, AppData/Roaming/Opera Software/Opera GX Stable and AppData/Roaming/360se6/User Data; on the known data windows11_arm_operagx_360se_known_20261107 (Opera GX 139.0.6053.42 and 360 Safe Browser 16.1.2000.64 on Windows 11, each opened three local test pages) this artifact gave 6 rows for Opera GX, all from extensions.opsettings, and 2 for 360 Safe Browser, and on windows11_arm_opera_360_cache_known_20261120 it gave 6 for Opera GX, 4 for Opera (Opera 140.0.6074.36) and none for 360 Safe Browser; before extensions.opsettings was read it gave no Opera or Opera GX rows on either image."
+                 " Path (as stored) is the entry's path key, shown as written. Chromium stores it for every "
+                 "entry, relative to the profile's extensions install directory when the folder is inside it and "
+                 "as the full path otherwise "
+                 "(https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/extensions/browser/extension_prefs.cc#L438-L452, "
+                 "same file, lines 2398 to 2399); an entry loaded from a folder (UNPACKED (4), or COMMAND_LINE (8)) "
+                 "caches no manifest, so Name and Version are blank on its row and the path is the only record of "
+                 "the folder it was loaded from. Developer Mode is extensions.ui.developer_mode "
+                 "(https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/chrome/common/pref_names.h#L729-L732) "
+                 "read from the same file as the row, as Yes or No, blank when the key is absent; on Google Chrome "
+                 "157.0.8103.51 it was in Secure Preferences only (windows11_arm_chrome_extensions_k5_known_20261206 "
+                 "and k6, where Developer Mode was switched on through chrome://extensions), so a row from a "
+                 "Preferences file is blank. Tested on k6, where DevTools Extensions.loadUnpacked loaded a folder "
+                 "extension: its row shows UNPACKED (4), the absolute folder path and blank Name and Version; "
+                 "on k4, where Developer Mode was never switched on, and k5, where it was switched on with no folder "
+                 "extension, every row of k4 had a blank Developer Mode and every row of k5 had Yes. On the other registered images the declared paths matched "
+                 "Preferences files on 18, and no entry on them is UNPACKED (4) or COMMAND_LINE (8) and none carries "
+                 "the Developer Mode key, so the folder-extension and Developer Mode columns were exercised only on "
+                 "the k4 to k6 known data (Chrome 157 on Windows 11). A COMMAND_LINE (8) entry was not produced: Chrome "
+                 "157 ignored --load-extension in the lab run, so its handling rests on the source. On k6, First Install Time and Last Update Time were equal on both rows, "
+                 "and From Web Store and Installed By Default were equal on both rows (Yes and Yes on Google Docs "
+                 "Offline, No and No on the folder extension). What a Yes or "
+                 "No says about when Developer Mode was switched, or by whom, is not established.",
         "paths": (
             '*/AppData/Local/Google/Chrome/User Data/*/Preferences*',
             '*/Library/Application Support/Google/Chrome/*/Preferences*',
@@ -206,6 +229,9 @@ __artifacts_v2__ = {
             "windows11_arm_operagx_360se_known_20261107": "Windows 11 build 26200 (ARM64), Opera GX 139.0.6053.42 and 360 Safe Browser 16.1.2000.64 | 8 rows",
             "windows11_arm_opera_360_cache_known_20261120": "Windows 11 build 26200 (ARM64), Opera 140.0.6074.36, Opera GX 139.0.6053.63 and 360 Safe Browser 16.1.2000.64 | 10 rows",
             "windows11_arm_chrome_extensions_k3_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 2 rows",
+            "windows11_arm_chrome_extensions_k4_known_20261206": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, Developer Mode never switched on | 1 row",
+            "windows11_arm_chrome_extensions_k5_known_20261206": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, Developer Mode on, no folder extension | 1 row",
+            "windows11_arm_chrome_extensions_k6_known_20261206": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, Developer Mode on and one folder extension | 2 rows",
             "mvs2026_macbookpro_macos15": "macOS 15.4, Google Chrome 142.0.7444.176 | 3 rows",
         },
     },
@@ -271,6 +297,17 @@ def _yes_no(value):
     return 'Yes' if value else 'No'
 
 
+def _path(value):
+    return value if isinstance(value, str) else ''
+
+
+def _developer_mode(extensions):
+    """Yes or No from extensions.ui.developer_mode of the file being read, blank when absent."""
+    ui = extensions.get('ui') if isinstance(extensions, dict) else None
+    value = ui.get('developer_mode') if isinstance(ui, dict) else None
+    return _yes_no(value) if isinstance(value, bool) else ''
+
+
 @artifact_processor
 def chromiumExtensions(context):
     data_list = []
@@ -286,25 +323,26 @@ def chromiumExtensions(context):
         extensions = document.get('extensions') if isinstance(document, dict) else None
         sources.append(store.path)
         components = 0
+        developer_mode = _developer_mode(extensions)
         # On the Opera known data, Opera and Opera GX kept their entries in
         # extensions.opsettings, with the same location and manifest keys, not in settings.
         for dictionary, file_label in (('settings', store.name),
                                        ('opsettings', f'{store.name} (extensions.opsettings)')):
             settings = extensions.get(dictionary) if isinstance(extensions, dict) else None
             if isinstance(settings, dict):
-                components += _report(settings, file_label, store, data_list)
+                components += _report(settings, file_label, store, data_list, developer_mode)
         if components:
             logfunc(f'Chromium Extensions: {components} component entries in '
                     f'{store.relative} not reported')
     data_headers = (('Install Time', 'datetime'), ('First Install Time', 'datetime'),
                     ('Last Update Time', 'datetime'), 'Extension ID', 'Name', 'Version',
-                    'Location', 'From Web Store', 'Installed By Default', 'State (as stored)',
-                    'Disable Reasons', 'Preferences File', 'Browser', 'Profile', 'User',
+                    'Location', 'Path (as stored)', 'From Web Store', 'Installed By Default', 'State (as stored)',
+                    'Disable Reasons', 'Developer Mode', 'Preferences File', 'Browser', 'Profile', 'User',
                     'Source File')
     return data_headers, data_list, '\n'.join(sources)
 
 
-def _report(settings, file_label, store, data_list):
+def _report(settings, file_label, store, data_list, developer_mode):
     """Append a row per reported entry of one settings dictionary; return the component count."""
     components = 0
     for extension_id in sorted(settings):
@@ -320,9 +358,11 @@ def _report(settings, file_label, store, data_list):
                           webkit_time(entry.get('last_update_time')), extension_id,
                           manifest.get('name', ''), manifest.get('version', ''),
                           enum_label(_LOCATIONS, entry.get('location')),
+                          _path(entry.get('path')),
                           _yes_no(entry.get('from_webstore')),
                           _yes_no(entry.get('was_installed_by_default')),
                           enum_label(_STATES, entry.get('state')),
-                          _disable_reasons(entry.get('disable_reasons')), file_label)
+                          _disable_reasons(entry.get('disable_reasons')), developer_mode,
+                          file_label)
                          + row_tail(store))
     return components
