@@ -19,9 +19,9 @@ WINDOWS = 'Microsoft-Windows-PowerShell/Operational'
 CORE = 'PowerShellCore/Operational'
 
 
-def _record(event_id, channel, record_id, fields=None, time='2026-12-06 22:50:20+00:00'):
+def _record(event_id, channel, record_id, fields=None, time='2026-12-06 22:50:20+00:00', source='a.evtx'):
     values = dict(fields or {})
-    return SimpleNamespace(event_id=event_id, channel=channel, record_id=record_id, time=time, level='5',
+    return SimpleNamespace(event_id=event_id, channel=channel, source=source, record_id=record_id, time=time, level='5',
                            user_sid='S-1-5-21-1', process_id='100', computer='LAB',
                            fields=values, get=lambda name, v=values: v.get(name, ''))
 
@@ -62,16 +62,31 @@ class PowerShell7LogTest(unittest.TestCase):
         self.assertEqual([(row[column], row[text]) for row in rows],
                          [(WINDOWS, 'windows text'), (CORE, 'core text')])
 
-    def test_same_id_and_same_stored_channel_in_two_logs_stay_two_rows(self):
+    def test_same_id_and_same_stored_channel_in_two_files_stay_two_rows(self):
         blank = {'ScriptBlockId': 'same-id', 'MessageNumber': '1', 'MessageTotal': '1', 'Path': ''}
         records = {
-            module._OPERATIONAL_LOG: [_record('4104', '', '1', dict(blank, ScriptBlockText='first log'))],  # pylint: disable=protected-access
-            module._CORE_LOG: [_record('4104', '', '1', dict(blank, ScriptBlockText='second log'))],  # pylint: disable=protected-access
+            module._OPERATIONAL_LOG: [  # pylint: disable=protected-access
+                _record('4104', '', '1', dict(blank, ScriptBlockText='first file'), source='one/a.evtx'),
+                _record('4104', '', '1', dict(blank, ScriptBlockText='second file'), source='two/a.evtx')],
+            module._CORE_LOG: [],  # pylint: disable=protected-access
         }
         with mock.patch.dict(RECORDS, records):
             (headers, rows, _src), _calls = self._run(module.powershellScriptBlocks)
         text = headers.index('Script Block Text')
-        self.assertEqual([row[text] for row in rows], ['first log', 'second log'])
+        self.assertEqual([row[text] for row in rows], ['first file', 'second file'])
+
+    def test_same_id_and_file_with_different_stored_channels_stay_two_rows(self):
+        blank = {'ScriptBlockId': 'same-id', 'MessageNumber': '1', 'MessageTotal': '1', 'Path': ''}
+        records = {
+            module._OPERATIONAL_LOG: [  # pylint: disable=protected-access
+                _record('4104', 'X', '1', dict(blank, ScriptBlockText='channel x')),
+                _record('4104', 'Y', '2', dict(blank, ScriptBlockText='channel y'))],
+            module._CORE_LOG: [],  # pylint: disable=protected-access
+        }
+        with mock.patch.dict(RECORDS, records):
+            (headers, rows, _src), _calls = self._run(module.powershellScriptBlocks)
+        text = headers.index('Script Block Text')
+        self.assertEqual([row[text] for row in rows], ['channel x', 'channel y'])
 
     def test_console_events_carry_the_channel_after_the_event_id(self):
         (headers, rows, _src), _calls = self._run(module.powershellConsoleEvents)
