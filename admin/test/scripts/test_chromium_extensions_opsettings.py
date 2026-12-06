@@ -52,7 +52,7 @@ class OpsettingsTest(unittest.TestCase):
             'c' * 32: {'location': 5, 'manifest': {'name': 'Component'}},
         }})
         (_headers, rows, _source), log = self._run()
-        self.assertEqual([(row[3], row[4], row[6], row[11]) for row in rows], [
+        self.assertEqual([(row[3], row[4], row[6], row[13]) for row in rows], [
             ('a' * 32, 'Opera AI', 'INTERNAL (1)', 'Secure Preferences (extensions.opsettings)'),
             ('b' * 32, 'Twitch', 'EXTERNAL_PREF_DOWNLOAD (6)', 'Secure Preferences (extensions.opsettings)'),
         ])
@@ -62,7 +62,33 @@ class OpsettingsTest(unittest.TestCase):
         self._secure_preferences(CHROME, {'settings': {
             'd' * 32: {'location': 1, 'manifest': {'name': 'Grammarly', 'version': '14'}}}})
         (_headers, rows, _source), _log = self._run()
-        self.assertEqual([(row[4], row[11]) for row in rows], [('Grammarly', 'Secure Preferences')])
+        self.assertEqual([(row[4], row[13]) for row in rows], [('Grammarly', 'Secure Preferences')])
+
+    def test_unpacked_entry_shows_stored_path_and_developer_mode(self):
+        self._secure_preferences(CHROME, {
+            'ui': {'developer_mode': True},
+            'settings': {
+                'e' * 32: {'location': 4, 'path': 'C:\\\\work\\\\myext'},
+                'f' * 32: {'location': 1, 'path': 'f' * 32 + '\\\\1.0_0',
+                           'manifest': {'name': 'Stored', 'version': '1'}}}})
+        (headers, rows, _source), _log = self._run()
+        self.assertEqual(headers[7], 'Path (as stored)')
+        self.assertEqual(headers[12], 'Developer Mode')
+        self.assertEqual([(row[3], row[6], row[7], row[12]) for row in rows], [
+            ('e' * 32, 'UNPACKED (4)', 'C:\\\\work\\\\myext', 'Yes'),
+            ('f' * 32, 'INTERNAL (1)', 'f' * 32 + '\\\\1.0_0', 'Yes')])
+
+    def test_developer_mode_is_per_file_and_blank_or_no_as_stored(self):
+        self._secure_preferences(CHROME, {'ui': {'developer_mode': False},
+                                          'settings': {'a' * 32: {'location': 4, 'path': '/x'}}})
+        (_headers, rows, _source), _log = self._run()
+        self.assertEqual([row[12] for row in rows], ['No'])
+        self._tmp.cleanup()
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = pathlib.Path(self._tmp.name)
+        self._secure_preferences(CHROME, {'settings': {'a' * 32: {'location': 4, 'path': '/x'}}})
+        (_headers, rows, _source), _log = self._run()
+        self.assertEqual([(row[7], row[12]) for row in rows], [('/x', '')])
 
 
 if __name__ == '__main__':
