@@ -147,15 +147,19 @@ __artifacts_v2__ = {
                  "(https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/chrome/common/pref_names.h#L729-L732) "
                  "read from the same file as the row, as Yes or No, blank when the key is absent; on Google Chrome "
                  "157.0.8103.51 it was in Secure Preferences only (windows11_arm_chrome_extensions_k5_known_20261206 "
-                 "and k6, where Developer Mode was switched on with chrome.developerPrivate.updateProfileConfiguration on the chrome://extensions page), No row on k4 to k6 "
-                 "came from a Preferences file; such a row would be blank where that file lacks the key, which was not exercised. Tested on k6, where DevTools Extensions.loadUnpacked loaded a folder "
+                 "and k6, where Developer Mode was switched on with chrome.developerPrivate.updateProfileConfiguration on the chrome://extensions page); on Chromium 157.0.8103.38 (snap, Ubuntu 26.04: ubuntu2604_arm64_chromium_cmdline_k7_known_20261206) the "
+                 "extension entries and the key were in Preferences and Secure Preferences held none. Each row takes its value from its own "
+                 "file and is blank where that file lacks the key (unit tests pin this: one with both files in one profile folder holding different values, one with the key absent; no registered image read here holds the key in both files). Tested on k6, where DevTools Extensions.loadUnpacked loaded a folder "
                  "extension: its row shows UNPACKED (4), the absolute folder path and blank Name and Version; "
                  "on k4, where Developer Mode was never switched on, and k5, where it was switched on with no folder "
-                 "extension, the one row of k4 had a blank Developer Mode and the one row of k5 had Yes. Of the 233 other registered images, scanned on 2026-12-06 by reading the files the declared paths matched, "
+                 "extension, the one row of k4 had a blank Developer Mode and the one row of k5 had Yes. Of the 232 registered images other than k4 to k8, scanned on 2026-12-06 by reading the files the declared paths matched, "
                  "those paths matched Preferences or Secure Preferences files on 18; no entry in the files that parsed was UNPACKED (4) or "
                  "COMMAND_LINE (8) and none of those files carried the Developer Mode key, so the folder-extension and Developer Mode columns were exercised only on "
-                 "the k4 to k6 known data (Chrome 157 on Windows 11); Developer Mode No was produced on no image and rests on a unit test. A COMMAND_LINE (8) entry was not produced: Chrome "
-                 "157 ignored --load-extension in the lab run, so its handling rests on the source. On k6, First Install Time and Last Update Time were equal on both rows, "
+                 "the k4 to k7 known data: UNPACKED (4) and Developer Mode Yes on k5 and k6 (Chrome 157 on Windows 11), COMMAND_LINE (8) and Developer Mode No on k7 (Chromium 157 on Linux). On k7, a headless Chromium run with --load-extension of a folder wrote one "
+                 "COMMAND_LINE (8) entry to Preferences with the absolute folder path and no manifest, so its Name and Version are blank; a second run without the flag, in which Developer Mode was switched on "
+                 "and then off with chrome.developerPrivate.updateProfileConfiguration, left that entry in the file with extensions.ui.developer_mode false, and the row shows COMMAND_LINE (8), the path as stored, "
+                 "Developer Mode No and Preferences File Preferences (3 component entries of the file were not reported). Chrome 157.0.8103.51 on Windows ignored --load-extension in the lab run (k4 to k6), so "
+                 "no Windows COMMAND_LINE (8) row was produced. Developer Mode was not switched off in any Windows run, so no Windows row shows No. On k6, First Install Time and Last Update Time were equal on both rows, "
                  "and From Web Store and Installed By Default were equal on both rows (Yes and Yes on Google Docs "
                  "Offline, No and No on the folder extension). What a Yes or "
                  "No says about when Developer Mode was switched, or by whom, is not established.",
@@ -232,6 +236,8 @@ __artifacts_v2__ = {
             "windows11_arm_chrome_extensions_k4_known_20261206": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, Developer Mode never switched on | 1 row",
             "windows11_arm_chrome_extensions_k5_known_20261206": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, Developer Mode on, no folder extension | 1 row",
             "windows11_arm_chrome_extensions_k6_known_20261206": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, Developer Mode on and one folder extension | 2 rows",
+            "windows11_arm_chrome_media_k8_known_20261206": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, headless run that played one audio file | 1 row",
+            "ubuntu2604_arm64_chromium_cmdline_k7_known_20261206": "Ubuntu 26.04 LTS aarch64, Chromium 157.0.8103.38 (snap), one folder loaded with --load-extension, Developer Mode switched on then off | 1 row",
             "mvs2026_macbookpro_macos15": "macOS 15.4, Google Chrome 142.0.7444.176 | 3 rows",
         },
     },
