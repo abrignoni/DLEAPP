@@ -156,7 +156,7 @@ __artifacts_v2__ = {
                  "those paths matched Preferences or Secure Preferences files on 18; no entry in the files that parsed was UNPACKED (4) or "
                  "COMMAND_LINE (8) and none of those files carried the Developer Mode key, so the folder-extension and Developer Mode columns were exercised only on "
                  "the k4 to k7 known data: UNPACKED (4) on k6 and Developer Mode Yes on k5 and k6 (Chrome 157 on Windows 11), COMMAND_LINE (8) and Developer Mode No on k7 (Chromium 157 on Linux). On k7, a headless Chromium run with --load-extension of a folder wrote one "
-                 "COMMAND_LINE (8) entry to Preferences with the absolute folder path and no manifest, so its Name and Version are blank; a second run without the flag, in which Developer Mode was switched on "
+                 "COMMAND_LINE (8) entry to Preferences with the absolute folder path and no manifest metadata in that Preferences entry (the loaded folder held a manifest), so its Name and Version are blank; a second run without the flag, in which Developer Mode was switched on "
                  "and then off with chrome.developerPrivate.updateProfileConfiguration, left that entry in the file with extensions.ui.developer_mode false, and the row shows COMMAND_LINE (8), the path as stored, "
                  "Developer Mode No and Preferences File Preferences (3 component entries of the file were not reported). Chrome 157.0.8103.51 on Windows ignored --load-extension in the lab run (k4 to k6), so "
                  "no Windows COMMAND_LINE (8) row was produced. Developer Mode was not switched off in any Windows run, so no Windows row shows No. On k6, First Install Time and Last Update Time were equal on both rows, "
