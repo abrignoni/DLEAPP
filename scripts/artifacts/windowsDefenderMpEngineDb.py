@@ -12,7 +12,7 @@ __artifacts_v2__ = {
         ),
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-11-13",
-        "last_update_date": "2026-11-17",
+        "last_update_date": "2026-12-06",
         "requirements": "none",
         "category": "Windows - Security & Antivirus",
         "platforms": ("Windows",),
@@ -93,7 +93,10 @@ __artifacts_v2__ = {
             'RecordIdentifier (tables on the three Windows 10 images only, which the write-up '
             'does not describe), ProcessInfo (31 rows on two images), '
             'RollingQueuesTables, ValueMapArray, SystemRegistryCache, AmsiFileCache '
-            'and sqlite_stat1; every other table was empty or absent on all seven images.'
+            'and sqlite_stat1; every other table was empty or absent on all seven images. On the lab VM image windows11_arm_defender_mpenginedb_asr_cfa_known_20261206, '
+            'ProcessBlockHistory (4 rows) and FolderGuardPaths (81 rows) hold rows, and so do AnomalyInfo (1), '
+            'AnomalyTables (30), AtomicCounters (2) and MetaInventoryControl (1). None of these seven '
+            'artifacts reports any of them. The baseline image, key windows11_arm_defender_mpenginedb_asr_cfa_known_20261206_baseline, holds no rows in the first two.'
         ),
         "paths": ('*/Windows Defender/Scans/mpenginedb.db*',),
         "output_types": "standard",
@@ -106,6 +109,8 @@ __artifacts_v2__ = {
             'cfreds_leakage_win7': 'Windows 7 Ultimate SP1 (build 7601) | 0 rows',
             'windows11_arm_defender_mpenginedb_known_20261113': 'Windows 11 25H2 (build 26200), ARM64 | 0 rows',
             'windows11_arm_defender_mpenginedb_known_20261113_baseline': 'Windows 11 25H2 (build 26200), ARM64 | 0 rows',
+            'windows11_arm_defender_mpenginedb_asr_cfa_known_20261206': 'Windows 11 25H2 (build 26200), ARM64 | 0 rows',
+            'windows11_arm_defender_mpenginedb_asr_cfa_known_20261206_baseline': 'Windows 11 25H2 (build 26200), ARM64 | 0 rows',
         },
     },
     "windowsDefenderMpEngineFileTracking": {
@@ -116,7 +121,7 @@ __artifacts_v2__ = {
         ),
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-11-13",
-        "last_update_date": "2026-11-17",
+        "last_update_date": "2026-12-06",
         "requirements": "none",
         "category": "Windows - Security & Antivirus",
         "platforms": ("Windows",),
@@ -205,7 +210,10 @@ __artifacts_v2__ = {
             'RecordIdentifier (tables on the three Windows 10 images only, which the write-up '
             'does not describe), ProcessInfo (31 rows on two images), '
             'RollingQueuesTables, ValueMapArray, SystemRegistryCache, AmsiFileCache '
-            'and sqlite_stat1; every other table was empty or absent on all seven images.'
+            'and sqlite_stat1; every other table was empty or absent on all seven images. On the lab VM image windows11_arm_defender_mpenginedb_asr_cfa_known_20261206, '
+            'ProcessBlockHistory (4 rows) and FolderGuardPaths (81 rows) hold rows, and so do AnomalyInfo (1), '
+            'AnomalyTables (30), AtomicCounters (2) and MetaInventoryControl (1). None of these seven '
+            'artifacts reports any of them. The baseline image, key windows11_arm_defender_mpenginedb_asr_cfa_known_20261206_baseline, holds no rows in the first two.'
         ),
         "paths": ('*/Windows Defender/Scans/mpenginedb.db*',),
         "output_types": "standard",
@@ -219,6 +227,8 @@ __artifacts_v2__ = {
             'szechuan_dc01_server2012r2': 'Windows Server 2012 R2 Standard Evaluation (build 9600) | 0 rows',
             'windows11_arm_defender_mpenginedb_known_20261113': 'Windows 11 25H2 (build 26200), ARM64 | 4951 rows',
             'windows11_arm_defender_mpenginedb_known_20261113_baseline': 'Windows 11 25H2 (build 26200), ARM64 | 4948 rows',
+            'windows11_arm_defender_mpenginedb_asr_cfa_known_20261206': 'Windows 11 25H2 (build 26200), ARM64 | 119 rows',
+            'windows11_arm_defender_mpenginedb_asr_cfa_known_20261206_baseline': 'Windows 11 25H2 (build 26200), ARM64 | 111 rows',
         },
     },
     "windowsDefenderMpEnginePathTags": {
@@ -229,7 +239,7 @@ __artifacts_v2__ = {
         ),
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-11-13",
-        "last_update_date": "2026-11-17",
+        "last_update_date": "2026-12-06",
         "requirements": "none",
         "category": "Windows - Security & Antivirus",
         "platforms": ("Windows",),
@@ -311,7 +321,10 @@ __artifacts_v2__ = {
             'RecordIdentifier (tables on the three Windows 10 images only, which the write-up '
             'does not describe), ProcessInfo (31 rows on two images), '
             'RollingQueuesTables, ValueMapArray, SystemRegistryCache, AmsiFileCache '
-            'and sqlite_stat1; every other table was empty or absent on all seven images.'
+            'and sqlite_stat1; every other table was empty or absent on all seven images. On the lab VM image windows11_arm_defender_mpenginedb_asr_cfa_known_20261206, '
+            'ProcessBlockHistory (4 rows) and FolderGuardPaths (81 rows) hold rows, and so do AnomalyInfo (1), '
+            'AnomalyTables (30), AtomicCounters (2) and MetaInventoryControl (1). None of these seven '
+            'artifacts reports any of them. The baseline image, key windows11_arm_defender_mpenginedb_asr_cfa_known_20261206_baseline, holds no rows in the first two.'
         ),
         "paths": ('*/Windows Defender/Scans/mpenginedb.db*',),
         "output_types": "standard",
@@ -325,6 +338,8 @@ __artifacts_v2__ = {
             'szechuan_win10': 'Windows 10 2004 (build 19041) | 0 rows',
             'windows11_arm_defender_mpenginedb_known_20261113': 'Windows 11 25H2 (build 26200), ARM64 | 998 rows',
             'windows11_arm_defender_mpenginedb_known_20261113_baseline': 'Windows 11 25H2 (build 26200), ARM64 | 996 rows',
+            'windows11_arm_defender_mpenginedb_asr_cfa_known_20261206': 'Windows 11 25H2 (build 26200), ARM64 | 950 rows',
+            'windows11_arm_defender_mpenginedb_asr_cfa_known_20261206_baseline': 'Windows 11 25H2 (build 26200), ARM64 | 936 rows',
         },
     },
     "windowsDefenderMpEngineFileHashes": {
@@ -335,7 +350,7 @@ __artifacts_v2__ = {
         ),
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-11-13",
-        "last_update_date": "2026-11-17",
+        "last_update_date": "2026-12-06",
         "requirements": "none",
         "category": "Windows - Security & Antivirus",
         "platforms": ("Windows",),
@@ -351,17 +366,22 @@ __artifacts_v2__ = {
             'record and none above its last. USN is as stored, and those 11 equal the USN of a '
             'record of that journal. SHA-256 is SHA256 as stored, 32 bytes on every row that '
             'has one. The columns the table names SHA1 and MD5 hold 16 and 20 bytes on all 22 '
-            'rows that have a value, the sizes of an MD5 and a SHA-1 digest. Measured on '
+            'rows that have a value on alihadi_threatsim_server2019, pc_mus_001_win11 and szechuan_win10, the sizes of an MD5 and a SHA-1 digest. Measured on '
             'pc_mus_001_win11 by hashing files of the image: for all 11 rows whose USN is a '
             "journal record, a file in the image has the row's SHA-256, with the column named "
             'SHA1 equal to its MD5 and the column named MD5 equal to its SHA-1; for 9 of the '
             'rows that file is at the path the journal gives, and for the other 2 the journal '
             'gives no parent path and it is one of the files of that name in the image. The '
             'headers say which digest each column was found to hold, and Protokol-7 describe '
-            'the two columns as swapped. The matches are on one image, pc_mus_001_win11. Record '
+            'the two columns as swapped. The matches above are on pc_mus_001_win11. On a Windows 11 ARM64 lab VM (corpus key '
+            'windows11_arm_defender_mpenginedb_asr_cfa_known_20261206) the table holds 3 rows. On all 3 the column '
+            'named SHA1 holds 16 bytes and the column named MD5 holds 20 bytes. One row is the 68 byte EICAR test file: '
+            'its SHA256 column equals the SHA-256 of that file, the column named SHA1 equals its MD5 and the column '
+            'named MD5 equals its SHA-1, computed with Python hashlib. The other 2 rows were compared on the VM with '
+            'Get-FileHash for 2 system files and gave the same mapping; that output was not kept. Record '
             "ID is the table's ID. Not reported: Key, LSHASH, LSHASHS, CTPH (128 bytes on 14 of "
-            'the 23 rows) and the CRC columns. Rows: alihadi_threatsim_server2019 7; '
-            'pc_mus_001_win11 15 (1 without hashes); szechuan_win10 1. The file is the SQLite '
+            'the 23 rows of alihadi_threatsim_server2019, pc_mus_001_win11 and szechuan_win10) and the CRC columns. Rows: alihadi_threatsim_server2019 7; '
+            'pc_mus_001_win11 15 (1 without hashes); szechuan_win10 1; the lab VM key 3. The file is the SQLite '
             'database that Protokol-7 (Mato Vlajcic, Luka Bracun and Dino Bezic, 2026-11-10, '
             'https://protokol-7.github.io/dfir/2026/11/10/defenders-hidden-flight-recorder-mpenginedb.html) '
             'say Defender calls MetaVault, kept in ProgramData/Microsoft/Windows '
@@ -414,7 +434,10 @@ __artifacts_v2__ = {
             'RecordIdentifier (tables on the three Windows 10 images only, which the write-up '
             'does not describe), ProcessInfo (31 rows on two images), '
             'RollingQueuesTables, ValueMapArray, SystemRegistryCache, AmsiFileCache '
-            'and sqlite_stat1; every other table was empty or absent on all seven images.'
+            'and sqlite_stat1; every other table was empty or absent on all seven images. On the lab VM image windows11_arm_defender_mpenginedb_asr_cfa_known_20261206, '
+            'ProcessBlockHistory (4 rows) and FolderGuardPaths (81 rows) hold rows, and so do AnomalyInfo (1), '
+            'AnomalyTables (30), AtomicCounters (2) and MetaInventoryControl (1). None of these seven '
+            'artifacts reports any of them. The baseline image, key windows11_arm_defender_mpenginedb_asr_cfa_known_20261206_baseline, holds no rows in the first two.'
         ),
         "paths": ('*/Windows Defender/Scans/mpenginedb.db*',),
         "output_types": "standard",
@@ -426,6 +449,8 @@ __artifacts_v2__ = {
             'hexordia_mvs2025_win11': 'Windows 11 24H2 (build 26100.2033) | 0 rows',
             'windows11_arm_defender_mpenginedb_known_20261113': 'Windows 11 25H2 (build 26200), ARM64 | 0 rows',
             'windows11_arm_defender_mpenginedb_known_20261113_baseline': 'Windows 11 25H2 (build 26200), ARM64 | 0 rows',
+            'windows11_arm_defender_mpenginedb_asr_cfa_known_20261206': 'Windows 11 25H2 (build 26200), ARM64 | 3 rows',
+            'windows11_arm_defender_mpenginedb_asr_cfa_known_20261206_baseline': 'Windows 11 25H2 (build 26200), ARM64 | 0 rows',
         },
     },
     "windowsDefenderMpEngineFileInstances": {
@@ -437,7 +462,7 @@ __artifacts_v2__ = {
         ),
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-11-13",
-        "last_update_date": "2026-11-17",
+        "last_update_date": "2026-12-06",
         "requirements": "none",
         "category": "Windows - Security & Antivirus",
         "platforms": ("Windows",),
@@ -522,7 +547,10 @@ __artifacts_v2__ = {
             'RecordIdentifier (tables on the three Windows 10 images only, which the write-up '
             'does not describe), ProcessInfo (31 rows on two images), '
             'RollingQueuesTables, ValueMapArray, SystemRegistryCache, AmsiFileCache '
-            'and sqlite_stat1; every other table was empty or absent on all seven images.'
+            'and sqlite_stat1; every other table was empty or absent on all seven images. On the lab VM image windows11_arm_defender_mpenginedb_asr_cfa_known_20261206, '
+            'ProcessBlockHistory (4 rows) and FolderGuardPaths (81 rows) hold rows, and so do AnomalyInfo (1), '
+            'AnomalyTables (30), AtomicCounters (2) and MetaInventoryControl (1). None of these seven '
+            'artifacts reports any of them. The baseline image, key windows11_arm_defender_mpenginedb_asr_cfa_known_20261206_baseline, holds no rows in the first two.'
         ),
         "paths": ('*/Windows Defender/Scans/mpenginedb.db*',),
         "output_types": "standard",
@@ -534,6 +562,8 @@ __artifacts_v2__ = {
             'pc_mus_001_win11': 'Windows 11 22H2 (build 22621) | 0 rows',
             'windows11_arm_defender_mpenginedb_known_20261113': 'Windows 11 25H2 (build 26200), ARM64 | 0 rows',
             'windows11_arm_defender_mpenginedb_known_20261113_baseline': 'Windows 11 25H2 (build 26200), ARM64 | 0 rows',
+            'windows11_arm_defender_mpenginedb_asr_cfa_known_20261206': 'Windows 11 25H2 (build 26200), ARM64 | 0 rows',
+            'windows11_arm_defender_mpenginedb_asr_cfa_known_20261206_baseline': 'Windows 11 25H2 (build 26200), ARM64 | 0 rows',
         },
     },
     "windowsDefenderMpEngineRollingQueues": {
@@ -544,7 +574,7 @@ __artifacts_v2__ = {
         ),
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-11-13",
-        "last_update_date": "2026-11-17",
+        "last_update_date": "2026-12-06",
         "requirements": "none",
         "category": "Windows - Security & Antivirus",
         "platforms": ("Windows",),
@@ -618,7 +648,10 @@ __artifacts_v2__ = {
             'RecordIdentifier (tables on the three Windows 10 images only, which the write-up '
             'does not describe), ProcessInfo (31 rows on two images), '
             'RollingQueuesTables, ValueMapArray, SystemRegistryCache, AmsiFileCache '
-            'and sqlite_stat1; every other table was empty or absent on all seven images.'
+            'and sqlite_stat1; every other table was empty or absent on all seven images. On the lab VM image windows11_arm_defender_mpenginedb_asr_cfa_known_20261206, '
+            'ProcessBlockHistory (4 rows) and FolderGuardPaths (81 rows) hold rows, and so do AnomalyInfo (1), '
+            'AnomalyTables (30), AtomicCounters (2) and MetaInventoryControl (1). None of these seven '
+            'artifacts reports any of them. The baseline image, key windows11_arm_defender_mpenginedb_asr_cfa_known_20261206_baseline, holds no rows in the first two.'
         ),
         "paths": ('*/Windows Defender/Scans/mpenginedb.db*',),
         "output_types": "standard",
@@ -631,6 +664,8 @@ __artifacts_v2__ = {
             'szechuan_win10': 'Windows 10 2004 (build 19041) | 0 rows',
             'windows11_arm_defender_mpenginedb_known_20261113': 'Windows 11 25H2 (build 26200), ARM64 | 1 rows',
             'windows11_arm_defender_mpenginedb_known_20261113_baseline': 'Windows 11 25H2 (build 26200), ARM64 | 1 rows',
+            'windows11_arm_defender_mpenginedb_asr_cfa_known_20261206': 'Windows 11 25H2 (build 26200), ARM64 | 9 rows',
+            'windows11_arm_defender_mpenginedb_asr_cfa_known_20261206_baseline': 'Windows 11 25H2 (build 26200), ARM64 | 9 rows',
         },
     },
     "windowsDefenderMpEngineLowFi": {
@@ -641,7 +676,7 @@ __artifacts_v2__ = {
         ),
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-11-17",
-        "last_update_date": "2026-11-17",
+        "last_update_date": "2026-12-06",
         "requirements": "none",
         "category": "Windows - Security & Antivirus",
         "platforms": ("Windows",),
@@ -674,7 +709,7 @@ __artifacts_v2__ = {
             'is listed in this table; that Defender examined it, that it matched a signature, '
             'or that a cloud lookup took place is not established here. Rows: af_case2_win10 2; '
             'hexordia_mvs2025_win11 2; lonewolf_win10 6; pc_mus_001_win11 7. alihadi_threatsim_server2019, '
-            'ou_ransomware_server2022, szechuan_win10 and the two lab VM images hold the table with '
+            'ou_ransomware_server2022, szechuan_win10 and the four lab VM images hold the table with '
             'no rows. '
             'The file is the SQLite database that Protokol-7 (Mato Vlajcic, Luka '
             'Bracun and Dino Bezic, 2026-11-10, '
@@ -729,7 +764,10 @@ __artifacts_v2__ = {
             'RecordIdentifier (tables on the three Windows 10 images only, which the write-up '
             'does not describe), ProcessInfo (31 rows on two images), '
             'RollingQueuesTables, ValueMapArray, SystemRegistryCache, AmsiFileCache '
-            'and sqlite_stat1; every other table was empty or absent on all seven images.'
+            'and sqlite_stat1; every other table was empty or absent on all seven images. On the lab VM image windows11_arm_defender_mpenginedb_asr_cfa_known_20261206, '
+            'ProcessBlockHistory (4 rows) and FolderGuardPaths (81 rows) hold rows, and so do AnomalyInfo (1), '
+            'AnomalyTables (30), AtomicCounters (2) and MetaInventoryControl (1). None of these seven '
+            'artifacts reports any of them. The baseline image, key windows11_arm_defender_mpenginedb_asr_cfa_known_20261206_baseline, holds no rows in the first two.'
         ),
         "paths": ('*/Windows Defender/Scans/mpenginedb.db*',),
         "output_types": "standard",
@@ -744,6 +782,8 @@ __artifacts_v2__ = {
             'szechuan_win10': 'Windows 10 2004 (build 19041) | 0 rows',
             'windows11_arm_defender_mpenginedb_known_20261113': 'Windows 11 25H2 (build 26200), ARM64 | 0 rows',
             'windows11_arm_defender_mpenginedb_known_20261113_baseline': 'Windows 11 25H2 (build 26200), ARM64 | 0 rows',
+            'windows11_arm_defender_mpenginedb_asr_cfa_known_20261206': 'Windows 11 25H2 (build 26200), ARM64 | 0 rows',
+            'windows11_arm_defender_mpenginedb_asr_cfa_known_20261206_baseline': 'Windows 11 25H2 (build 26200), ARM64 | 0 rows',
         },
     },
 }
