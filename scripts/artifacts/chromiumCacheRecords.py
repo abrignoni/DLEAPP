@@ -131,7 +131,7 @@ __artifacts_v2__ = {
             "windows11_arm_chromium_cache_known_20261103": "Windows 11 build 26200 (ARM64), Chrome 157.0.8103.39 and Edge 156.0.4314.58 | 14 rows",
             "windows11_arm_operagx_360se_known_20261107": "Windows 11 build 26200 (ARM64), Opera GX 139.0.6053.42 and 360 Safe Browser 16.1.2000.64 | 0 rows (the zip holds no Cache folder)",
             "windows11_arm_opera_360_cache_known_20261120": "Windows 11 build 26200 (ARM64), Opera 140.0.6074.36, Opera GX 139.0.6053.63 and 360 Safe Browser 16.1.2000.64 | 261 rows",
-            "windows11_arm_chrome_media_k8_known_20261206": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, headless run that played one audio file | 4 rows",
+            "windows11_arm_chrome_media_k8_known_20261206": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, headless run that requested and cached one audio file | 4 rows",
             "cfreds_leakage_win7": "Windows 7 Ultimate SP1 build 7601 | 2345 rows",
             "hexordia_mvs2025_win11": "Windows 11 24H2 build 26100 | 5273 rows",
             "lonewolf_win10": "Windows 10 Education build 16299 | 12962 rows",

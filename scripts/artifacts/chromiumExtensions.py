@@ -236,7 +236,7 @@ __artifacts_v2__ = {
             "windows11_arm_chrome_extensions_k4_known_20261206": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, Developer Mode never switched on | 1 row",
             "windows11_arm_chrome_extensions_k5_known_20261206": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, Developer Mode on, no folder extension | 1 row",
             "windows11_arm_chrome_extensions_k6_known_20261206": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, Developer Mode on and one folder extension | 2 rows",
-            "windows11_arm_chrome_media_k8_known_20261206": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, headless run that played one audio file | 1 row",
+            "windows11_arm_chrome_media_k8_known_20261206": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, headless run that requested and cached one audio file | 1 row",
             "ubuntu2604_arm64_chromium_cmdline_k7_known_20261206": "Ubuntu 26.04 LTS aarch64, Chromium 157.0.8103.38 (snap), one folder loaded with --load-extension, Developer Mode switched on then off | 1 row",
             "mvs2026_macbookpro_macos15": "macOS 15.4, Google Chrome 142.0.7444.176 | 3 rows",
         },
