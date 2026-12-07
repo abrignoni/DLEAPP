@@ -366,7 +366,7 @@ __artifacts_v2__ = {
             'record and none above its last. USN is as stored, and those 11 equal the USN of a '
             'record of that journal. SHA-256 is SHA256 as stored, 32 bytes on every row that '
             'has one. The columns the table names SHA1 and MD5 hold 16 and 20 bytes on all 22 '
-            'rows that have a value on the three images listed under Rows below, the sizes of an MD5 and a SHA-1 digest. Measured on '
+            'rows that have a value on alihadi_threatsim_server2019, pc_mus_001_win11 and szechuan_win10, the sizes of an MD5 and a SHA-1 digest. Measured on '
             'pc_mus_001_win11 by hashing files of the image: for all 11 rows whose USN is a '
             "journal record, a file in the image has the row's SHA-256, with the column named "
             'SHA1 equal to its MD5 and the column named MD5 equal to its SHA-1; for 9 of the '
@@ -380,7 +380,7 @@ __artifacts_v2__ = {
             'named MD5 equals its SHA-1, computed with Python hashlib. The other 2 rows were compared on the VM with '
             'Get-FileHash for 2 system files and gave the same mapping; that output was not kept. Record '
             "ID is the table's ID. Not reported: Key, LSHASH, LSHASHS, CTPH (128 bytes on 14 of "
-            'the 23 rows of those three images) and the CRC columns. Rows: alihadi_threatsim_server2019 7; '
+            'the 23 rows of alihadi_threatsim_server2019, pc_mus_001_win11 and szechuan_win10) and the CRC columns. Rows: alihadi_threatsim_server2019 7; '
             'pc_mus_001_win11 15 (1 without hashes); szechuan_win10 1; the lab VM key 3. The file is the SQLite '
             'database that Protokol-7 (Mato Vlajcic, Luka Bracun and Dino Bezic, 2026-11-10, '
             'https://protokol-7.github.io/dfir/2026/11/10/defenders-hidden-flight-recorder-mpenginedb.html) '
