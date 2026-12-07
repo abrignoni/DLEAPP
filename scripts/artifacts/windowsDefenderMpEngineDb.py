@@ -96,7 +96,7 @@ __artifacts_v2__ = {
             'and sqlite_stat1; every other table was empty or absent on all seven images. On the lab VM image windows11_arm_defender_mpenginedb_asr_cfa_known_20261206, '
             'ProcessBlockHistory (4 rows) and FolderGuardPaths (81 rows) hold rows, and so do AnomalyInfo (1), '
             'AnomalyTables (30), AtomicCounters (2) and MetaInventoryControl (1). None of these seven '
-            'artifacts reports any of them. The baseline image of that key holds no rows in the first two.'
+            'artifacts reports any of them. The baseline image, key windows11_arm_defender_mpenginedb_asr_cfa_known_20261206_baseline, holds no rows in the first two.'
         ),
         "paths": ('*/Windows Defender/Scans/mpenginedb.db*',),
         "output_types": "standard",
@@ -213,7 +213,7 @@ __artifacts_v2__ = {
             'and sqlite_stat1; every other table was empty or absent on all seven images. On the lab VM image windows11_arm_defender_mpenginedb_asr_cfa_known_20261206, '
             'ProcessBlockHistory (4 rows) and FolderGuardPaths (81 rows) hold rows, and so do AnomalyInfo (1), '
             'AnomalyTables (30), AtomicCounters (2) and MetaInventoryControl (1). None of these seven '
-            'artifacts reports any of them. The baseline image of that key holds no rows in the first two.'
+            'artifacts reports any of them. The baseline image, key windows11_arm_defender_mpenginedb_asr_cfa_known_20261206_baseline, holds no rows in the first two.'
         ),
         "paths": ('*/Windows Defender/Scans/mpenginedb.db*',),
         "output_types": "standard",
@@ -324,7 +324,7 @@ __artifacts_v2__ = {
             'and sqlite_stat1; every other table was empty or absent on all seven images. On the lab VM image windows11_arm_defender_mpenginedb_asr_cfa_known_20261206, '
             'ProcessBlockHistory (4 rows) and FolderGuardPaths (81 rows) hold rows, and so do AnomalyInfo (1), '
             'AnomalyTables (30), AtomicCounters (2) and MetaInventoryControl (1). None of these seven '
-            'artifacts reports any of them. The baseline image of that key holds no rows in the first two.'
+            'artifacts reports any of them. The baseline image, key windows11_arm_defender_mpenginedb_asr_cfa_known_20261206_baseline, holds no rows in the first two.'
         ),
         "paths": ('*/Windows Defender/Scans/mpenginedb.db*',),
         "output_types": "standard",
@@ -437,7 +437,7 @@ __artifacts_v2__ = {
             'and sqlite_stat1; every other table was empty or absent on all seven images. On the lab VM image windows11_arm_defender_mpenginedb_asr_cfa_known_20261206, '
             'ProcessBlockHistory (4 rows) and FolderGuardPaths (81 rows) hold rows, and so do AnomalyInfo (1), '
             'AnomalyTables (30), AtomicCounters (2) and MetaInventoryControl (1). None of these seven '
-            'artifacts reports any of them. The baseline image of that key holds no rows in the first two.'
+            'artifacts reports any of them. The baseline image, key windows11_arm_defender_mpenginedb_asr_cfa_known_20261206_baseline, holds no rows in the first two.'
         ),
         "paths": ('*/Windows Defender/Scans/mpenginedb.db*',),
         "output_types": "standard",
@@ -550,7 +550,7 @@ __artifacts_v2__ = {
             'and sqlite_stat1; every other table was empty or absent on all seven images. On the lab VM image windows11_arm_defender_mpenginedb_asr_cfa_known_20261206, '
             'ProcessBlockHistory (4 rows) and FolderGuardPaths (81 rows) hold rows, and so do AnomalyInfo (1), '
             'AnomalyTables (30), AtomicCounters (2) and MetaInventoryControl (1). None of these seven '
-            'artifacts reports any of them. The baseline image of that key holds no rows in the first two.'
+            'artifacts reports any of them. The baseline image, key windows11_arm_defender_mpenginedb_asr_cfa_known_20261206_baseline, holds no rows in the first two.'
         ),
         "paths": ('*/Windows Defender/Scans/mpenginedb.db*',),
         "output_types": "standard",
@@ -651,7 +651,7 @@ __artifacts_v2__ = {
             'and sqlite_stat1; every other table was empty or absent on all seven images. On the lab VM image windows11_arm_defender_mpenginedb_asr_cfa_known_20261206, '
             'ProcessBlockHistory (4 rows) and FolderGuardPaths (81 rows) hold rows, and so do AnomalyInfo (1), '
             'AnomalyTables (30), AtomicCounters (2) and MetaInventoryControl (1). None of these seven '
-            'artifacts reports any of them. The baseline image of that key holds no rows in the first two.'
+            'artifacts reports any of them. The baseline image, key windows11_arm_defender_mpenginedb_asr_cfa_known_20261206_baseline, holds no rows in the first two.'
         ),
         "paths": ('*/Windows Defender/Scans/mpenginedb.db*',),
         "output_types": "standard",
@@ -767,7 +767,7 @@ __artifacts_v2__ = {
             'and sqlite_stat1; every other table was empty or absent on all seven images. On the lab VM image windows11_arm_defender_mpenginedb_asr_cfa_known_20261206, '
             'ProcessBlockHistory (4 rows) and FolderGuardPaths (81 rows) hold rows, and so do AnomalyInfo (1), '
             'AnomalyTables (30), AtomicCounters (2) and MetaInventoryControl (1). None of these seven '
-            'artifacts reports any of them. The baseline image of that key holds no rows in the first two.'
+            'artifacts reports any of them. The baseline image, key windows11_arm_defender_mpenginedb_asr_cfa_known_20261206_baseline, holds no rows in the first two.'
         ),
         "paths": ('*/Windows Defender/Scans/mpenginedb.db*',),
         "output_types": "standard",
