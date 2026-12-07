@@ -35,6 +35,11 @@ class OpsettingsTest(unittest.TestCase):
         (folder / 'Secure Preferences').write_text(json.dumps({'extensions': extensions}),
                                                    encoding='utf-8')
 
+    def _preferences(self, profile, extensions):
+        folder = self.root / profile
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / 'Preferences').write_text(json.dumps({'extensions': extensions}), encoding='utf-8')
+
     def _run(self):
         context = SimpleNamespace(
             get_files_found=lambda: sorted(str(p) for p in self.root.rglob('*') if p.is_file()),
@@ -89,6 +94,16 @@ class OpsettingsTest(unittest.TestCase):
         self._secure_preferences(CHROME, {'settings': {'a' * 32: {'location': 4, 'path': '/x'}}})
         (_headers, rows, _source), _log = self._run()
         self.assertEqual([(row[7], row[12]) for row in rows], [('/x', '')])
+
+    def test_two_files_in_one_profile_each_keep_their_own_developer_mode(self):
+        self._preferences(CHROME, {'ui': {'developer_mode': False},
+                                   'settings': {'a' * 32: {'location': 8, 'path': '/plain'}}})
+        self._secure_preferences(CHROME, {'ui': {'developer_mode': True},
+                                          'settings': {'b' * 32: {'location': 4, 'path': '/secure'}}})
+        (_headers, rows, _source), _log = self._run()
+        self.assertEqual(sorted((row[3], row[6], row[7], row[12], row[13]) for row in rows), [
+            ('a' * 32, 'COMMAND_LINE (8)', '/plain', 'No', 'Preferences'),
+            ('b' * 32, 'UNPACKED (4)', '/secure', 'Yes', 'Secure Preferences')])
 
 
 if __name__ == '__main__':

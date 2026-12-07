@@ -65,7 +65,10 @@ __artifacts_v2__ = {
                  "Body Size (bytes) and whose first bytes are a PNG signature for the two image/png rows and the "
                  "start of a JSON object for the application/json row; on windows11_arm_opera_360_cache_known_20261120, "
                  "of its 261 rows, 57 have an f_ name, 191 a data_ name and 13 are blank, each blank with Body Size (bytes) 0. "
-                 "The column was not run on the Media Cache folder, whose rows come from the same code, nor on the "
+                 "On windows11_arm_chrome_media_k8_known_20261206 (Chrome 157.0.8103.51, one 3 second audio file requested by a page's autoplay audio element from a local web server, 4 rows) the audio/wav row, Body Size (bytes) 48044, shows f_000001, "
+                 "a member of the zip of the same size whose SHA-1 is the one in the name of its Cached Media file, and the three small rows (335, 79 and 81 bytes) show data_1. "
+                 "The column was not run on a Media Cache folder, whose rows come from the same code: Chrome 157.0.8103.51 on Windows (k8) and Chromium 157.0.8103.38 on Ubuntu (ubuntu2604_arm64_chromium_cmdline_k7_known_20261206) each cached an audio file and created no Media Cache folder, "
+                 "and among the registered images only lonewolf_win10 and cfreds_leakage_win7 hold one (see the notes of Chromium Media Cache Records). It was not run on the "
                  "other registered images. Cached Media is the body of an "
                  "image, video or audio entry, with its Content-Encoding (gzip, deflate, br, and zstd on "
                  "Python 3.14 or with the zstandard package) undone; Chromium also zstd-compresses some bodies "
@@ -128,6 +131,7 @@ __artifacts_v2__ = {
             "windows11_arm_chromium_cache_known_20261103": "Windows 11 build 26200 (ARM64), Chrome 157.0.8103.39 and Edge 156.0.4314.58 | 14 rows",
             "windows11_arm_operagx_360se_known_20261107": "Windows 11 build 26200 (ARM64), Opera GX 139.0.6053.42 and 360 Safe Browser 16.1.2000.64 | 0 rows (the zip holds no Cache folder)",
             "windows11_arm_opera_360_cache_known_20261120": "Windows 11 build 26200 (ARM64), Opera 140.0.6074.36, Opera GX 139.0.6053.63 and 360 Safe Browser 16.1.2000.64 | 261 rows",
+            "windows11_arm_chrome_media_k8_known_20261206": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, headless run that requested and cached one audio file | 4 rows",
             "cfreds_leakage_win7": "Windows 7 Ultimate SP1 build 7601 | 2345 rows",
             "hexordia_mvs2025_win11": "Windows 11 24H2 build 26100 | 5273 rows",
             "lonewolf_win10": "Windows 10 Education build 16299 | 12962 rows",
