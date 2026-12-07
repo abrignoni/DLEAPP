@@ -93,7 +93,9 @@ __artifacts_v2__ = {
             'RecordIdentifier (tables on the three Windows 10 images only, which the write-up '
             'does not describe), ProcessInfo (31 rows on two images), '
             'RollingQueuesTables, ValueMapArray, SystemRegistryCache, AmsiFileCache '
-            'and sqlite_stat1; every other table was empty or absent on all seven images.'
+            'and sqlite_stat1; every other table was empty or absent on all seven images. On the 2026-12-06 lab VM image '
+            'ProcessBlockHistory (4 rows) and FolderGuardPaths (81 rows) held rows, and none of these '
+            'seven artifacts reports them.'
         ),
         "paths": ('*/Windows Defender/Scans/mpenginedb.db*',),
         "output_types": "standard",
@@ -106,6 +108,8 @@ __artifacts_v2__ = {
             'cfreds_leakage_win7': 'Windows 7 Ultimate SP1 (build 7601) | 0 rows',
             'windows11_arm_defender_mpenginedb_known_20261113': 'Windows 11 25H2 (build 26200), ARM64 | 0 rows',
             'windows11_arm_defender_mpenginedb_known_20261113_baseline': 'Windows 11 25H2 (build 26200), ARM64 | 0 rows',
+            'windows11_arm_defender_mpenginedb_asr_cfa_known_20261206': 'Windows 11 25H2 (build 26200), ARM64 | 0 rows',
+            'windows11_arm_defender_mpenginedb_asr_cfa_known_20261206_baseline': 'Windows 11 25H2 (build 26200), ARM64 | 0 rows',
         },
     },
     "windowsDefenderMpEngineFileTracking": {
@@ -205,7 +209,9 @@ __artifacts_v2__ = {
             'RecordIdentifier (tables on the three Windows 10 images only, which the write-up '
             'does not describe), ProcessInfo (31 rows on two images), '
             'RollingQueuesTables, ValueMapArray, SystemRegistryCache, AmsiFileCache '
-            'and sqlite_stat1; every other table was empty or absent on all seven images.'
+            'and sqlite_stat1; every other table was empty or absent on all seven images. On the 2026-12-06 lab VM image '
+            'ProcessBlockHistory (4 rows) and FolderGuardPaths (81 rows) held rows, and none of these '
+            'seven artifacts reports them.'
         ),
         "paths": ('*/Windows Defender/Scans/mpenginedb.db*',),
         "output_types": "standard",
@@ -219,6 +225,8 @@ __artifacts_v2__ = {
             'szechuan_dc01_server2012r2': 'Windows Server 2012 R2 Standard Evaluation (build 9600) | 0 rows',
             'windows11_arm_defender_mpenginedb_known_20261113': 'Windows 11 25H2 (build 26200), ARM64 | 4951 rows',
             'windows11_arm_defender_mpenginedb_known_20261113_baseline': 'Windows 11 25H2 (build 26200), ARM64 | 4948 rows',
+            'windows11_arm_defender_mpenginedb_asr_cfa_known_20261206': 'Windows 11 25H2 (build 26200), ARM64 | 119 rows',
+            'windows11_arm_defender_mpenginedb_asr_cfa_known_20261206_baseline': 'Windows 11 25H2 (build 26200), ARM64 | 111 rows',
         },
     },
     "windowsDefenderMpEnginePathTags": {
@@ -311,7 +319,9 @@ __artifacts_v2__ = {
             'RecordIdentifier (tables on the three Windows 10 images only, which the write-up '
             'does not describe), ProcessInfo (31 rows on two images), '
             'RollingQueuesTables, ValueMapArray, SystemRegistryCache, AmsiFileCache '
-            'and sqlite_stat1; every other table was empty or absent on all seven images.'
+            'and sqlite_stat1; every other table was empty or absent on all seven images. On the 2026-12-06 lab VM image '
+            'ProcessBlockHistory (4 rows) and FolderGuardPaths (81 rows) held rows, and none of these '
+            'seven artifacts reports them.'
         ),
         "paths": ('*/Windows Defender/Scans/mpenginedb.db*',),
         "output_types": "standard",
@@ -325,6 +335,8 @@ __artifacts_v2__ = {
             'szechuan_win10': 'Windows 10 2004 (build 19041) | 0 rows',
             'windows11_arm_defender_mpenginedb_known_20261113': 'Windows 11 25H2 (build 26200), ARM64 | 998 rows',
             'windows11_arm_defender_mpenginedb_known_20261113_baseline': 'Windows 11 25H2 (build 26200), ARM64 | 996 rows',
+            'windows11_arm_defender_mpenginedb_asr_cfa_known_20261206': 'Windows 11 25H2 (build 26200), ARM64 | 950 rows',
+            'windows11_arm_defender_mpenginedb_asr_cfa_known_20261206_baseline': 'Windows 11 25H2 (build 26200), ARM64 | 936 rows',
         },
     },
     "windowsDefenderMpEngineFileHashes": {
@@ -358,7 +370,7 @@ __artifacts_v2__ = {
             'rows that file is at the path the journal gives, and for the other 2 the journal '
             'gives no parent path and it is one of the files of that name in the image. The '
             'headers say which digest each column was found to hold, and Protokol-7 describe '
-            'the two columns as swapped. The matches are on one image, pc_mus_001_win11. Record '
+            'the two columns as swapped. The matches are on one image, pc_mus_001_win11, and on a Windows 11 ARM64 lab VM (corpus key windows11_arm_defender_mpenginedb_asr_cfa_known_20261206) where the 3 rows were checked against hashes computed independently of Defender: for 2 system files with Get-FileHash on the VM and for a 68 byte test file with a local tool, and in all 3 the column named SHA1 held the MD5 and the column named MD5 held the SHA-1. Record '
             "ID is the table's ID. Not reported: Key, LSHASH, LSHASHS, CTPH (128 bytes on 14 of "
             'the 23 rows) and the CRC columns. Rows: alihadi_threatsim_server2019 7; '
             'pc_mus_001_win11 15 (1 without hashes); szechuan_win10 1. The file is the SQLite '
@@ -414,7 +426,9 @@ __artifacts_v2__ = {
             'RecordIdentifier (tables on the three Windows 10 images only, which the write-up '
             'does not describe), ProcessInfo (31 rows on two images), '
             'RollingQueuesTables, ValueMapArray, SystemRegistryCache, AmsiFileCache '
-            'and sqlite_stat1; every other table was empty or absent on all seven images.'
+            'and sqlite_stat1; every other table was empty or absent on all seven images. On the 2026-12-06 lab VM image '
+            'ProcessBlockHistory (4 rows) and FolderGuardPaths (81 rows) held rows, and none of these '
+            'seven artifacts reports them.'
         ),
         "paths": ('*/Windows Defender/Scans/mpenginedb.db*',),
         "output_types": "standard",
@@ -426,6 +440,8 @@ __artifacts_v2__ = {
             'hexordia_mvs2025_win11': 'Windows 11 24H2 (build 26100.2033) | 0 rows',
             'windows11_arm_defender_mpenginedb_known_20261113': 'Windows 11 25H2 (build 26200), ARM64 | 0 rows',
             'windows11_arm_defender_mpenginedb_known_20261113_baseline': 'Windows 11 25H2 (build 26200), ARM64 | 0 rows',
+            'windows11_arm_defender_mpenginedb_asr_cfa_known_20261206': 'Windows 11 25H2 (build 26200), ARM64 | 3 rows',
+            'windows11_arm_defender_mpenginedb_asr_cfa_known_20261206_baseline': 'Windows 11 25H2 (build 26200), ARM64 | 0 rows',
         },
     },
     "windowsDefenderMpEngineFileInstances": {
@@ -522,7 +538,9 @@ __artifacts_v2__ = {
             'RecordIdentifier (tables on the three Windows 10 images only, which the write-up '
             'does not describe), ProcessInfo (31 rows on two images), '
             'RollingQueuesTables, ValueMapArray, SystemRegistryCache, AmsiFileCache '
-            'and sqlite_stat1; every other table was empty or absent on all seven images.'
+            'and sqlite_stat1; every other table was empty or absent on all seven images. On the 2026-12-06 lab VM image '
+            'ProcessBlockHistory (4 rows) and FolderGuardPaths (81 rows) held rows, and none of these '
+            'seven artifacts reports them.'
         ),
         "paths": ('*/Windows Defender/Scans/mpenginedb.db*',),
         "output_types": "standard",
@@ -534,6 +552,8 @@ __artifacts_v2__ = {
             'pc_mus_001_win11': 'Windows 11 22H2 (build 22621) | 0 rows',
             'windows11_arm_defender_mpenginedb_known_20261113': 'Windows 11 25H2 (build 26200), ARM64 | 0 rows',
             'windows11_arm_defender_mpenginedb_known_20261113_baseline': 'Windows 11 25H2 (build 26200), ARM64 | 0 rows',
+            'windows11_arm_defender_mpenginedb_asr_cfa_known_20261206': 'Windows 11 25H2 (build 26200), ARM64 | 0 rows',
+            'windows11_arm_defender_mpenginedb_asr_cfa_known_20261206_baseline': 'Windows 11 25H2 (build 26200), ARM64 | 0 rows',
         },
     },
     "windowsDefenderMpEngineRollingQueues": {
@@ -618,7 +638,9 @@ __artifacts_v2__ = {
             'RecordIdentifier (tables on the three Windows 10 images only, which the write-up '
             'does not describe), ProcessInfo (31 rows on two images), '
             'RollingQueuesTables, ValueMapArray, SystemRegistryCache, AmsiFileCache '
-            'and sqlite_stat1; every other table was empty or absent on all seven images.'
+            'and sqlite_stat1; every other table was empty or absent on all seven images. On the 2026-12-06 lab VM image '
+            'ProcessBlockHistory (4 rows) and FolderGuardPaths (81 rows) held rows, and none of these '
+            'seven artifacts reports them.'
         ),
         "paths": ('*/Windows Defender/Scans/mpenginedb.db*',),
         "output_types": "standard",
@@ -631,6 +653,8 @@ __artifacts_v2__ = {
             'szechuan_win10': 'Windows 10 2004 (build 19041) | 0 rows',
             'windows11_arm_defender_mpenginedb_known_20261113': 'Windows 11 25H2 (build 26200), ARM64 | 1 rows',
             'windows11_arm_defender_mpenginedb_known_20261113_baseline': 'Windows 11 25H2 (build 26200), ARM64 | 1 rows',
+            'windows11_arm_defender_mpenginedb_asr_cfa_known_20261206': 'Windows 11 25H2 (build 26200), ARM64 | 9 rows',
+            'windows11_arm_defender_mpenginedb_asr_cfa_known_20261206_baseline': 'Windows 11 25H2 (build 26200), ARM64 | 9 rows',
         },
     },
     "windowsDefenderMpEngineLowFi": {
@@ -729,7 +753,9 @@ __artifacts_v2__ = {
             'RecordIdentifier (tables on the three Windows 10 images only, which the write-up '
             'does not describe), ProcessInfo (31 rows on two images), '
             'RollingQueuesTables, ValueMapArray, SystemRegistryCache, AmsiFileCache '
-            'and sqlite_stat1; every other table was empty or absent on all seven images.'
+            'and sqlite_stat1; every other table was empty or absent on all seven images. On the 2026-12-06 lab VM image '
+            'ProcessBlockHistory (4 rows) and FolderGuardPaths (81 rows) held rows, and none of these '
+            'seven artifacts reports them.'
         ),
         "paths": ('*/Windows Defender/Scans/mpenginedb.db*',),
         "output_types": "standard",
@@ -744,6 +770,8 @@ __artifacts_v2__ = {
             'szechuan_win10': 'Windows 10 2004 (build 19041) | 0 rows',
             'windows11_arm_defender_mpenginedb_known_20261113': 'Windows 11 25H2 (build 26200), ARM64 | 0 rows',
             'windows11_arm_defender_mpenginedb_known_20261113_baseline': 'Windows 11 25H2 (build 26200), ARM64 | 0 rows',
+            'windows11_arm_defender_mpenginedb_asr_cfa_known_20261206': 'Windows 11 25H2 (build 26200), ARM64 | 0 rows',
+            'windows11_arm_defender_mpenginedb_asr_cfa_known_20261206_baseline': 'Windows 11 25H2 (build 26200), ARM64 | 0 rows',
         },
     },
 }
