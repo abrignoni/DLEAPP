@@ -1,9 +1,8 @@
 __artifacts_v2__ = {
     "wireCookies": {
         "name": "Wire Cookies",
-        "description": "Cookies for wire.com and its subdomains from the Wire desktop app's network "
-                       "stores "
-                       "(Network/Cookies, main profile and Electron partitions), "
+        "description": "Cookies for wire.com and its subdomains from Network/Cookies stores "
+                       "under a folder named Wire (root and Electron partition stores), "
                        "including the cookie named 'zuid', with its creation, "
                        "expiry and last-access times. Only the length of each cookie's stored "
                        "encrypted value is reported; cookie values are not decrypted here.",
