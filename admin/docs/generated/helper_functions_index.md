@@ -19,8 +19,8 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 
 | Used by | Name | Signature | First docstring line |
 | ---: | --- | --- | --- |
-| 436 | `artifact_processor` | `artifact_processor(func)` | (no docstring) |
-| 362 | `logfunc` | `logfunc(message='')` | (no docstring) |
+| 437 | `artifact_processor` | `artifact_processor(func)` | (no docstring) |
+| 363 | `logfunc` | `logfunc(message='')` | (no docstring) |
 | 43 | `open_sqlite_db_readonly` | `open_sqlite_db_readonly(path)` | Opens a sqlite db in read-only mode, so original db (and -wal/journal are intact) |
 | 34 | `get_sqlite_db_records` | `get_sqlite_db_records(path, query, attach_query=None)` | Run a query and return all its rows as a list, [] when it fails. |
 | 28 | `does_table_exist_in_db` | `does_table_exist_in_db(path, table_name)` | Checks if a table with specified name exists in an sqlite db |
@@ -192,15 +192,15 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 
 | Used by | Name | Signature | First docstring line |
 | ---: | --- | --- | --- |
-| 12 | `read_file` | `read_file(path)` | The bytes of a syslog file, decompressed when its name ends in .gz. |
+| 13 | `read_file` | `read_file(path)` | The bytes of a syslog file, decompressed when its name ends in .gz. |
 | 8 | `journal_entries` | `journal_entries(journals, accept, counts, pid_field='SYSLOG_PID')` | (time, host, program, process ID, message, boot ID, source) for each entry of these journal files whose |
 | 8 | `journal_sources` | `journal_sources(rows, staged)` | The staged paths of the files that gave these rows, whose last column is the relative path, in row order. |
 | 8 | `read_journals` | `read_journals(context, counts)` | (journals, staged) for the journal files an artifact found: journals as journal_entries takes them, and |
 | 6 | `program_lines` | `program_lines(data, programs, counts)` | (line number, UTC time, time as recorded, host, program, process ID, message) for each line |
 | 4 | `reported_time` | `reported_time(stamp, counts)` | utc_time(stamp) for a line that will be reported, counting an RFC 3339 time that is not a date. |
 | 4 | `syslog_lines` | `syslog_lines(data, counts)` | (line number, time as recorded, host, program, process ID, message) for each line in either |
+| 1 | `utc_time` | `utc_time(stamp)` | The UTC time of an RFC 3339 stamp, or '' for one with no year and no zone. |
 | 0 | `journal_time` | `journal_time(microseconds)` | A journal time as a datetime, or '' for 0 or a value past 9999. |
-| 0 | `utc_time` | `utc_time(stamp)` | The UTC time of an RFC 3339 stamp, or '' for one with no year and no zone. |
 
 ## `scripts.macos_powerlog`
 
