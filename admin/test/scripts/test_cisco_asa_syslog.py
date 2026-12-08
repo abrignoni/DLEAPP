@@ -51,6 +51,7 @@ class MessagesTest(unittest.TestCase):
         self.assertTrue(asa.is_asa_log(LOG))
         self.assertFalse(asa.is_asa_log(b'%ASA no id here\n' * 5))
         self.assertFalse(asa.is_asa_log(b'x\n' * asa._SCAN_LINES + LOG))  # pylint: disable=protected-access
+        self.assertTrue(asa.is_asa_log(b'x' * (5 << 20) + b'\n' + LOG))
 
 
 class FieldsTest(unittest.TestCase):
