@@ -58,7 +58,7 @@ __artifacts_v2__ = {
         ),
         "paths": ('*/Library/Containers/com.apple.Safari/Data/Library/Preferences/com.apple.Safari.plist',
                   '*/Library/Preferences/com.apple.Safari.plist'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "settings",
         "sample_data": {
             "magnet2021_macos_bigsur": "macOS 11.2.1 | 78 rows",

@@ -29,7 +29,7 @@ __artifacts_v2__ = {
             '*/Windows/System32/Microsoft/Protect/S-1-5-18/*',
             '*/Windows/System32/Microsoft/Protect/S-1-5-18/User/*',
         ),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "wifi",
         "sample_data": {
             "hexordia_mvs2025_win11": "Windows 11 24H2 build 26100 | 1 row",

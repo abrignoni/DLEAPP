@@ -40,7 +40,7 @@ __artifacts_v2__ = {
                  "firewalld/zones folder in the extraction. A row shows a setting as configured, not that the "
                  "firewall was running. Reading the file needs no extra package.",
         "paths": ("*/etc/firewalld/firewalld.conf", "*/etc/firewalld/firewalld-*.conf"),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "shield",
         "sample_data": {
             "fedora44_arm64_firewalld_known": "Fedora Linux 44 Server (aarch64), firewalld 2.4.4 backend nftables | 14 rows (firewalld.conf is a symlink to firewalld-server.conf)",
@@ -99,7 +99,7 @@ __artifacts_v2__ = {
                  "each was tested with constructed input. A row shows a zone as configured, not that the firewall "
                  "was running or that any traffic matched it.",
         "paths": ("*/etc/firewalld/zones/*.xml", "*/etc/firewalld/zones/*.xml.old"),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "shield",
         "sample_data": {
             "fedora44_arm64_firewalld_known": "Fedora Linux 44 Server (aarch64), firewalld 2.4.4 | 4 rows (two zones, each with a .old backup)",

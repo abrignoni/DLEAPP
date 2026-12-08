@@ -26,7 +26,7 @@ __artifacts_v2__ = {
                  "LG webOS TV mounts at /mnt/lg/cmn_data (field mapped from a private sample).",
         "sample_data": {},
         "paths": ('*/var/luna/data/downloadhistory.db*',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "download",
     },
     "lgWebosSystemPreferences": {
@@ -44,7 +44,7 @@ __artifacts_v2__ = {
                  "LG webOS TV mounts at /mnt/lg/cmn_data (field mapped from a private sample).",
         "sample_data": {},
         "paths": ('*/var/luna/preferences/systemprefs.db*',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "settings",
     },
     "lgWebosLocalStorage": {
@@ -76,7 +76,7 @@ __artifacts_v2__ = {
                  "each key means is not established beyond its name.",
         "sample_data": {},
         "paths": ('*/var/lib/wam/*/Local Storage/*.localstorage*', '*/webbrowser/chrome/*/Local Storage/*.localstorage*'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "database",
     },
     "lgWebosInstalledApps": {
@@ -102,7 +102,7 @@ __artifacts_v2__ = {
         "sample_data": {},
         "paths": ('*/cryptofs/apps/usr/palm/applications/*/appinfo.json',
                   '*/system/apps/usr/palm/applications/*/appinfo.json'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "apps",
     },
 }

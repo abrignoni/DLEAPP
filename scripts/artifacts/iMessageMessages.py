@@ -106,7 +106,7 @@ __artifacts_v2__ = {
         "paths": (
             "*/Library/Messages/chat.db*",
         ),
-        "output_types": ["standard"],
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "users",
         "sample_data": {
             "dleapp_imessage_bigsur": "macOS Big Sur (Josh Hickman public test "

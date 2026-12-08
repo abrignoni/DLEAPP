@@ -40,7 +40,7 @@ __artifacts_v2__ = {
             "af_case2_win10": "Windows 10 1809 build 17763 | 0 rows (no Wire profile folder)",
             "szechuan_win10": "Windows 10 2004 build 19041 | 0 rows (no member matches the declared paths)",
         },
-        "output_types": ["html", "tsv", "timeline", "lava"],
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "hard-drive",
     },
 }

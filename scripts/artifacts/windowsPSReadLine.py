@@ -84,7 +84,7 @@ __artifacts_v2__ = {
                  "PowerShell transcripts, which the PowerShell Transcripts artifacts read, "
                  "and the PowerShell event logs, which the PowerShell event artifacts read.",
         "paths": ('*/AppData/Roaming/Microsoft/Windows/PowerShell/PSReadLine/*_history.txt',),
-        "output_types": ["standard"],
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "terminal",
         "sample_data": {
             "af_case2_win10": "Windows 10 1809 build 17763 | 11 rows",

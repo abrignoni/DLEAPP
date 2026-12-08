@@ -131,7 +131,7 @@ __artifacts_v2__ = {
             '*/Library/Application Support/com.operasoftware.Opera/Network Action Predictor*',
             '*/.config/opera/Network Action Predictor*',
         ),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "type",
         "sample_data": {
             "af_case2_win10": "Windows 10 1809 build 17763 | 0 rows (no member matches the declared paths)",

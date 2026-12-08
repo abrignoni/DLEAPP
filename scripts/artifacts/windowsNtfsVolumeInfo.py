@@ -62,7 +62,7 @@ __artifacts_v2__ = {
                  "NTFS is read: a row needs a $Boot file with the NTFS signature. The FAT32 partitions of three "
                  "tested images gave no row; exFAT and ReFS were not tested.",
         "paths": ('*/$Boot', '*/$MFT'),
-        "output_types": ["standard"],
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "hard-drive",
         "sample_data": {
             "pc_mus_001_win11": "Windows 11 22H2 build 22621 | 2 rows",

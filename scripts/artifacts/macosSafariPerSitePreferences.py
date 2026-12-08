@@ -25,7 +25,7 @@ __artifacts_v2__ = {
             "it in Source File. "
         ),
         "paths": ('*/Library/Safari/PerSitePreferences.db*',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "settings",
         "sample_data": {
             "magnet2021_macos_bigsur": "macOS 11.2.1 | 1 row",

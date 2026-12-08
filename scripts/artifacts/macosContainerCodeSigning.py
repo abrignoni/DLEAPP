@@ -46,7 +46,7 @@ __artifacts_v2__ = {
                  "non-boolean app-sandbox value, a code_signing_data blob that is not the entitlements property list, "
                  "and a database present under two differing volume views.",
         "paths": ("*/Library/ContainerManager/containers.sqlite3*",),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "box",
         "sample_data": {
             "dleapp_macos_bigsur": "macOS 11.2.1 | 285 rows",

@@ -71,7 +71,7 @@ __artifacts_v2__ = {
             '*/Library/Application Support/com.operasoftware.Opera/WebStorage/QuotaManager*',
             '*/.config/opera/WebStorage/QuotaManager*',
         ),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "database",
         "sample_data": {
             "windows11_arm_chromium_indexeddb_known_20261103": "Windows 11 build 26200 (ARM64), Chrome 157.0.8103.39 and Edge 156.0.4314.58 | 4 rows",

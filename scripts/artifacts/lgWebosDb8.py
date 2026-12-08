@@ -80,7 +80,7 @@ __artifacts_v2__ = {
                  "and Store columns are described in the notes of LG webOS DB8 Kinds. Validated only against a "
                  "private sample; sample_data is left empty for that reason.",
         "paths": ("*db/main/*", "*db/temp/*", "*/db8/mediadb/media/*"),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "clock",
         "sample_data": {},
     },
@@ -108,7 +108,7 @@ __artifacts_v2__ = {
                  "and Store columns are described in the notes of LG webOS DB8 Kinds. Validated only against a "
                  "private sample; sample_data is left empty for that reason.",
         "paths": ("*db/main/*", "*db/temp/*", "*/db8/mediadb/media/*"),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "cloud",
         "sample_data": {},
     },
@@ -157,7 +157,7 @@ __artifacts_v2__ = {
                  "Status, DB8 Deleted, Revision and Store columns are described in the notes of LG webOS DB8 "
                  "Kinds. Validated only against a private sample; sample_data is left empty for that reason.",
         "paths": ("*db/main/*", "*db/temp/*", "*/db8/mediadb/media/*"),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "star",
         "sample_data": {},
     },
@@ -184,7 +184,7 @@ __artifacts_v2__ = {
                  "in the notes of LG webOS DB8 Kinds. Validated only against a private sample; sample_data is "
                  "left empty for that reason.",
         "paths": ("*db/main/*", "*db/temp/*", "*/db8/mediadb/media/*"),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "settings",
         "sample_data": {},
     },
@@ -216,7 +216,7 @@ __artifacts_v2__ = {
                  "Store columns are described in the notes of LG webOS DB8 Kinds. Validated only against a "
                  "private sample; sample_data is left empty for that reason.",
         "paths": ("*db/main/*", "*db/temp/*", "*/db8/mediadb/media/*"),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "database",
         "sample_data": {},
     },
@@ -283,7 +283,7 @@ __artifacts_v2__ = {
                  "Object ID is the object's _id and Store is the folder read. Validated only against a private "
                  "sample; sample_data is left empty for that reason.",
         "paths": ("*db/main/*", "*db/temp/*", "*/db8/mediadb/media/*"),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "list",
         "sample_data": {},
     },

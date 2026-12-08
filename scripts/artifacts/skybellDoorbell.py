@@ -115,7 +115,7 @@ __artifacts_v2__ = {
         "paths": ('*/settings.json', '*/system_settings.json', '*/media_settings.json', '*/backup.json',
                   '*/system_backup.json', '*/media_backup.json', '*/settings.crc', '*/system_settings.crc',
                   '*/media_settings.crc', '*/backup.crc', '*/system_backup.crc', '*/media_backup.crc'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "settings",
     },
 }

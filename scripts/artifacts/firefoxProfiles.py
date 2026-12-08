@@ -19,7 +19,7 @@ __artifacts_v2__ = {
                   '*/.config/mozilla/firefox/profiles.ini',
                   '*/.mozilla/firefox/installs.ini',
                   '*/.config/mozilla/firefox/installs.ini'),
-        'output_types': 'standard',
+        'output_types': ['html', 'tsv', 'lava'],
         'artifact_icon': 'users',
         'sample_data': {
             'ubuntu2604_arm64_firefox_xdg_known_20261031': 'Firefox 146.0 and 159.0 on Ubuntu 26.04 (aarch64) | 13 rows',
@@ -61,7 +61,7 @@ __artifacts_v2__ = {
                   '*/.mozilla/firefox/*/containers.json',
                   '*/.config/mozilla/firefox/*/containers.json',
                   '*/Desktop/*Firefox*/*/containers.json'),
-        'output_types': 'standard',
+        'output_types': ['html', 'tsv', 'lava'],
         'artifact_icon': 'box',
         'sample_data': {
             'ubuntu2604_arm64_firefox_xdg_known_20261031': 'Firefox 146.0 and 159.0 on Ubuntu 26.04 (aarch64) | 18 rows',

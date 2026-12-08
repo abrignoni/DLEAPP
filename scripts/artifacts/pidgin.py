@@ -96,7 +96,7 @@ __artifacts_v2__ = {
                  "proxy element (type, host, port, user name, password), the statuses other than the active "
                  "one and current_error are not read. User Info was empty on the known data.",
         "paths": ('*/.purple/accounts.xml',),
-        "output_types": ["standard"],
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "user",
         "sample_data": {
             "windows11_arm_pidgin_known_20261121": "Windows 11 build 26200 (ARM64), Pidgin 2.14.14 | 1 row",
@@ -152,7 +152,7 @@ __artifacts_v2__ = {
                  "Join is the gtk-autojoin setting. On the known data the one saved room was placed in "
                  "blist.xml before Pidgin first started. Pidgin kept it and joined it.",
         "paths": ('*/.purple/blist.xml',),
-        "output_types": ["standard"],
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "hash",
         "sample_data": {
             "windows11_arm_pidgin_known_20261121": "Windows 11 build 26200 (ARM64), Pidgin 2.14.14 | 1 row",
@@ -176,7 +176,7 @@ __artifacts_v2__ = {
                  "with the SHA-1 of the file in custom_smiley, and is blank when that file is not in the "
                  "extraction.",
         "paths": ('*/.purple/smileys.xml', '*/.purple/custom_smiley/*'),
-        "output_types": ["standard"],
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "image",
         "sample_data": {
             "windows11_arm_pidgin_known_20261121": "Windows 11 build 26200 (ARM64), Pidgin 2.14.14 | 1 row",

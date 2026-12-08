@@ -76,7 +76,7 @@ __artifacts_v2__ = {
             '*/Library/Application Support/com.operasoftware.Opera/Preferences*',
             '*/.config/opera/Preferences*',
         ),
-        "output_types": ["standard"],
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "user",
         "sample_data": {
             "pc_mus_001_win11": "Windows 11 22H2 build 22621 | 5 rows",

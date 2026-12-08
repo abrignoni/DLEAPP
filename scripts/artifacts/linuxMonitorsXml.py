@@ -50,7 +50,7 @@ __artifacts_v2__ = {
                  "monitor or configuration, a rotated, disabled or leased monitor, and the system and GDM copies of "
                  "the file.",
         "paths": ("*/.config/monitors.xml", "*/.config/monitors.xml~", "*/etc/xdg/monitors.xml"),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "monitor",
         "sample_data": {
             "honeynet_fc7_debian5": "Debian 5.0.7 i386 | 0 rows (no member matches the declared paths)",

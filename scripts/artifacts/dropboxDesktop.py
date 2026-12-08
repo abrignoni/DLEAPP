@@ -18,7 +18,7 @@ __artifacts_v2__ = {
         "platforms": ("Windows",),
         "notes": "Reads info.json in the Dropbox folder of AppData/Local on Windows, one row per top-level key (only personal on the private sample). Path, Host, Is Team and Subscription Type are path, host, is_team and subscription_type as stored; no published definition of host was found and it is not interpreted. On the private sample the file held one personal account. The account email is not in this file; it is in the encrypted config.dbx, which Dropbox Linked Account reads. Fields were mapped from a private sample, the tester's own Windows install of the client with one personal account, which has no corpus key; the counts here are from a capture of it in which the client had last started in October 2026.",
         "paths": ('*/AppData/Local/Dropbox/info.json',),
-        "output_types": ["standard"],
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "user",
     },
     "dropboxLinkedAccount": {

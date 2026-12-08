@@ -135,7 +135,7 @@ __artifacts_v2__ = {
                  "fschanges columns; on lonewolf_win10 inode, name, name_hint, entry and hash varied by row and "
                  "the rest held no value or one value on every row.",
         "paths": ('*/Google/Drive/*/change_buffer/*.db*',),
-        "output_types": ["standard"],
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "upload-cloud",
         "sample_data": {
             "cfreds_leakage_win7": "Windows 7 Ultimate SP1 build 7601, Google Drive 1.20 | 0 rows (no change "
@@ -165,7 +165,7 @@ __artifacts_v2__ = {
                  "device_upload_info, held no rows on lonewolf_win10 and are not read. A row records that the "
                  "client listed the device; it does not establish that any file was copied from it.",
         "paths": ('*/Google/Drive/*device_db.db*',),
-        "output_types": ["standard"],
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "hard-drive",
         "sample_data": {
             "cfreds_leakage_win7": "Windows 7 Ultimate SP1 build 7601, Google Drive 1.20 | 0 rows (no "
@@ -197,7 +197,7 @@ __artifacts_v2__ = {
                  " because decoding a pickle runs code. No published definition of the other "
                  "keys was found; their meaning is not established here beyond their names.",
         "paths": ('*/Google/Drive/*sync_config.db*', '*/Google/Drive/global.db*'),
-        "output_types": ["standard"],
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "settings",
         "sample_data": {
             "cfreds_leakage_win7": "Windows 7 Ultimate SP1 build 7601, Google Drive 1.20 | 0 rows (no "

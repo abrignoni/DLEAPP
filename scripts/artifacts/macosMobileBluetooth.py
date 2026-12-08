@@ -34,7 +34,7 @@ __artifacts_v2__ = {
                  "counted in the run log and not listed. Reading the log does not establish when or "
                  "why a row left the current state.",
         "paths": ('*/Library/Bluetooth/com.apple.MobileBluetooth.ledevices.paired.db*',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "bluetooth",
         "sample_data": {
             "adams_macbookpro_macos26": "macOS 26.2 build 25C56 | 4 rows",
@@ -73,7 +73,7 @@ __artifacts_v2__ = {
                  "current row are counted in the run log and not listed. Reading the log does not "
                  "establish when or why a row left the current state.",
         "paths": ('*/Library/Bluetooth/com.apple.MobileBluetooth.ledevices.other.db*',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "bluetooth",
         "sample_data": {
             "adams_macbookpro_macos26": "macOS 26.2 build 25C56 | 32 rows",
