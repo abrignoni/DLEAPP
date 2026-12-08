@@ -40,7 +40,7 @@ __artifacts_v2__ = {
         'sample_data': {
             'mvs2026_macbookpro_macos15': 'macOS 15.4 | 0 rows (no web.whatsapp.com storage in the image)',
         },
-        'output_types': 'standard',
+        'output_types': ['html', 'tsv', 'lava'],
         'artifact_icon': 'users',
     },
     'whatsappWebChats': {

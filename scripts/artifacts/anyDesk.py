@@ -224,7 +224,7 @@ __artifacts_v2__ = {
                   '*/etc/anydesk/*.conf',
                   '*/.anydesk/*.conf',
                   '*/.anydesk_ad_*/*.conf'),
-        "output_types": ["standard"],
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "settings",
         "sample_data": {
             "windows11_arm_anydesk_known_20261031": "AnyDesk 9.8.3 on Windows 11 build 26200 (ARM64) | 41 rows",

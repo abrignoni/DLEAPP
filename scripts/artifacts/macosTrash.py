@@ -51,7 +51,7 @@ __artifacts_v2__ = {
             'row both copies hold is reported once and Source File lists both.'
         ),
         "paths": ('*/.Trash/.DS_Store', '*/.Trashes/*/.DS_Store'),
-        "output_types": ["standard"],
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "trash-2",
         "sample_data": {
             "dleapp_macos_bigsur": "macOS 11.2.1 build 20D74 | 1 row",

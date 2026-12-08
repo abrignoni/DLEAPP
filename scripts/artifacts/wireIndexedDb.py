@@ -69,7 +69,7 @@ __artifacts_v2__ = {
             "szechuan_win10": "Windows 10 2004 build 19041 | 0 rows (no member matches the declared paths)",
         },
         "paths": ('*/https_app.wire.com_0.indexeddb.leveldb/*',),
-        "output_types": ["html", "tsv", "timeline", "lava"],
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "users",
     },
     "wireDevices": {
@@ -160,7 +160,7 @@ __artifacts_v2__ = {
             "szechuan_win10": "Windows 10 2004 build 19041 | 0 rows (no member matches the declared paths)",
         },
         "paths": ('*/https_app.wire.com_0.indexeddb.leveldb/*',),
-        "output_types": ["html", "tsv", "timeline", "lava"],
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "message-square",
     },
     "wireMessages": {

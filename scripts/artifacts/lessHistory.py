@@ -79,7 +79,7 @@ __artifacts_v2__ = {
                  "rows are its search and its shell command. No member of the other twenty-two tested images "
                  "matches the declared paths.",
         "paths": ("*/.lesshst", "*/.local/state/lesshst", "*/.local/share/lesshst"),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "terminal",
         "sample_data": {
             "af_case2_win10": "Windows 10 1809 build 17763 | 0 rows (no member matches the declared paths)",
@@ -194,7 +194,7 @@ __artifacts_v2__ = {
                  "the viewed file, whose path is the scratch folder's absolute path on the Mac. No member of the "
                  "other twenty-two tested images matches the declared paths.",
         "paths": ("*/.lesshst", "*/.local/state/lesshst", "*/.local/share/lesshst"),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "bookmark",
         "sample_data": {
             "af_case2_win10": "Windows 10 1809 build 17763 | 0 rows (no member matches the declared paths)",

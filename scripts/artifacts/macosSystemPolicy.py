@@ -59,7 +59,7 @@ __artifacts_v2__ = {
             'row both copies hold is reported once and Source File lists both.'
         ),
         "paths": ('*/var/db/SystemPolicyConfiguration/KextPolicy*',),
-        "output_types": ["standard"],
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "cpu",
         "sample_data": {
             "dleapp_macos_bigsur": "macOS 11.2.1 build 20D74 | 2 rows",

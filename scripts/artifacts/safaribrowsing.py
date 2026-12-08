@@ -205,7 +205,7 @@ __artifacts_v2__ = {
         "paths": (
             "*/Library/Safari/Bookmarks.plist",
         ),
-        "output_types": ["standard"],
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "bookmark",
         "sample_data": {
             "dleapp_safari_bigsur": "macOS 11.2.1 build 20D74 | 7 rows",
@@ -253,7 +253,7 @@ __artifacts_v2__ = {
             "*/Library/Safari/Profiles/*/TopSites.plist",
             "*/Library/Safari/SafariTabs.db*",
         ),
-        "output_types": ["standard"],
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "star",
         "sample_data": {
             "dleapp_safari_bigsur": "macOS 11.2.1 build 20D74 | 12 rows",

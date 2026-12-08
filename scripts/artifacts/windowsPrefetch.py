@@ -137,7 +137,7 @@ __artifacts_v2__ = {
                  "and Velocidex, "
                  "Windows.Forensics.Prefetch.",
         "paths": ("*/Windows/Prefetch/*.pf",),
-        "output_types": ["standard"],
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "file-text",
         "sample_data": {
             "pc_mus_001_win11": "Windows 11 22H2 build 22621 | 55454 rows",

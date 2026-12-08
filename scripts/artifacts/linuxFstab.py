@@ -53,7 +53,7 @@ __artifacts_v2__ = {
                  "input. A row shows what the table lists, not that the filesystem was mounted or that the device "
                  "was present.",
         "paths": ("*/etc/fstab",),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "hard-drive",
         "sample_data": {
             "dleapp_macos_bigsur": "macOS 11.2.1 | 0 rows (no member matches the declared paths)",

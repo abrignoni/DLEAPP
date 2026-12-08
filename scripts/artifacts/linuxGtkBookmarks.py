@@ -58,7 +58,7 @@ __artifacts_v2__ = {
                  "another order. Not exercised: renaming a bookmark, and adding or removing one in a GTK file "
                  "chooser. The file does not record when a bookmark was made or which application made it.",
         "paths": ("*/.config/gtk-3.0/bookmarks", "*/.gtk-bookmarks"),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "bookmark",
         "sample_data": {
             "honeynet_fc7_debian5": "Debian 5.0.7 i386 | 0 rows (no member matches the declared paths)",

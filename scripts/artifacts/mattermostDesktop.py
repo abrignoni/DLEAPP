@@ -355,7 +355,7 @@ __artifacts_v2__ = {
             'so the rows were not compared with known data.'
         ),
         "paths": ('*/Mattermost/config.json', '*/Mattermost/app-state.json',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "message-square",
         "sample_data": {
             'mattermost_desktop_selfhosted_chat_forensics_0bbb8b1_users_layout': 'Mattermost Desktop 6.3.1, Windows | 1 rows',

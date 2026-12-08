@@ -834,7 +834,7 @@ __artifacts_v2__ = {
             '*/Library/Application Support/com.operasoftware.Opera/History*',
             '*/.config/opera/History*',
         ),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "link",
         "sample_data": {
             "john_whitaker_pc_ccleaner_unige2026": "Windows, Chrome and Microsoft Edge profiles, acquired after cleaning tools were run | 47 rows",

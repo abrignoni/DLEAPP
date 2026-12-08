@@ -111,7 +111,7 @@ __artifacts_v2__ = {
                   'each of the other two for 3,071; the 19,200 tiles hold 9,443 distinct '
                   'images.',
         "paths": ('*/AppData/Local/Microsoft/Terminal Server Client/Cache/*',),
-        "output_types": ["standard"],
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "image",
         "sample_data": {
             "af_case2_win10": "Windows 10 1809 build 17763 | 0 rows (no Terminal Server Client folder)",
@@ -146,7 +146,7 @@ __artifacts_v2__ = {
                   '25 pages each, Tiles was 256 on every row, and User held one value on every '
                   'row; 48 of the 75 page images are distinct, since the files overlap.',
         "paths": ('*/AppData/Local/Microsoft/Terminal Server Client/Cache/*',),
-        "output_types": ["standard"],
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "monitor",
         "sample_data": {
             "af_case2_win10": "Windows 10 1809 build 17763 | 0 rows (no Terminal Server Client folder)",

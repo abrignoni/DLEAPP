@@ -50,7 +50,7 @@ __artifacts_v2__ = {
             '*/Library/Application Support/com.operasoftware.Opera/File System/*',
             '*/.config/opera/File System/*',
         ),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "folder",
         "sample_data": {
             "hexordia_mvs2025_win11": "Windows 11 24H2 build 26100 | 3 rows",

@@ -35,7 +35,7 @@ __artifacts_v2__ = {
                  "not reported. The uboot.env path is tested only with made-up "
                  "files. Validated only against private samples; sample_data is left empty for that reason.",
         "paths": ("*/uboot-env.bin", "*/uboot.env"),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "cpu",
         "sample_data": {},
     },

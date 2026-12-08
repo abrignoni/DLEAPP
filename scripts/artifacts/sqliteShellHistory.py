@@ -85,7 +85,7 @@ __artifacts_v2__ = {
                  "backslash as \\134 and é and ü as their UTF-8 bytes, and did not keep the empty line typed. No "
                  "member of the other twenty-seven tested images matches the declared paths.",
         "paths": ("*/.sqlite_history",),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "terminal",
         "sample_data": {
             "af_case2_win10": "Windows 10 1809 build 17763 | 0 rows (no member matches the declared paths)",

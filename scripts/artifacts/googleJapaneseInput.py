@@ -49,7 +49,7 @@ __artifacts_v2__ = {
             '*/AppData/LocalLow/Google/Google Japanese Input/user_dictionary.db',
             '*/AppData/LocalLow/Mozc/user_dictionary.db',
         ),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "book",
         "sample_data": {
             "windows11_arm_japanese_ime_known_20261108": "Windows 11 build 26200 (ARM64), Google Japanese Input 3.34.6260.0 | 1 row",

@@ -139,7 +139,7 @@ __artifacts_v2__ = {
                  "files under /run/netplan and /lib/netplan; all of these but the last were tested with constructed "
                  "input. A row shows that the network is defined on the system, not that the system connected to it.",
         "paths": ("*/etc/netplan/*.yaml", "*/run/netplan/*.yaml", "*/lib/netplan/*.yaml"),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "wifi",
         "sample_data": {
             "honeynet_fc7_debian5": "Debian 5.0.7 i386 | 0 rows (no member matches the declared paths)",

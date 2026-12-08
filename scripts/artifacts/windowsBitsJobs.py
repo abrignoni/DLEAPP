@@ -200,7 +200,7 @@ __artifacts_v2__ = {
                   'every URL it reported is reported here; 15 URLs are reported here and not by'
                   ' BitsParser, 13 of which appear in the BITS-Client events.',
         "paths": ('*/ProgramData/Microsoft/Network/Downloader/*',),
-        "output_types": ["standard"],
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "file-text",
         "sample_data": {
             "af_case2_win10": "Windows 10 1809 build 17763 | 13 rows",

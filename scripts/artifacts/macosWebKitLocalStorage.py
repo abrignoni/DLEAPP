@@ -42,7 +42,7 @@ __artifacts_v2__ = {
         "paths": ('*/Library/WebKit/*/LocalStorage/localstorage.sqlite3*',
                   '*/Library/WebKit/*/origin',
                   '*/Library/Safari/LocalStorage/*.localstorage*'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "database",
         "sample_data": {
             "magnet2021_macos_bigsur": "macOS 11.2.1 | 149 rows",

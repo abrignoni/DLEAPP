@@ -30,7 +30,7 @@ __artifacts_v2__ = {
                  "mapped from a private sample. The store records no time, and none is reported. Validated only against a "
                  "private sample; sample_data is left empty for that reason.",
         "paths": ("*/nvram.bin",),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "settings",
         "sample_data": {},
     },
