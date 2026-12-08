@@ -181,7 +181,7 @@ class ExtensionAppsBatch2Test(unittest.TestCase):
             (b'mod:http://x.test/a.user.js', _j(['Tue', 1796691000000.0]))])
         meta = {'origin': 'normal', 'value': {'name': 'Tm script', 'namespace': 'ns2', 'version': '2.0',
                                               'fileURL': 'http://x.test/b.user.js', 'lastModified': 1796690765798.0,
-                                              'enabled': False, 'matches': ['http://z.test/*'], 'includes': []}}
+                                              'enabled': False, 'matches': 'http://z.test/*', 'includes': [7]}}
         self._folder(CHROME, 'Local', TAMPERMONKEY, [
             (b'!extdb.@meta#u-1', _j(meta)), (b'!extdb.@meta#u-1', None)])
         headers, rows, _source, _log = self._run('chromiumUserscripts')
