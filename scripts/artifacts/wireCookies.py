@@ -1,9 +1,8 @@
 __artifacts_v2__ = {
     "wireCookies": {
         "name": "Wire Cookies",
-        "description": "Cookies for wire.com and its subdomains from the Wire desktop app's network "
-                       "stores "
-                       "(Network/Cookies, main profile and Electron partitions), "
+        "description": "Cookies for wire.com and its subdomains from Network/Cookies stores "
+                       "under a folder named Wire (root and Electron partition stores), "
                        "including the cookie named 'zuid', with its creation, "
                        "expiry and last-access times. Only the length of each cookie's stored "
                        "encrypted value is reported; cookie values are not decrypted here.",
@@ -104,21 +103,21 @@ def wireCookies(context):
         for (host, name, path, created, expires, last_access,
              secure, httponly, enc_len) in rows:
             data_list.append((
+                _chrome_us_to_dt(last_access),
+                _chrome_us_to_dt(created),
+                _chrome_us_to_dt(expires),
                 label,
                 host,
                 name,
                 path,
-                _chrome_us_to_dt(created),
-                _chrome_us_to_dt(expires),
-                _chrome_us_to_dt(last_access),
                 "Yes" if secure else "",
                 "Yes" if httponly else "",
                 enc_len or 0,
             ))
 
     data_headers = (
-        "Source", "Host", "Name", "Path", ("Created", "datetime"),
-        ("Expires", "datetime"), ("Last Access", "datetime"), "Secure",
+        ("Last Access", "datetime"), ("Created", "datetime"),
+        ("Expires", "datetime"), "Source", "Host", "Name", "Path", "Secure",
         "HttpOnly", "Encrypted Value Length",
     )
     return data_headers, data_list, '\n'.join(source_paths)
