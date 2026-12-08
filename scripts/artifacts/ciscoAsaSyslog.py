@@ -7,8 +7,8 @@ Author: @AlexisBrignoni, Claude.
 __artifacts_v2__ = {
     "ciscoAsaMessages": {
         "name": "Cisco ASA - Syslog Messages",
-        "description": 'Every Cisco ASA syslog message in a saved log, one row per line: the time, the level, the message ID'
-                       ' and the message text.',
+        "description": 'Cisco ASA syslog messages in a saved log, one row per line that holds an ASA message ID: the time, '
+                       'the level, the message ID and the message text.',
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-12-08",
         "last_update_date": "2026-12-08",
@@ -180,20 +180,20 @@ __artifacts_v2__ = {
                  'removed. Host is the text between an RFC 3339 time and %ASA-, without a trailing colon. Cisco '
                  'documents that the ASA writes RFC 5424 times in UTC (about.html); a time with another offset may '
                  'have been written by the syslog server that saved the file, and which of the two wrote it is not '
-                 'established. Reads 111008 (a user entered any command except a show command), 111009 (a command that'
-                 ' does not modify the configuration, logged only for show commands) and 111010 (a user made a '
-                 'configuration change, with the application the user is running and the IP address of the management '
-                 'station) (syslog-messages-101001-to-199021.html). That log has no 111009 line, so that form was not '
-                 'exercised. One command can be logged by both 111008 and 111010, so the same command can appear on '
-                 'two rows with different message IDs. Run on null404_turkey_triage_asa_syslog, the ASA log of the '
-                 "Null404 'Turkey Triage' CTF: 7,413 lines, every one with an ASA message ID and an RFC 3339 time "
-                 '(6,291 with a -04:00 offset, 1,122 with -05:00), spanning 47 days. Host held one value on every row '
-                 'of every artifact. The log has no line for 28 days: 6,291 lines come before that gap and 1,122 after'
-                 ' it, in the last 1.2 days of the span. That log has 306 such rows, 152 of 111008 and 154 of 111010. '
-                 'Time (UTC) held one value on all 306 rows, the time of the first line after the 28-day gap, and User'
-                 ' held one value on all 306 rows, whose meaning is not established; in the 111010 rows Application '
-                 'and Management Station IP each held one value on every row. Whether these rows are a configuration '
-                 'being applied at startup or commands a person typed is not established.',
+                 "established. Reads 111008 (any command except a show command, in Cisco's words), 111009 (a command "
+                 'that does not modify the configuration, logged only for show commands) and 111010 (a configuration '
+                 "change, in Cisco's words, with the application the user is running and the IP address of the "
+                 'management station) (syslog-messages-101001-to-199021.html). That log has no 111009 line, so that '
+                 'form was not exercised. One command can be logged by both 111008 and 111010, so the same command can'
+                 ' appear on two rows with different message IDs. Run on null404_turkey_triage_asa_syslog, the ASA log'
+                 " of the Null404 'Turkey Triage' CTF: 7,413 lines, every one with an ASA message ID and an RFC 3339 "
+                 'time (6,291 with a -04:00 offset, 1,122 with -05:00), spanning 47 days. Host held one value on every'
+                 ' row of every artifact. The log has no line for 28 days: 6,291 lines come before that gap and 1,122 '
+                 'after it, in the last 1.2 days of the span. That log has 306 such rows, 152 of 111008 and 154 of '
+                 '111010. Time (UTC) held one value on all 306 rows, the time of the first line after the 28-day gap, '
+                 'and User held one value on all 306 rows, whose meaning is not established; in the 111010 rows '
+                 'Application and Management Station IP each held one value on every row. Whether these rows are a '
+                 'configuration being applied at startup or commands a person typed is not established.',
         "paths": ("*[Aa][Ss][Aa]*.log*",),
         "output_types": "standard",
         "artifact_icon": "terminal",
