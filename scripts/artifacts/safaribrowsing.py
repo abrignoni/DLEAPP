@@ -267,7 +267,7 @@ __artifacts_v2__ = {
                        "ClosedTabOrWindowPersistentStates entry.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-01",
-        "last_update_date": "2026-10-01",
+        "last_update_date": "2026-12-07",
         "requirements": "none",
         "category": "Browsers",
         "platforms": ("macOS",),
@@ -276,7 +276,8 @@ __artifacts_v2__ = {
                  "An entry that holds no TabStates and holds TabUUID or TabURL is read as one tab. An "
                  "entry that holds neither is not reported and the run log counts it. Tab Title is "
                  "TabTitle, URL is TabURL, Tab UUID is TabUUID and Tab Index is TabIndex. Closed is "
-                 "the tab's DateClosed, or the window's DateClosed when the tab has none. Last Visit "
+                 "the tab's DateClosed, or the window's DateClosed when the tab has none. It is a plist "
+                 "date, in UTC, and is shown without an offset in the HTML, TSV and timeline. Last Visit "
                  "Time is LastVisitTime: a date value is shown as stored, in UTC, and a number is read "
                  "as Mac Absolute Time (seconds since 2001-01-01). Window UUID is the window's "
                  "WindowUUID, or the entry's own WindowUUID on a one-tab entry. Private Window shows "
@@ -334,7 +335,7 @@ __artifacts_v2__ = {
                        "cloud_tab_devices row its device_uuid names.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-01",
-        "last_update_date": "2026-10-01",
+        "last_update_date": "2026-12-07",
         "requirements": "none",
         "category": "Browsers",
         "platforms": ("macOS",),
@@ -342,7 +343,8 @@ __artifacts_v2__ = {
                  "URL and Tab UUID are the title, url and tab_uuid columns. Last Viewed is "
                  "last_viewed_time read as Mac Absolute Time (seconds since 2001-01-01) and shown in "
                  "UTC; it is blank when the stored value is 0, the column's declared default, or when "
-                 "the table has no such column. What last_viewed_time marks is not established. Device "
+                 "the table has no such column. What last_viewed_time marks is not established. Where "
+                 "Last Viewed is blank, the row's key in the timeline database is blank. Device "
                  "Name, Device Type, Device UUID and Device Last Modified come from the device row: "
                  "Device Type is device_type_identifier, blank when the table has no such column, and "
                  "Device Last Modified is last_modified read as Mac Absolute Time and shown in UTC. "
@@ -561,14 +563,15 @@ __artifacts_v2__ = {
                        "URL, stored times and whether its window is marked private.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-01",
-        "last_update_date": "2026-10-01",
+        "last_update_date": "2026-12-07",
         "requirements": "none",
         "category": "Browsers",
         "platforms": ("macOS",),
         "notes": "One row per tab of each SessionWindows window's TabStates. Tab Title is TabTitle, "
                  "URL is TabURL, Tab UUID is TabUUID, Tab Index is TabIndex and Window UUID is the "
                  "window's WindowUUID. Window Closed is the tab's DateClosed, or the window's "
-                 "DateClosed when the tab has none. Last Visit Time is LastVisitTime: a number is read "
+                 "DateClosed when the tab has none. It is a plist date, in UTC, and is shown without an "
+                 "offset in the HTML, TSV and timeline. Last Visit Time is LastVisitTime: a number is read "
                  "as Mac Absolute Time (seconds since 2001-01-01) and a date value is shown as stored, "
                  "in UTC. Private Window shows Yes or No for the window's IsPrivateWindow and is blank "
                  "when that key is absent. Session State Size (bytes) is the length of the tab's "
@@ -961,9 +964,9 @@ def _tab_row(tab, window_uuid, window_closed, is_private):
     session_state = tab.get("SessionState")
     state_size = len(session_state) if isinstance(session_state, (bytes, bytearray)) else ""
     return (
-        tab.get("TabTitle", ""), tab.get("TabURL", ""),
         tab.get("DateClosed") or window_closed,
         _plist_time(tab.get("LastVisitTime")),
+        tab.get("TabTitle", ""), tab.get("TabURL", ""),
         window_uuid, tab.get("TabUUID", ""),
         tab.get("TabIndex", ""), is_private, state_size,
     )
@@ -993,7 +996,7 @@ def _closed_entry_rows(state):
 @artifact_processor
 def safariRecentlyClosedTabs(context):
     data_headers = (
-        "Tab Title", "URL", ("Closed", "datetime"), ("Last Visit Time", "datetime"),
+        ("Closed", "datetime"), ("Last Visit Time", "datetime"), "Tab Title", "URL",
         "Window UUID", "Tab UUID", "Tab Index", "Private Window",
         "Session State Size (bytes)", ("Snapshot", "media"), "Source File",
     )
@@ -1024,8 +1027,8 @@ def safariRecentlyClosedTabs(context):
 @artifact_processor
 def safariLastSession(context):
     data_headers = (
-        "Tab Title", "URL", ("Window Closed", "datetime"),
-        ("Last Visit Time", "datetime"), "Window UUID", "Tab UUID",
+        ("Last Visit Time", "datetime"), ("Window Closed", "datetime"),
+        "Tab Title", "URL", "Window UUID", "Tab UUID",
         "Tab Index", "Private Window", "Session State Size (bytes)",
         ("Snapshot", "media"), "Source File",
     )
@@ -1040,7 +1043,8 @@ def safariLastSession(context):
         read_sources.append(relative_source)
         for window in plist.get("SessionWindows", []) or []:
             for row in _tab_rows(window):
-                data_list.append(row + (snapshot(store, row[5]), relative_source))
+                data_list.append((row[1], row[0]) + row[2:]
+                                 + (snapshot(store, row[5]), relative_source))
 
     logfunc(f"Safari Last Session: {len(data_list)} tab(s) across "
             f"{len(read_sources)} file(s).")
@@ -1101,8 +1105,8 @@ def _yes_no(value):
 @artifact_processor
 def safariCloudTabs(context):
     data_headers = (
-        "Tab Title", "URL", ("Last Viewed", "datetime"), "Device Name",
-        "Device Type", "Device UUID", ("Device Last Modified", "datetime"),
+        ("Last Viewed", "datetime"), ("Device Last Modified", "datetime"),
+        "Tab Title", "URL", "Device Name", "Device Type", "Device UUID",
         "Ephemeral Device", "Pinned", "Showing Reader", "Reader Scroll Page",
         "Tab UUID", "Source File",
     )
@@ -1131,9 +1135,9 @@ def safariCloudTabs(context):
                 continue
             seen.add(record)
             data_list.append((
-                title or "", url or "", _mac_abs_s_to_utc(last_viewed),
+                _mac_abs_s_to_utc(last_viewed), _mac_abs_s_to_utc(last_modified),
+                title or "", url or "",
                 device_name or "", device_type or "", device_uuid or "",
-                _mac_abs_s_to_utc(last_modified),
                 "Yes" if is_ephemeral else "",
                 "Yes" if is_pinned else "", "Yes" if is_reader else "",
                 reader_page if reader_page is not None else "",

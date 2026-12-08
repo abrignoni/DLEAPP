@@ -124,7 +124,7 @@ __artifacts_v2__ = {
                        "gone.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-01",
-        "last_update_date": "2026-10-12",
+        "last_update_date": "2026-12-07",
         "requirements": "none",
         "category": "Messaging",
         "platforms": ("macOS",),
@@ -412,8 +412,8 @@ _DELETED_QUERIES = (
 
 @artifact_processor
 def imessageDeletedItems(context):
-    data_headers = ("Tombstone Table", "GUID", "CloudKit Record ID",
-                     ("Timestamp", "datetime"), "Source File")
+    data_headers = (("Timestamp", "datetime"), "Tombstone Table", "GUID",
+                    "CloudKit Record ID", "Source File")
     files_found = [str(f) for f in context.get_files_found()]
     sources = _chat_dbs(files_found)
 
@@ -434,8 +434,8 @@ def imessageDeletedItems(context):
                 continue
             for guid, record_id, timestamp in rows:
                 data_list.append((
-                    table_name, guid or "", record_id or "",
-                    _cocoa_to_utc(timestamp, "auto"), relative_source,
+                    _cocoa_to_utc(timestamp, "auto"), table_name, guid or "",
+                    record_id or "", relative_source,
                 ))
                 rows_here += 1
         database.close()

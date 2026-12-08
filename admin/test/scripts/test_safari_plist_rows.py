@@ -44,8 +44,14 @@ def _tab(uuid, **more):
 
 
 def _row(uuid, closed, visited, window, private, size, source):
-    return (f'Title {uuid}', f'https://{uuid.lower()}.example/', closed, visited, window, uuid, 0,
+    return (closed, visited, f'Title {uuid}', f'https://{uuid.lower()}.example/', window, uuid, 0,
             private, size, '', source)
+
+
+def _session_row(*values):
+    """A Safari Last Session row, which leads with Last Visit Time."""
+    row = _row(*values)
+    return (row[1], row[0]) + row[2:]
 
 
 class SafariPlistRowsTest(unittest.TestCase):
@@ -108,9 +114,9 @@ class SafariPlistRowsTest(unittest.TestCase):
             _tab('NEITHER', DateClosed=TAB_CLOSED)]}]})
         rows, _source, _log = self._run(safaribrowsing.safariLastSession)
         self.assertEqual(rows, [
-            _row('DATE', TAB_CLOSED, VISITED_UTC, 'WINDOW-1', 'No', '', SESSION),
-            _row('NUMBER', TAB_CLOSED, VISITED_UTC, 'WINDOW-1', 'No', 7, SESSION),
-            _row('NEITHER', TAB_CLOSED, None, 'WINDOW-1', 'No', '', SESSION)])
+            _session_row('DATE', TAB_CLOSED, VISITED_UTC, 'WINDOW-1', 'No', '', SESSION),
+            _session_row('NUMBER', TAB_CLOSED, VISITED_UTC, 'WINDOW-1', 'No', 7, SESSION),
+            _session_row('NEITHER', TAB_CLOSED, None, 'WINDOW-1', 'No', '', SESSION)])
 
     def test_private_window_is_blank_when_the_window_does_not_say(self):
         self._plist(SESSION, {'SessionWindows': [
@@ -121,9 +127,9 @@ class SafariPlistRowsTest(unittest.TestCase):
              'TabStates': [_tab('OPEN', DateClosed=TAB_CLOSED)]}]})
         rows, _source, _log = self._run(safaribrowsing.safariLastSession)
         self.assertEqual(rows, [
-            _row('UNSAID', WINDOW_CLOSED, None, 'WINDOW-1', '', '', SESSION),
-            _row('PRIVATE', WINDOW_CLOSED, None, 'WINDOW-2', 'Yes', '', SESSION),
-            _row('OPEN', TAB_CLOSED, None, 'WINDOW-3', 'No', '', SESSION)])
+            _session_row('UNSAID', WINDOW_CLOSED, None, 'WINDOW-1', '', '', SESSION),
+            _session_row('PRIVATE', WINDOW_CLOSED, None, 'WINDOW-2', 'Yes', '', SESSION),
+            _session_row('OPEN', TAB_CLOSED, None, 'WINDOW-3', 'No', '', SESSION)])
 
     def test_a_top_site_without_the_built_in_key_shows_a_blank(self):
         name = f'{FOLDER}/TopSites.plist'

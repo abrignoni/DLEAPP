@@ -163,9 +163,9 @@ class RocketChatServersTest(unittest.TestCase):
                                    {'url': 'https://b.test/'}]}, handle)
         with mock.patch.object(artifact, 'logfunc'):
             _h, rows, source = artifact.rocketChatServers.__wrapped__(Context(root, [config]))
-        self.assertEqual(rows[0], ('A', 'https://a.test/', '9.9.9', 'yes', 'user, admin', '/home', 'no',
-                                   datetime(2031, 1, 2, 3, 4, 5, 678000, tzinfo=UTC)))
-        self.assertEqual(rows[1], ('', 'https://b.test/', '', '', '', '', '', ''))
+        self.assertEqual(rows[0], (datetime(2031, 1, 2, 3, 4, 5, 678000, tzinfo=UTC), 'A', 'https://a.test/',
+                                   '9.9.9', 'yes', 'user, admin', '/home', 'no'))
+        self.assertEqual(rows[1], ('', '', 'https://b.test/', '', '', '', '', ''))
         self.assertEqual(source, config)
 
 
