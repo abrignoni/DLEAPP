@@ -27,17 +27,20 @@ __artifacts_v2__ = {
     },
     "robloxWebView2Cookies": {
         "name": "Roblox WebView2 Cookies",
-        "description": "Cookie metadata and encrypted values from Roblox's "
-                       "Windows WebView2 profile.",
+        "description": "Cookie metadata and encrypted values from the UniversalApp "
+                       "WebView2 profile of Roblox on Windows. The "
+                       "RobloxPlayerBeta.exe.WebView2 profile is not read.",
         "author": "@AlexisBrignoni, Codex",
         "creation_date": "2026-07-28",
-        "last_update_date": "2026-08-01",
+        "last_update_date": "2026-12-07",
         "requirements": "none",
         "category": "Music, Video & News",
         "platforms": ("Windows",),
         "notes": "Chromium v10 cookie values depend on the WebView2 Local State "
                  "os_crypt key and Windows DPAPI. Encrypted values are reported in "
-                 "full as hexadecimal evidence; no decryption is attempted.",
+                 "full as hexadecimal; no decryption is attempted. Encrypted Value "
+                 "Size counts the stored bytes of encrypted_value, whether SQLite holds that "
+                 "value as a BLOB or as TEXT.",
         "paths": (
             "*/AppData/Local/Roblox/UniversalApp/WebView2/EBWebView/Default/"
             "Network/Cookies",
@@ -533,7 +536,7 @@ def robloxWebView2Cookies(context):
             rows = connection.execute(
                 "SELECT last_access_utc, creation_utc, last_update_utc, "
                 "expires_utc, host_key, name, path, is_secure, is_httponly, "
-                "samesite, hex(encrypted_value), length(encrypted_value) "
+                "samesite, hex(encrypted_value), length(CAST(encrypted_value AS BLOB)) "
                 "FROM cookies ORDER BY last_access_utc").fetchall()
         except Exception as ex:  # pylint: disable=broad-exception-caught
             logfunc(f"Roblox WebView2 cookies: could not read '{file_found}': {ex}")
