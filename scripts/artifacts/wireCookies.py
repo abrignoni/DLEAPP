@@ -9,12 +9,14 @@ __artifacts_v2__ = {
                        "encrypted value is reported; cookie values are not decrypted here.",
         "author": "@AlexisBrignoni",
         "creation_date": "2026-07-23",
-        "last_update_date": "2026-09-27",
+        "last_update_date": "2026-12-07",
         "requirements": "none",
         "category": "Messaging",
         "platforms": ("Windows",),
         "notes": "Only cookies whose host is wire.com or one of its subdomains are "
-                 "reported, and only from cookie stores under a folder named Wire.",
+                 "reported, and only from cookie stores under a folder named Wire. Encrypted "
+                 "Value Length counts the stored bytes of encrypted_value, whether SQLite holds "
+                 "that value as a BLOB or as TEXT.",
         "paths": ('*/Wire/*Network/Cookies',),
         "sample_data": {
             "wire_win": "Windows, version not recorded | 1 row",
@@ -85,7 +87,7 @@ def wireCookies(context):
             cur.execute("""
                 SELECT host_key, name, path, creation_utc, expires_utc,
                        last_access_utc, is_secure, is_httponly,
-                       length(encrypted_value)
+                       length(CAST(encrypted_value AS BLOB))
                 FROM cookies
                 WHERE host_key = 'wire.com' OR host_key LIKE '%.wire.com'
                 ORDER BY host_key, name
