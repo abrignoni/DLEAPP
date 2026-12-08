@@ -1,6 +1,7 @@
 """
--t file reads one file. The help text named it and the run had a branch for it, but the
-argument parser refused it, so only the window could read a single file.
+-t file reads one file, and the window offers it as "Read as a single file". The help text
+named it and the run had a branch for it, but the argument parser refused it and the
+window did not offer it.
 """
 
 import json
@@ -11,6 +12,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+
+from leapp_functions.app import input_type
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
 LINE = ('2026-01-02T03:04:05-05:00 fw1 : %ASA-6-113004: AAA user authentication Successful : '
@@ -47,6 +50,10 @@ class TestInputTypeFile(unittest.TestCase):
         result = self.run_tool(self.log)
         self.assertEqual(result.returncode, 0, result.stderr[-2000:])
         self.assertIn('Found 1 record for Cisco ASA - Syslog Messages', result.stdout)
+
+    def test_the_window_offers_a_single_file(self):
+        self.assertIn('file', input_type.SUPPORTED)
+        self.assertEqual(input_type.detect([str(self.log)], single_file=True).kind, 'file')
 
     def test_a_folder_is_refused(self):
         result = self.run_tool(self.source)
