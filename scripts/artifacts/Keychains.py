@@ -114,7 +114,7 @@ __artifacts_v2__ = {
                        "run.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-01",
-        "last_update_date": "2026-10-17",
+        "last_update_date": "2026-12-07",
         "requirements": "none",
         "category": "macOS - Accounts & Logons",
         "platforms": ("macOS",),

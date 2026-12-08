@@ -130,7 +130,7 @@ __artifacts_v2__ = {
                        "status and the creation, completion and change times stored with it.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-30",
-        "last_update_date": "2026-09-30",
+        "last_update_date": "2026-12-07",
         "requirements": "none",
         "category": "Linux - Device Activity",
         "platforms": ("Linux",),

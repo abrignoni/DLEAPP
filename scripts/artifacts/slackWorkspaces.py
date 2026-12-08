@@ -13,7 +13,7 @@ __artifacts_v2__ = {
                        "current one.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-01",
-        "last_update_date": "2026-09-01",
+        "last_update_date": "2026-12-07",
         "requirements": "none",
         "category": "Messaging",
         "platforms": ("Windows", "macOS", "Linux"),

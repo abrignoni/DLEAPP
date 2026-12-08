@@ -267,7 +267,7 @@ __artifacts_v2__ = {
                        "ClosedTabOrWindowPersistentStates entry.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-01",
-        "last_update_date": "2026-10-01",
+        "last_update_date": "2026-12-07",
         "requirements": "none",
         "category": "Browsers",
         "platforms": ("macOS",),
@@ -276,7 +276,8 @@ __artifacts_v2__ = {
                  "An entry that holds no TabStates and holds TabUUID or TabURL is read as one tab. An "
                  "entry that holds neither is not reported and the run log counts it. Tab Title is "
                  "TabTitle, URL is TabURL, Tab UUID is TabUUID and Tab Index is TabIndex. Closed is "
-                 "the tab's DateClosed, or the window's DateClosed when the tab has none. Last Visit "
+                 "the tab's DateClosed, or the window's DateClosed when the tab has none. It is a plist "
+                 "date, in UTC, and is shown without an offset in the HTML, TSV and timeline. Last Visit "
                  "Time is LastVisitTime: a date value is shown as stored, in UTC, and a number is read "
                  "as Mac Absolute Time (seconds since 2001-01-01). Window UUID is the window's "
                  "WindowUUID, or the entry's own WindowUUID on a one-tab entry. Private Window shows "
@@ -334,7 +335,7 @@ __artifacts_v2__ = {
                        "cloud_tab_devices row its device_uuid names.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-01",
-        "last_update_date": "2026-10-01",
+        "last_update_date": "2026-12-07",
         "requirements": "none",
         "category": "Browsers",
         "platforms": ("macOS",),
@@ -342,7 +343,8 @@ __artifacts_v2__ = {
                  "URL and Tab UUID are the title, url and tab_uuid columns. Last Viewed is "
                  "last_viewed_time read as Mac Absolute Time (seconds since 2001-01-01) and shown in "
                  "UTC; it is blank when the stored value is 0, the column's declared default, or when "
-                 "the table has no such column. What last_viewed_time marks is not established. Device "
+                 "the table has no such column. What last_viewed_time marks is not established. Where "
+                 "Last Viewed is blank, the row's key in the timeline database is blank. Device "
                  "Name, Device Type, Device UUID and Device Last Modified come from the device row: "
                  "Device Type is device_type_identifier, blank when the table has no such column, and "
                  "Device Last Modified is last_modified read as Mac Absolute Time and shown in UTC. "
@@ -561,14 +563,15 @@ __artifacts_v2__ = {
                        "URL, stored times and whether its window is marked private.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-01",
-        "last_update_date": "2026-10-01",
+        "last_update_date": "2026-12-07",
         "requirements": "none",
         "category": "Browsers",
         "platforms": ("macOS",),
         "notes": "One row per tab of each SessionWindows window's TabStates. Tab Title is TabTitle, "
                  "URL is TabURL, Tab UUID is TabUUID, Tab Index is TabIndex and Window UUID is the "
                  "window's WindowUUID. Window Closed is the tab's DateClosed, or the window's "
-                 "DateClosed when the tab has none. Last Visit Time is LastVisitTime: a number is read "
+                 "DateClosed when the tab has none. It is a plist date, in UTC, and is shown without an "
+                 "offset in the HTML, TSV and timeline. Last Visit Time is LastVisitTime: a number is read "
                  "as Mac Absolute Time (seconds since 2001-01-01) and a date value is shown as stored, "
                  "in UTC. Private Window shows Yes or No for the window's IsPrivateWindow and is blank "
                  "when that key is absent. Session State Size (bytes) is the length of the tab's "
