@@ -547,7 +547,7 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Browsers",
         "platforms": ("Windows", "macOS", "Linux"),
-        "notes": "Reads the snitch_map, action_map, settings_map and private_storage keys of Privacy Badger (id pkehgijcmpdhfbdbbnkijodmdjhbjlgp) in its Local Extension Settings folder, with the LevelDB reader in scripts/vendor/ccl, and the data/seed.json file of the installed version, in the profile's Extensions/<id>/<version>_<n> folder. snitch_map maps a tracker's base domain to the base domains of the first-party sites it was seen tracking on (https://github.com/EFForg/privacybadger/blob/347c830772c69e6886ac1a406f50d46c4337a0fa/src/js/heuristicblocking.js#L228-L268). Line numbers are the repository's at that commit (release 2026.9.15); the Chrome 2026.9.15.2 build in the known data carries the same logic at other lines of background.js, storage.js and constants.js. It starts as the seed data in data/seed.json (constants.js line 33, background.js lines 296-317 and 328-390), and the extension adds to it only while local learning is on, which is off by default (background.js lines 840 and 1093-1098); while learning is off, an update clears the map and loads the new version's seed (background.js line 371). A row is a tracker and site pair found in any stored version of snitch_map that is not in the snitch_map of the seed.json of the version named by badgerVersion in private_storage, shown as Seed Version Compared. A row does not by itself show a visit on this device: data imported from another Privacy Badger is merged into the same map (storage.js lines 290-316), and when the extension was updated while learning was on, pairs that were in an older version's seed but not in the installed one's also appear. No row is produced for a profile when private_storage holds no badgerVersion or the seed.json of that version is missing or unreadable; the log says which. Tracker Action (as stored) and User Action (as stored) are heuristicAction and userAction of the tracker domain in the newest action_map; Privacy Badger blocks or cookie-blocks a tracker once it has been seen on as many sites as its blockThreshold (heuristicblocking.js lines 266-269). Local Learning (newest) is learnLocally in the newest settings_map. In Newest Value is Yes when the entry is in the key's newest value, No when it is only in an earlier value still in the LevelDB files, says so when the key's newest record is a deletion, and is Unknown when the newest value does not decode or is not of the expected shape, so an older value is never shown as current. First Seen Sequence is the LevelDB sequence number of the first stored version holding the pair. The map holds no time. On the known data windows11_arm_chrome_ext_batch2_k1, k2 and k3_known_20261208 (Chrome 157.0.8103.51 on Windows 11, the extension installed from the Chrome Web Store, no account; k2 is k1 after Chrome's Delete browsing data with the time range set to All time and the default boxes ticked, k3 is k2 after the extensions were removed), learning was turned on in the options and a fictional page loading a fictional tracker was opened on three fictional sites: 3 rows on k1 and k2, the tracker on each site, with First Seen Sequence in the order of the visits, Tracker Action block and Local Learning true; User Action (as stored) held an empty string on the 3 rows (no slider was moved). Tracker Domain, In Newest Value, Tracker Action (as stored), Local Learning (newest) and Seed Version Compared held one value on all 3 rows (one tracker, one profile). Delete browsing data left the rows (k2); removal deleted the folder (k3, no row). Not read: tracking_map, fp_scripts, cookieblock_list and dnt_hashes, and the DNR Extension Rules folder. Sequence numbers are LevelDB sequence numbers, which order the writes in the folder and are not times. Earlier values survive only until LevelDB compaction removes them (https://github.com/google/leveldb/blob/068d5ee1a3ac40dabd00d211d5013af44be55bea/doc/impl.md#L104), so their survival in a larger or older store is not established by the known data. Browser, Profile and User come from the path, as in the other Chromium artifacts. Source File names the folder each row came from. Only the user data folders of Google Chrome, Chromium, Microsoft Edge, Brave, Vivaldi, Opera, Opera GX and 360 Safe Browser are read, with each profile in its own folder; WebView2 and Electron app profiles and ChromeOS profiles (home/user/<hash>) are not read.",
+        "notes": "Reads the snitch_map, action_map, settings_map and private_storage keys of Privacy Badger (id pkehgijcmpdhfbdbbnkijodmdjhbjlgp) in its Local Extension Settings folder, with the LevelDB reader in scripts/vendor/ccl, and the data/seed.json file of the installed version, in the profile's Extensions/<id>/<version>_<n> folder. snitch_map maps a tracker's base domain to the base domains of the first-party sites it was seen tracking on (https://github.com/EFForg/privacybadger/blob/347c830772c69e6886ac1a406f50d46c4337a0fa/src/js/heuristicblocking.js#L228-L268). Line numbers are the repository's at that commit (release 2026.9.15); the Chrome 2026.9.15.2 build in the known data carries the same logic at other lines of background.js, storage.js and constants.js. It starts as the seed data in data/seed.json (constants.js line 33, background.js lines 296-317 and 328-390), and the extension adds to it only while local learning is on, which is off by default (background.js lines 840 and 1093-1098); while learning is off, an update clears the map and loads the new version's seed (background.js line 371). A row is a tracker and site pair found in any stored version of snitch_map that is not in the snitch_map of the seed.json of the version named by badgerVersion in private_storage, shown as Seed Version Compared. A row does not by itself show a visit on this device: data imported from another Privacy Badger is merged into the same map (storage.js lines 290-316), and when the extension was updated while learning was on, pairs that were in an older version's seed but not in the installed one's also appear. No row is produced for a profile when private_storage holds no badgerVersion or the seed.json of that version is missing, unreadable or holds no snitch_map object; the log says which. Tracker Action (as stored) and User Action (as stored) are heuristicAction and userAction of the tracker domain in the newest action_map; Privacy Badger blocks or cookie-blocks a tracker once it has been seen on as many sites as its blockThreshold (heuristicblocking.js lines 266-269). Local Learning (newest) is learnLocally in the newest settings_map. In Newest Value is Yes when the entry is in the key's newest value, No when it is only in an earlier value still in the LevelDB files, says so when the key's newest record is a deletion, and is Unknown when the newest value does not decode or is not of the expected shape, so an older value is never shown as current. First Seen Sequence is the LevelDB sequence number of the first stored version holding the pair. The map holds no time. On the known data windows11_arm_chrome_ext_batch2_k1, k2 and k3_known_20261208 (Chrome 157.0.8103.51 on Windows 11, the extension installed from the Chrome Web Store, no account; k2 is k1 after Chrome's Delete browsing data with the time range set to All time and the default boxes ticked, k3 is k2 after the extensions were removed), learning was turned on in the options and a fictional page loading a fictional tracker was opened on three fictional sites: 3 rows on k1 and k2, the tracker on each site, with First Seen Sequence in the order of the visits, Tracker Action block and Local Learning true; User Action (as stored) held an empty string on the 3 rows (no slider was moved). Tracker Domain, In Newest Value, Tracker Action (as stored), Local Learning (newest) and Seed Version Compared held one value on all 3 rows (one tracker, one profile). Delete browsing data left the rows (k2); removal deleted the folder (k3, no row). Not read: tracking_map, fp_scripts, cookieblock_list and dnt_hashes, and the DNR Extension Rules folder. Sequence numbers are LevelDB sequence numbers, which order the writes in the folder and are not times. Earlier values survive only until LevelDB compaction removes them (https://github.com/google/leveldb/blob/068d5ee1a3ac40dabd00d211d5013af44be55bea/doc/impl.md#L104), so their survival in a larger or older store is not established by the known data. Browser, Profile and User come from the path, as in the other Chromium artifacts. Source File names the folder each row came from. Only the user data folders of Google Chrome, Chromium, Microsoft Edge, Brave, Vivaldi, Opera, Opera GX and 360 Safe Browser are read, with each profile in its own folder; WebView2 and Electron app profiles and ChromeOS profiles (home/user/<hash>) are not read.",
         "paths": (
             '*/AppData/Local/Google/Chrome/User Data/*/Local Extension Settings/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*',
             '*/Library/Application Support/Google/Chrome/*/Local Extension Settings/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*',
@@ -626,7 +626,7 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Browsers",
         "platforms": ("Windows", "macOS", "Linux"),
-        "notes": "Reads the Local Extension Settings folders of Violentmonkey (id jinjaccalgkegednnccohejagnlnfdag) and Tampermonkey (id dhdgffkkebhmkfjojejmpbldmpobfkfo), with the LevelDB reader in scripts/vendor/ccl. Violentmonkey keeps each script under scr:<id> (https://github.com/violentmonkey/violentmonkey/blob/f3f4e7f50e92f84e83076046171e042ecce6c4ff/src/background/utils/storage.js#L90): meta holds the name, namespace, version and match and include patterns from the script's header, custom.lastInstallURL is the URL it was installed from, props.lastModified is set each time the script is saved and props.lastUpdated when an install or update changed its code and asked for the date to be bumped (background/utils/db.js lines 675, 709 and 715). Enabled (as stored) is config.enabled, 1 or 0. Removed (as stored) is config.removed, 1 for a script marked removed (MarkRemoved); it stays stored and can be restored until Violentmonkey deletes it, a week after its lastModified unless the deletion is forced, and removal also sets lastModified (db.js lines 87-95 and 579-585). Last Injected is the newest value of mod:<id>, Date.now() each time Violentmonkey injected the script into a page (background/utils/script.js lines 231-240); the Violentmonkey Script Injection Times artifact lists every stored value. Tampermonkey publishes no source, so its fields are from the known data: each script was under !extdb.@meta#<uuid>, wrapped as an object with origin and value, and value held name, namespace, version, fileURL (on the known data, the URL the script was installed from), lastModified (milliseconds since 1970), enabled (true on the known data), matches and includes. Tampermonkey rows leave Last Updated, Last Injected and Removed (as stored) blank. Match Patterns lists the match and then the include patterns, one per line. Each row is the script key's last value that decodes; Record is Current value when that is the key's newest record and says so when the newest record is a deletion or does not decode. Sequence is the LevelDB sequence number of the value shown. On the known data windows11_arm_chrome_ext_batch2_k1, k2 and k3_known_20261208 (Chrome 157.0.8103.51 on Windows 11, the extension installed from the Chrome Web Store, no account; k2 is k1 after Chrome's Delete browsing data with the time range set to All time and the default boxes ticked, k3 is k2 after the extensions were removed), the same fictional script, matching the three fictional test sites, was installed in each manager from a test page and then ran on visits to those sites: 2 rows on k1 and k2, one per manager. Last Updated equalled Last Modified on the Violentmonkey row (no update after install). Last Injected fell at the last test page load before Chrome closed on k1 and at the index load on restart on k2, within 5 s of the run record's approximate times. Delete browsing data left the rows (k2); removal deleted both folders (k3, no row). Not read: the script code (code:<id> and !extdb.@source#<uuid>), Tampermonkey's @re# and @uid# keys (the same patterns and the name), and the managers' settings. Sequence numbers are LevelDB sequence numbers, which order the writes in the folder and are not times. Earlier values survive only until LevelDB compaction removes them (https://github.com/google/leveldb/blob/068d5ee1a3ac40dabd00d211d5013af44be55bea/doc/impl.md#L104), so their survival in a larger or older store is not established by the known data. Browser, Profile and User come from the path, as in the other Chromium artifacts. Source File names the folder each row came from. Only the user data folders of Google Chrome, Chromium, Microsoft Edge, Brave, Vivaldi, Opera, Opera GX and 360 Safe Browser are read, with each profile in its own folder; WebView2 and Electron app profiles and ChromeOS profiles (home/user/<hash>) are not read.",
+        "notes": "Reads the Local Extension Settings folders of Violentmonkey (id jinjaccalgkegednnccohejagnlnfdag) and Tampermonkey (id dhdgffkkebhmkfjojejmpbldmpobfkfo), with the LevelDB reader in scripts/vendor/ccl. Violentmonkey keeps each script under scr:<id> (https://github.com/violentmonkey/violentmonkey/blob/f3f4e7f50e92f84e83076046171e042ecce6c4ff/src/background/utils/storage.js#L90): meta holds the name, namespace, version and match and include patterns from the script's header, custom.lastInstallURL is the URL it was installed from, props.lastModified is set each time the script is saved and props.lastUpdated when an install or update changed its code and asked for the date to be bumped (background/utils/db.js lines 675, 709 and 715). Enabled (as stored) is config.enabled, 1 or 0. Removed (as stored) is config.removed, 1 for a script marked removed (MarkRemoved); it stays stored and can be restored until Violentmonkey deletes it, a week after its lastModified unless the deletion is forced, and removal also sets lastModified (db.js lines 87-95 and 579-585). Last Injected is the newest value of mod:<id>, Date.now() each time Violentmonkey injected the script into a page (background/utils/script.js lines 231-240); the Violentmonkey Script Injection Times artifact lists every stored value. Tampermonkey publishes no source, so its fields are from the known data: each script was under !extdb.@meta#<uuid>, wrapped as an object with origin and value, and value held name, namespace, version, fileURL (on the known data, the URL the script was installed from), lastModified (milliseconds since 1970), enabled (true on the known data), matches and includes. Tampermonkey rows leave Last Updated, Last Injected and Removed (as stored) blank. Match Patterns lists the match and then the include patterns, one per line. Each row is the script key's last value that decodes to an object (for Tampermonkey, one wrapping a value object); Record is Current value when that is the key's newest record and says so when the newest record is a deletion, does not decode or is not of that shape. A script with no such value gives no row, and the log names its key. Sequence is the LevelDB sequence number of the value shown. On the known data windows11_arm_chrome_ext_batch2_k1, k2 and k3_known_20261208 (Chrome 157.0.8103.51 on Windows 11, the extension installed from the Chrome Web Store, no account; k2 is k1 after Chrome's Delete browsing data with the time range set to All time and the default boxes ticked, k3 is k2 after the extensions were removed), the same fictional script, matching the three fictional test sites, was installed in each manager from a test page and then ran on visits to those sites: 2 rows on k1 and k2, one per manager. Last Updated equalled Last Modified on the Violentmonkey row (no update after install). Last Injected fell at the last test page load before Chrome closed on k1 and at the index load on restart on k2, within 5 s of the run record's approximate times. Delete browsing data left the rows (k2); removal deleted both folders (k3, no row). Not read: the script code (code:<id> and !extdb.@source#<uuid>), Tampermonkey's @re# and @uid# keys (the same patterns and the name), and the managers' settings. Sequence numbers are LevelDB sequence numbers, which order the writes in the folder and are not times. Earlier values survive only until LevelDB compaction removes them (https://github.com/google/leveldb/blob/068d5ee1a3ac40dabd00d211d5013af44be55bea/doc/impl.md#L104), so their survival in a larger or older store is not established by the known data. Browser, Profile and User come from the path, as in the other Chromium artifacts. Source File names the folder each row came from. Only the user data folders of Google Chrome, Chromium, Microsoft Edge, Brave, Vivaldi, Opera, Opera GX and 360 Safe Browser are read, with each profile in its own folder; WebView2 and Electron app profiles and ChromeOS profiles (home/user/<hash>) are not read.",
         "paths": (
             '*/AppData/Local/Google/Chrome/User Data/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
             '*/Library/Application Support/Google/Chrome/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
@@ -1592,7 +1592,7 @@ def chromiumPrivacyBadgerLearnedSites(context):
         seed_path = f'{seed_store.path}/seed.json'
         try:
             with open(seed_path, 'r', encoding='utf-8') as handle:
-                seed = json.load(handle).get('snitch_map', {})
+                seed = json.load(handle).get('snitch_map')
         except (OSError, ValueError, AttributeError) as ex:
             logfunc(f'{label}: could not read {seed_store.relative}/seed.json: {type(ex).__name__}: {ex}')
             continue
@@ -1660,24 +1660,33 @@ def _keys_matching(by_key, pattern):
     return out
 
 
-def _last_decoded(versions):
-    """(seq, value, record) of a key's last decodable live version, or None.
+def _last_decoded(versions, accept):
+    """(seq, value, record) of a key's last live version whose value passes accept, or None.
 
     record is Current value when that version is the newest record, says the key was deleted when
-    the newest record is a deletion, and says a newer record does not decode otherwise.
+    the newest record is a deletion, and says a newer record does not decode or is not of the expected
+    shape otherwise.
     """
     for index in range(len(versions) - 1, -1, -1):
         seq, live, value = versions[index]
-        if not live:
+        if not live or not accept(value):
             continue
         if index == len(versions) - 1:
             record = 'Current value'
         elif versions[-1][1] is False:
             record = "Earlier value (the key's newest record is a deletion)"
         else:
-            record = "Earlier value (the key's newest value does not decode)"
+            record = "Earlier value (the key's newest value does not decode or is not of the expected shape)"
         return seq, value, record
     return None
+
+
+def _is_dict(value):
+    return isinstance(value, dict)
+
+
+def _is_tm_value(value):
+    return _tm_value(value) is not None
 
 
 def _tm_value(value):
@@ -1690,8 +1699,8 @@ def _tm_value(value):
 def _vm_script_names(store, by_key, label):
     names = {}
     for script_id, key_name in _keys_matching(by_key, _VM_SCRIPT_KEY).items():
-        last = _last_decoded(_decoded_versions(by_key, key_name, store, label))
-        meta = last[1].get('meta') if last and isinstance(last[1], dict) else None
+        last = _last_decoded(_decoded_versions(by_key, key_name, store, label), _is_dict)
+        meta = last[1].get('meta') if last else None
         names[script_id] = meta.get('name') if isinstance(meta, dict) else None
     return names
 
@@ -1699,7 +1708,7 @@ def _vm_script_names(store, by_key, label):
 def _tm_script_names(store, by_key, label):
     names = {}
     for uuid, key_name in _keys_matching(by_key, _TM_META_KEY).items():
-        last = _last_decoded(_decoded_versions(by_key, key_name, store, label))
+        last = _last_decoded(_decoded_versions(by_key, key_name, store, label), _is_tm_value)
         meta = _tm_value(last[1]) if last else None
         names[uuid] = meta.get('name') if meta else None
     return names
@@ -1731,8 +1740,9 @@ def chromiumUserscripts(context):
         manager = _manager(store)
         if manager == 'Violentmonkey':
             for script_id, key_name in sorted(_keys_matching(by_key, _VM_SCRIPT_KEY).items(), key=lambda i: int(i[0])):
-                last = _last_decoded(_decoded_versions(by_key, key_name, store, label))
-                if last is None or not isinstance(last[1], dict):
+                last = _last_decoded(_decoded_versions(by_key, key_name, store, label), _is_dict)
+                if last is None:
+                    logfunc(f'{label}: {store.relative}: {key_name} has no stored value of the expected shape')
                     continue
                 seq, script, record = last
                 meta = script.get('meta') if isinstance(script.get('meta'), dict) else {}
@@ -1748,10 +1758,11 @@ def chromiumUserscripts(context):
                                   '\n'.join(matches), script_id, record, seq) + row_tail(store))
         else:
             for uuid, key_name in sorted(_keys_matching(by_key, _TM_META_KEY).items()):
-                last = _last_decoded(_decoded_versions(by_key, key_name, store, label))
-                meta = _tm_value(last[1]) if last else None
-                if meta is None:
+                last = _last_decoded(_decoded_versions(by_key, key_name, store, label), _is_tm_value)
+                if last is None:
+                    logfunc(f'{label}: {store.relative}: {key_name} has no stored value of the expected shape')
                     continue
+                meta = _tm_value(last[1])
                 seq, _value, record = last
                 matches = [m for field in ('matches', 'includes') for m in _pattern_list(meta.get(field))]
                 data_list.append((_ms_time(meta.get('lastModified')), '', '', manager, _cell(meta.get('name')),

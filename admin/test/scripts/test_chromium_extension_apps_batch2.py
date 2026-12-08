@@ -179,6 +179,14 @@ class ExtensionAppsBatch2Test(unittest.TestCase):
         self.assertEqual(sorted(r[:3] for r in rows), [('t.test', 's1.test', UNKNOWN_ENTRY),
                                                   ('u.test', 's2.test', 'No')])
 
+    def test_privacy_badger_seed_without_snitch_map_gives_no_rows(self):
+        self._badger(CHROME, '2026.1.1_0', {}, [{'t.test': ['s1.test']}])
+        seed_file = self.root / CHROME / 'Extensions' / BADGER / '2026.1.1_0' / 'data' / 'seed.json'
+        seed_file.write_text(json.dumps({'action_map': {}}))
+        _headers, rows, _source, log = self._run('chromiumPrivacyBadgerLearnedSites')
+        self.assertEqual(rows, [])
+        self.assertTrue(any('has no snitch_map object' in line for line in log))
+
     def test_privacy_badger_without_its_seed_gives_no_rows(self):
         self._badger(CHROME, None, {}, [{'t.test': ['s1.test']}])
         self._badger(EDGE, '2026.1.10_0', {}, [{'t.test': ['s1.test']}])
@@ -199,11 +207,15 @@ class ExtensionAppsBatch2Test(unittest.TestCase):
                                               'enabled': False, 'matches': 'http://z.test/*', 'includes': [7]}}
         self._folder(CHROME, 'Local', TAMPERMONKEY, [
             (b'!extdb.@meta#u-1', _j(meta)), (b'!extdb.@meta#u-1', None)])
+        self._folder(EDGE, 'Local', VIOLENTMONKEY, [(b'scr:2', _j(script)), (b'scr:2', _j(['not', 'an', 'object']))])
         headers, rows, _source, _log = self._run('chromiumUserscripts')
         self.assertEqual(headers[3:13], ('Manager', 'Script Name', 'Namespace', 'Version', 'Installed From',
                                          'Enabled (as stored)', 'Removed (as stored)', 'Match Patterns',
                                          'Script ID', 'Record'))
-        by_manager = {r[3]: r for r in rows}
+        by_manager = {r[3]: r for r in rows if r[11] != '2'}
+        edge = [r for r in rows if r[11] == '2']
+        self.assertEqual([(r[4], r[12], r[13]) for r in edge], [
+            ('Counter', "Earlier value (the key's newest value does not decode or is not of the expected shape)", 1)])
         self.assertEqual(by_manager['Violentmonkey'][:14], (
             _when(2026, 12, 8, 0, 44, 46, 174000), _when(2026, 12, 8, 0, 33, 20), _when(2026, 12, 8, 0, 55, 14, 665000),
             'Violentmonkey', 'Counter', 'ns', '1.0', 'http://x.test/a.user.js', 1, 1,
