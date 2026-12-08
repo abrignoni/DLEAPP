@@ -12,6 +12,7 @@ import struct
 import sys
 import tempfile
 import unittest
+import uuid
 from datetime import datetime, timezone
 from unittest.mock import patch
 
@@ -437,6 +438,39 @@ class ArtifactTest(unittest.TestCase):
         self.assertEqual(rows[1][0], '')
         self.assertEqual(rows[1][4:7], ('', '', ''))
         self.assertTrue(self.logged('1 non-zero time value(s) in FileHashes'))
+
+    def test_block_history_names_a_listed_rule_and_leaves_others_unnamed(self):
+        directory = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, directory)
+        fixture = Fixture(directory, ROWS_A)
+        listed = uuid.UUID('d1e49aac-8f56-4280-b9ba-993a6d77406c')
+        unlisted = uuid.UUID('11111111-2222-3333-4444-555555555555')
+        con = sqlite3.connect(fixture.path)
+        con.execute(
+            'CREATE TABLE ProcessBlockHistory(ID INTEGER PRIMARY KEY NOT NULL, ProcessPath TEXT NOT NULL, '
+            'TimeStamp INTEGER NOT NULL, TargetPath TEXT, RuleId BLOB, IsAudit BOOLEAN NOT NULL DEFAULT 0, '
+            'Action INTEGER NOT NULL, ProcessTaintReason INTEGER NOT NULL DEFAULT 0, '
+            'ProcessIntegrity INTEGER NOT NULL)')
+        con.executemany(
+            'INSERT INTO ProcessBlockHistory(ProcessPath, TimeStamp, TargetPath, RuleId, IsAudit, Action, '
+            'ProcessTaintReason, ProcessIntegrity) VALUES (?,?,?,?,?,?,?,?)',
+            [('C:\\a.exe', FT_BASE, 'C:\\b.exe', listed.bytes_le, 1, 1, 0, 12288),
+             ('C:\\c.exe', FT_BASE, None, unlisted.bytes_le, 0, 0, 0, 0),
+             ('C:\\d.exe', FT_BASE, None, b'\x01\x02', 0, 0, 0, 0),
+             ('C:\\e.exe', FT_BASE, None, None, 0, 0, 0, 0)])
+        con.commit()
+        con.execute('PRAGMA wal_checkpoint(TRUNCATE)')
+        with open(fixture.path, 'rb') as handle:
+            fixture.plain_before = handle.read()
+        con.close()
+        files = self.stage(fixture)
+        headers, rows, _source = self.run_artifact(artifact.windowsDefenderMpEngineBlockHistory, files)
+        self.assertEqual(headers[0], ('Time (UTC)', 'datetime'))
+        self.assertEqual(len(headers), len(rows[0]))
+        self.assertEqual(rows[0], (
+            datetime(2031, 6, 15, 8, 30, 12, tzinfo=UTC), 'C:\\a.exe', 'C:\\b.exe',
+            'Block process creations originating from PSExec and WMI commands', str(listed), 1, 1, 0, 12288, 1))
+        self.assertEqual([row[3:5] for row in rows[1:]], [('', str(unlisted)), ('', '0102'), ('', '')])
 
     def test_low_fi_rows_columns_times_and_hex_signature(self):
         directory = tempfile.mkdtemp()

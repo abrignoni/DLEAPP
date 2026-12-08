@@ -88,15 +88,15 @@ __artifacts_v2__ = {
             'pages, and 603 of the 679 frames are all zero bytes, the first of them frame 6. '
             "Rows are read from each table's own b-tree, never from an index; a table that "
             'stops reading part-way keeps the rows read and logs the error. Tables of the file '
-            'that none of the seven Defender MpEngineDb artifacts report: Engine and '
+            'that none of the eight Defender MpEngineDb artifacts report: Engine and '
             'SQLiteGlobals (engine and schema version history), ScanInfo, File and '
             'RecordIdentifier (tables on the three Windows 10 images only, which the write-up '
             'does not describe), ProcessInfo (31 rows on two images), '
             'RollingQueuesTables, ValueMapArray, SystemRegistryCache, AmsiFileCache '
             'and sqlite_stat1; every other table was empty or absent on all seven images. On the lab VM image windows11_arm_defender_mpenginedb_asr_cfa_known_20261206, '
-            'ProcessBlockHistory (4 rows) and FolderGuardPaths (81 rows) hold rows, and so do AnomalyInfo (1), '
-            'AnomalyTables (30), AtomicCounters (2) and MetaInventoryControl (1). None of these seven '
-            'artifacts reports any of them. The baseline image, key windows11_arm_defender_mpenginedb_asr_cfa_known_20261206_baseline, holds no rows in the first two.'
+            'FolderGuardPaths (81 rows) holds rows, and so do AnomalyInfo (1), '
+            'AnomalyTables (30), AtomicCounters (2) and MetaInventoryControl (1). None of these eight '
+            'artifacts reports any of them. The baseline image, key windows11_arm_defender_mpenginedb_asr_cfa_known_20261206_baseline, holds no rows in FolderGuardPaths.'
         ),
         "paths": ('*/Windows Defender/Scans/mpenginedb.db*',),
         "output_types": "standard",
@@ -205,15 +205,15 @@ __artifacts_v2__ = {
             'pages, and 603 of the 679 frames are all zero bytes, the first of them frame 6. '
             "Rows are read from each table's own b-tree, never from an index; a table that "
             'stops reading part-way keeps the rows read and logs the error. Tables of the file '
-            'that none of the seven Defender MpEngineDb artifacts report: Engine and '
+            'that none of the eight Defender MpEngineDb artifacts report: Engine and '
             'SQLiteGlobals (engine and schema version history), ScanInfo, File and '
             'RecordIdentifier (tables on the three Windows 10 images only, which the write-up '
             'does not describe), ProcessInfo (31 rows on two images), '
             'RollingQueuesTables, ValueMapArray, SystemRegistryCache, AmsiFileCache '
             'and sqlite_stat1; every other table was empty or absent on all seven images. On the lab VM image windows11_arm_defender_mpenginedb_asr_cfa_known_20261206, '
-            'ProcessBlockHistory (4 rows) and FolderGuardPaths (81 rows) hold rows, and so do AnomalyInfo (1), '
-            'AnomalyTables (30), AtomicCounters (2) and MetaInventoryControl (1). None of these seven '
-            'artifacts reports any of them. The baseline image, key windows11_arm_defender_mpenginedb_asr_cfa_known_20261206_baseline, holds no rows in the first two.'
+            'FolderGuardPaths (81 rows) holds rows, and so do AnomalyInfo (1), '
+            'AnomalyTables (30), AtomicCounters (2) and MetaInventoryControl (1). None of these eight '
+            'artifacts reports any of them. The baseline image, key windows11_arm_defender_mpenginedb_asr_cfa_known_20261206_baseline, holds no rows in FolderGuardPaths.'
         ),
         "paths": ('*/Windows Defender/Scans/mpenginedb.db*',),
         "output_types": "standard",
@@ -316,15 +316,15 @@ __artifacts_v2__ = {
             'pages, and 603 of the 679 frames are all zero bytes, the first of them frame 6. '
             "Rows are read from each table's own b-tree, never from an index; a table that "
             'stops reading part-way keeps the rows read and logs the error. Tables of the file '
-            'that none of the seven Defender MpEngineDb artifacts report: Engine and '
+            'that none of the eight Defender MpEngineDb artifacts report: Engine and '
             'SQLiteGlobals (engine and schema version history), ScanInfo, File and '
             'RecordIdentifier (tables on the three Windows 10 images only, which the write-up '
             'does not describe), ProcessInfo (31 rows on two images), '
             'RollingQueuesTables, ValueMapArray, SystemRegistryCache, AmsiFileCache '
             'and sqlite_stat1; every other table was empty or absent on all seven images. On the lab VM image windows11_arm_defender_mpenginedb_asr_cfa_known_20261206, '
-            'ProcessBlockHistory (4 rows) and FolderGuardPaths (81 rows) hold rows, and so do AnomalyInfo (1), '
-            'AnomalyTables (30), AtomicCounters (2) and MetaInventoryControl (1). None of these seven '
-            'artifacts reports any of them. The baseline image, key windows11_arm_defender_mpenginedb_asr_cfa_known_20261206_baseline, holds no rows in the first two.'
+            'FolderGuardPaths (81 rows) holds rows, and so do AnomalyInfo (1), '
+            'AnomalyTables (30), AtomicCounters (2) and MetaInventoryControl (1). None of these eight '
+            'artifacts reports any of them. The baseline image, key windows11_arm_defender_mpenginedb_asr_cfa_known_20261206_baseline, holds no rows in FolderGuardPaths.'
         ),
         "paths": ('*/Windows Defender/Scans/mpenginedb.db*',),
         "output_types": "standard",
@@ -429,15 +429,15 @@ __artifacts_v2__ = {
             'pages, and 603 of the 679 frames are all zero bytes, the first of them frame 6. '
             "Rows are read from each table's own b-tree, never from an index; a table that "
             'stops reading part-way keeps the rows read and logs the error. Tables of the file '
-            'that none of the seven Defender MpEngineDb artifacts report: Engine and '
+            'that none of the eight Defender MpEngineDb artifacts report: Engine and '
             'SQLiteGlobals (engine and schema version history), ScanInfo, File and '
             'RecordIdentifier (tables on the three Windows 10 images only, which the write-up '
             'does not describe), ProcessInfo (31 rows on two images), '
             'RollingQueuesTables, ValueMapArray, SystemRegistryCache, AmsiFileCache '
             'and sqlite_stat1; every other table was empty or absent on all seven images. On the lab VM image windows11_arm_defender_mpenginedb_asr_cfa_known_20261206, '
-            'ProcessBlockHistory (4 rows) and FolderGuardPaths (81 rows) hold rows, and so do AnomalyInfo (1), '
-            'AnomalyTables (30), AtomicCounters (2) and MetaInventoryControl (1). None of these seven '
-            'artifacts reports any of them. The baseline image, key windows11_arm_defender_mpenginedb_asr_cfa_known_20261206_baseline, holds no rows in the first two.'
+            'FolderGuardPaths (81 rows) holds rows, and so do AnomalyInfo (1), '
+            'AnomalyTables (30), AtomicCounters (2) and MetaInventoryControl (1). None of these eight '
+            'artifacts reports any of them. The baseline image, key windows11_arm_defender_mpenginedb_asr_cfa_known_20261206_baseline, holds no rows in FolderGuardPaths.'
         ),
         "paths": ('*/Windows Defender/Scans/mpenginedb.db*',),
         "output_types": "standard",
@@ -542,15 +542,15 @@ __artifacts_v2__ = {
             'pages, and 603 of the 679 frames are all zero bytes, the first of them frame 6. '
             "Rows are read from each table's own b-tree, never from an index; a table that "
             'stops reading part-way keeps the rows read and logs the error. Tables of the file '
-            'that none of the seven Defender MpEngineDb artifacts report: Engine and '
+            'that none of the eight Defender MpEngineDb artifacts report: Engine and '
             'SQLiteGlobals (engine and schema version history), ScanInfo, File and '
             'RecordIdentifier (tables on the three Windows 10 images only, which the write-up '
             'does not describe), ProcessInfo (31 rows on two images), '
             'RollingQueuesTables, ValueMapArray, SystemRegistryCache, AmsiFileCache '
             'and sqlite_stat1; every other table was empty or absent on all seven images. On the lab VM image windows11_arm_defender_mpenginedb_asr_cfa_known_20261206, '
-            'ProcessBlockHistory (4 rows) and FolderGuardPaths (81 rows) hold rows, and so do AnomalyInfo (1), '
-            'AnomalyTables (30), AtomicCounters (2) and MetaInventoryControl (1). None of these seven '
-            'artifacts reports any of them. The baseline image, key windows11_arm_defender_mpenginedb_asr_cfa_known_20261206_baseline, holds no rows in the first two.'
+            'FolderGuardPaths (81 rows) holds rows, and so do AnomalyInfo (1), '
+            'AnomalyTables (30), AtomicCounters (2) and MetaInventoryControl (1). None of these eight '
+            'artifacts reports any of them. The baseline image, key windows11_arm_defender_mpenginedb_asr_cfa_known_20261206_baseline, holds no rows in FolderGuardPaths.'
         ),
         "paths": ('*/Windows Defender/Scans/mpenginedb.db*',),
         "output_types": "standard",
@@ -643,15 +643,15 @@ __artifacts_v2__ = {
             'pages, and 603 of the 679 frames are all zero bytes, the first of them frame 6. '
             "Rows are read from each table's own b-tree, never from an index; a table that "
             'stops reading part-way keeps the rows read and logs the error. Tables of the file '
-            'that none of the seven Defender MpEngineDb artifacts report: Engine and '
+            'that none of the eight Defender MpEngineDb artifacts report: Engine and '
             'SQLiteGlobals (engine and schema version history), ScanInfo, File and '
             'RecordIdentifier (tables on the three Windows 10 images only, which the write-up '
             'does not describe), ProcessInfo (31 rows on two images), '
             'RollingQueuesTables, ValueMapArray, SystemRegistryCache, AmsiFileCache '
             'and sqlite_stat1; every other table was empty or absent on all seven images. On the lab VM image windows11_arm_defender_mpenginedb_asr_cfa_known_20261206, '
-            'ProcessBlockHistory (4 rows) and FolderGuardPaths (81 rows) hold rows, and so do AnomalyInfo (1), '
-            'AnomalyTables (30), AtomicCounters (2) and MetaInventoryControl (1). None of these seven '
-            'artifacts reports any of them. The baseline image, key windows11_arm_defender_mpenginedb_asr_cfa_known_20261206_baseline, holds no rows in the first two.'
+            'FolderGuardPaths (81 rows) holds rows, and so do AnomalyInfo (1), '
+            'AnomalyTables (30), AtomicCounters (2) and MetaInventoryControl (1). None of these eight '
+            'artifacts reports any of them. The baseline image, key windows11_arm_defender_mpenginedb_asr_cfa_known_20261206_baseline, holds no rows in FolderGuardPaths.'
         ),
         "paths": ('*/Windows Defender/Scans/mpenginedb.db*',),
         "output_types": "standard",
@@ -759,15 +759,15 @@ __artifacts_v2__ = {
             'pages, and 603 of the 679 frames are all zero bytes, the first of them frame 6. '
             "Rows are read from each table's own b-tree, never from an index; a table that "
             'stops reading part-way keeps the rows read and logs the error. Tables of the file '
-            'that none of the seven Defender MpEngineDb artifacts report: Engine and '
+            'that none of the eight Defender MpEngineDb artifacts report: Engine and '
             'SQLiteGlobals (engine and schema version history), ScanInfo, File and '
             'RecordIdentifier (tables on the three Windows 10 images only, which the write-up '
             'does not describe), ProcessInfo (31 rows on two images), '
             'RollingQueuesTables, ValueMapArray, SystemRegistryCache, AmsiFileCache '
             'and sqlite_stat1; every other table was empty or absent on all seven images. On the lab VM image windows11_arm_defender_mpenginedb_asr_cfa_known_20261206, '
-            'ProcessBlockHistory (4 rows) and FolderGuardPaths (81 rows) hold rows, and so do AnomalyInfo (1), '
-            'AnomalyTables (30), AtomicCounters (2) and MetaInventoryControl (1). None of these seven '
-            'artifacts reports any of them. The baseline image, key windows11_arm_defender_mpenginedb_asr_cfa_known_20261206_baseline, holds no rows in the first two.'
+            'FolderGuardPaths (81 rows) holds rows, and so do AnomalyInfo (1), '
+            'AnomalyTables (30), AtomicCounters (2) and MetaInventoryControl (1). None of these eight '
+            'artifacts reports any of them. The baseline image, key windows11_arm_defender_mpenginedb_asr_cfa_known_20261206_baseline, holds no rows in FolderGuardPaths.'
         ),
         "paths": ('*/Windows Defender/Scans/mpenginedb.db*',),
         "output_types": "standard",
@@ -786,9 +786,123 @@ __artifacts_v2__ = {
             'windows11_arm_defender_mpenginedb_asr_cfa_known_20261206_baseline': 'Windows 11 25H2 (build 26200), ARM64 | 0 rows',
         },
     },
+    "windowsDefenderMpEngineBlockHistory": {
+        "name": "Defender MpEngineDb Process Block History",
+        "description": (
+            'Rows of the ProcessBlockHistory table of mpenginedb.db: time, process path, target path, '
+            'rule GUID and whether the entry is marked as audit.'
+        ),
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-12-07",
+        "last_update_date": "2026-12-07",
+        "requirements": "none",
+        "category": "Windows - Security & Antivirus",
+        "platforms": ("Windows",),
+        "notes": (
+            'Table ProcessBlockHistory. Time (UTC) is TimeStamp read as a FILETIME. Rule ID is RuleId, a '
+            '16 byte blob read as a GUID in the Windows mixed-endian byte order. Rule Name is the name '
+            "Microsoft's attack surface reduction rules reference gives that GUID "
+            '(https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-reference, '
+            'read 2026-12-07) and is blank for a GUID that page does not list. Process Path, Target Path, '
+            'Is Audit, Action, Process Taint Reason and Process Integrity are as stored; what the Action, '
+            'Process Taint Reason and Process Integrity numbers mean is not established here. Known data, '
+            'a Windows 11 ARM64 lab VM (corpus key '
+            'windows11_arm_defender_mpenginedb_asr_cfa_known_20261206, README beside it), 4 rows. With '
+            "the rule 'Block process creations originating from PSExec and WMI commands' in audit mode, "
+            'one command started through WMI gave 2 rows with Is Audit 1 (WmiPrvSE.exe with target '
+            'cmd.exe, then cmd.exe with target conhost.exe). With the rule in block mode, one such '
+            "command gave 1 row with Is Audit 0, the WMI call returned 2 and the command's output file "
+            'did not exist. Controlled folder access in block mode, with a test program writing to the '
+            'public Documents folder, gave 1 row with Is Audit 0, Action 0, Target Path '
+            '%userprofile%\\Documents\\ as stored and Rule ID 5737d832-9e2c-4922-9623-48a220290dcb, which '
+            'the page above does not list; the target as stored does not name the file or say which '
+            'Documents folder it was. Action was 1 on the 3 rule rows, audit and block alike. The first '
+            'and third rows are stamped 12 ms and 6 ms before the test script logged the return of its '
+            'WMI call; the folder access row is stamped about 5 seconds after the test program reported '
+            'its write blocked, so Time is not established as the moment of the blocked action. '
+            'Controlled folder access in audit mode was not seen to give a row: the one write tried in '
+            'that mode went to a Documents folder redirected to a network share. How long rows are kept, '
+            'and whether every block or audit gets a row, is not established. The table held no rows or '
+            "was absent on every other image listed under sample data. Record ID is the table's ID. "
+            'The file is the SQLite database that Protokol-7 (Mato Vlajcic, Luka '
+            'Bracun and Dino Bezic, 2026-11-10, '
+            'https://protokol-7.github.io/dfir/2026/11/10/defenders-hidden-flight-recorder-mpenginedb.html) '
+            'say Defender calls MetaVault, kept in ProgramData/Microsoft/Windows '
+            'Defender/Scans. Their write-up says its pages and WAL frame bodies are encrypted '
+            'with RC4 under one fixed 256-byte key restarted for every page, that bytes 16 to '
+            '23 of page 1 and the WAL frame headers are in the clear, and that the WAL '
+            'checksums run over the encrypted bytes. This module reads it that way with the key '
+            'built into their parser (https://github.com/Protokol-7/mpenginedb_parser, MIT); '
+            'the decryption and WAL replay follow their write-up and parser, and no file of '
+            'theirs is vendored. It decrypts only when page 1 comes out as a SQLite header and '
+            'reads as a table b-tree page and at least half of the next 16 pages start as '
+            'b-tree pages, and otherwise logs why and reports nothing. When that key does not '
+            'give such a database, the module rebuilds the keystream from the stored bytes of '
+            'the file and its WAL, because page space SQLite left as zero bytes is stored as '
+            'the keystream (the write-up says so) and unused space that holds old data is '
+            'voted out. It then requires page 1 and the next 16 pages to read as b-tree pages '
+            'as above (the SQLite header text is assumed by the rebuild), and the run log says '
+            'that the derived keystream was used. Tested with a wrong key given in place of the built-in one, the rebuilt '
+            'keystream read all seven corpus images that hold the file, with and without their '
+            'WAL, and the decrypted bytes were identical to those read with the built-in key '
+            '(the number of WAL frames applied was the same on the three images with a WAL). '
+            'No corpus file needs it: '
+            'the built-in key read all of them, so a file whose key really differs was not '
+            'tested. The key decrypted the '
+            'file on all seven corpus images found to hold it: Windows 10 1709, 1809 and 2004, '
+            'Windows 11 22H2 and 24H2, and Windows Server 2019 and 2022. Where the Engine table '
+            'has rows (five of the seven) its EngineVersion values, read as four 16-bit fields, '
+            'run from 1.1.14104.0 to 1.1.19200.6; that reading is an inference from the values, '
+            'not a sourced format. The write-up tested engine build 1.1.26100.4. The key also '
+            'decrypted the file of a Windows 11 25H2 ARM64 lab VM running that build (known '
+            'data, corpus keys windows11_arm_defender_mpenginedb_known_20261113 and the same '
+            'name ending _baseline; README beside them), where all 480 WAL frames are readable '
+            "and SQLite's integrity_check on the decrypted copy reads ok. No other build or "
+            'architecture was tested, and the seven images are not known to be ARM. The WAL is '
+            'replayed as SQLite reads one: frames in order up to the last commit frame, a frame '
+            "counting only when its salts equal the WAL header's and the checksum chain, "
+            'computed over the stored bytes, holds up to it, and the later copy of a page '
+            'winning. The evidence is never written to: the decrypted copy is a temporary file '
+            'opened read-only and removed with the files SQLite makes beside it. The run log '
+            'gives, per database, the frames in the WAL, how many were readable and applied, '
+            'and the frame and page counts the -shm records. Three of the seven images have a '
+            'WAL. On lonewolf_win10 384 of 1,053 frames are readable and the -shm records 321; '
+            'on szechuan_win10 896 of 1,001 are readable and the -shm records 896; on '
+            'pc_mus_001_win11 4 of 679 are readable and the -shm records 612 frames and 213 '
+            'pages, and 603 of the 679 frames are all zero bytes, the first of them frame 6. '
+            "Rows are read from each table's own b-tree, never from an index; a table that "
+            'stops reading part-way keeps the rows read and logs the error. Tables of the file '
+            'that none of the eight Defender MpEngineDb artifacts report: Engine and '
+            'SQLiteGlobals (engine and schema version history), ScanInfo, File and '
+            'RecordIdentifier (tables on the three Windows 10 images only, which the write-up '
+            'does not describe), ProcessInfo (31 rows on two images), '
+            'RollingQueuesTables, ValueMapArray, SystemRegistryCache, AmsiFileCache '
+            'and sqlite_stat1; every other table was empty or absent on all seven images. On the lab VM image windows11_arm_defender_mpenginedb_asr_cfa_known_20261206, '
+            'FolderGuardPaths (81 rows) holds rows, and so do AnomalyInfo (1), '
+            'AnomalyTables (30), AtomicCounters (2) and MetaInventoryControl (1). None of these eight '
+            'artifacts reports any of them. The baseline image, key windows11_arm_defender_mpenginedb_asr_cfa_known_20261206_baseline, holds no rows in FolderGuardPaths.'
+        ),
+        "paths": ('*/Windows Defender/Scans/mpenginedb.db*',),
+        "output_types": "standard",
+        "artifact_icon": "shield",
+        "sample_data": {
+            'windows11_arm_defender_mpenginedb_asr_cfa_known_20261206': 'Windows 11 25H2 (build 26200), ARM64 | 4 rows',
+            'windows11_arm_defender_mpenginedb_asr_cfa_known_20261206_baseline': 'Windows 11 25H2 (build 26200), ARM64 | 0 rows',
+            'windows11_arm_defender_mpenginedb_known_20261113': 'Windows 11 25H2 (build 26200), ARM64 | 0 rows',
+            'windows11_arm_defender_mpenginedb_known_20261113_baseline': 'Windows 11 25H2 (build 26200), ARM64 | 0 rows',
+            'af_case2_win10': 'Windows 10 1809 (build 17763) | 0 rows',
+            'alihadi_threatsim_server2019': 'Windows Server 2019 Standard (build 17763.3046) | 0 rows',
+            'hexordia_mvs2025_win11': 'Windows 11 24H2 (build 26100.2033) | 0 rows',
+            'lonewolf_win10': 'Windows 10 Education (build 16299, version 1709) | 0 rows',
+            'ou_ransomware_server2022': 'Windows Server 2022 Standard (build 20348.1850) | 0 rows',
+            'pc_mus_001_win11': 'Windows 11 22H2 (build 22621) | 0 rows',
+            'szechuan_win10': 'Windows 10 2004 (build 19041) | 0 rows',
+        },
+    },
 }
 
 import os
+import uuid
 
 from scripts.ilapfuncs import artifact_processor, logfunc
 from scripts.mpenginedb import Database, filetime, read_database, shm_summary
@@ -796,7 +910,51 @@ from scripts.mpenginedb import Database, filetime, read_database, shm_summary
 _LABEL = 'Defender MpEngineDb'
 
 # Each spec is a table and a list of (header, column, kind). kind 'time' converts a FILETIME,
-# 'hex' writes a BLOB as lower-case hex, anything else is written as stored.
+# 'hex' writes a BLOB as lower-case hex, 'guid' reads a 16-byte BLOB as a Windows GUID,
+# 'asrrule' writes the published name of that GUID, anything else is written as stored.
+
+# Attack surface reduction rule GUIDs and names, from Microsoft's rules reference (read 2026-12-07):
+# https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-reference
+_ASR_RULES = {
+    '56a863a9-875e-4185-98a7-b882c64b5ce5':
+        'Block abuse of exploited vulnerable signed drivers',
+    '9e6c4e1f-7d60-472f-ba1a-a39ef669e4b2':
+        'Block credential stealing from the Windows local security authority subsystem',
+    'e6db77e5-3df2-4cf1-b95a-636979351e5b':
+        'Block persistence through WMI event subscription',
+    '7674ba52-37eb-4a4f-a9a1-f0f9a1619a2c':
+        'Block Adobe Reader from creating child processes',
+    'd4f940ab-401b-4efc-aadc-ad5f3c50688a':
+        'Block all Office applications from creating child processes',
+    'be9ba2d9-53ea-4cdc-84e5-9b1eeee46550':
+        'Block executable content from email client and webmail',
+    '01443614-cd74-433a-b99e-2ecdc07bfc25':
+        'Block executable files from running unless they meet a prevalence, age, or trusted list criterion',
+    '5beb7efe-fd9a-4556-801d-275e5ffc04cc':
+        'Block execution of potentially obfuscated scripts',
+    'd3e037e1-3eb8-44c8-a917-57927947596d':
+        'Block JavaScript or VBScript from launching downloaded executable content',
+    '3b576869-a4ec-4529-8536-b80a7769e899':
+        'Block Office applications from creating executable content',
+    '75668c1f-73b5-4cf0-bb93-3ecf5cb7cc84':
+        'Block Office applications from injecting code into other processes',
+    '26190899-1602-49e8-8b27-eb1d0a1ce869':
+        'Block Office communication application from creating child processes',
+    'd1e49aac-8f56-4280-b9ba-993a6d77406c':
+        'Block process creations originating from PSExec and WMI commands',
+    '33ddedf1-c6e0-47cb-833e-de6133960387':
+        'Block rebooting machine in Safe Mode',
+    'b2b3f03d-6a65-4f7b-a9c7-1c7ef74a9ba4':
+        'Block untrusted and unsigned processes that run from USB',
+    'c0033c00-d16d-4114-a5a0-dc9b3a7d2ceb':
+        'Block use of copied or impersonated system tools',
+    'a8f5898e-1dc8-49a9-9878-85004b8a61e6':
+        'Block Webshell creation for Servers',
+    '92e97fa1-2edf-4476-bdd6-9dd0b4dddc7b':
+        'Block Win32 API calls from Office macros',
+    'c1db55ab-c21a-4637-bb3f-a12568109d35':
+        'Use advanced protection against ransomware',
+}
 _PROCESSES = ('BmProcessInfo', [
     (('Process Start (UTC)', 'datetime'), 'ProcessStartTime', 'time'),
     ('PID', 'PID', 'raw'),
@@ -853,6 +1011,18 @@ _LOW_FI = ('FileLowFiAsync', [
     ('SigSha (hex)', 'SigSha', 'hex'),
     ('Record ID', 'ID', 'raw'),
 ])
+_BLOCK_HISTORY = ('ProcessBlockHistory', [
+    (('Time (UTC)', 'datetime'), 'TimeStamp', 'time'),
+    ('Process Path', 'ProcessPath', 'raw'),
+    ('Target Path', 'TargetPath', 'raw'),
+    ('Rule Name', 'RuleId', 'asrrule'),
+    ('Rule ID', 'RuleId', 'guid'),
+    ('Is Audit', 'IsAudit', 'raw'),
+    ('Action', 'Action', 'raw'),
+    ('Process Taint Reason', 'ProcessTaintReason', 'raw'),
+    ('Process Integrity', 'ProcessIntegrity', 'raw'),
+    ('Record ID', 'ID', 'raw'),
+])
 _ROLLING_QUEUES = ('RollingQueuesValues', [
     (('Insert Time (UTC)', 'datetime'), 'InsertTime', 'time'),
     (('Expire Time (UTC)', 'datetime'), 'ExpireTime', 'time'),
@@ -868,6 +1038,13 @@ def _read(path):
         return handle.read()
 
 
+def _guid(value):
+    """A 16-byte BLOB as a GUID in the Windows byte order, else the value as hex or as stored."""
+    if isinstance(value, (bytes, bytearray)):
+        return str(uuid.UUID(bytes_le=bytes(value))) if len(value) == 16 else value.hex()
+    return str(value)
+
+
 def _value(kind, value, bad):
     if kind == 'time':
         converted = filetime(value)
@@ -876,6 +1053,10 @@ def _value(kind, value, bad):
         return converted
     if value is None:
         return ''
+    if kind == 'guid':
+        return _guid(value)
+    if kind == 'asrrule':
+        return _ASR_RULES.get(_guid(value), '')
     if kind == 'hex':
         return value.hex() if isinstance(value, (bytes, bytearray)) else str(value)
     return value
@@ -974,3 +1155,8 @@ def windowsDefenderMpEngineRollingQueues(context):
 @artifact_processor
 def windowsDefenderMpEngineLowFi(context):
     return _collect(context, _LOW_FI)
+
+
+@artifact_processor
+def windowsDefenderMpEngineBlockHistory(context):
+    return _collect(context, _BLOCK_HISTORY)
