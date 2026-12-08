@@ -800,13 +800,15 @@ __artifacts_v2__ = {
         "platforms": ("Windows",),
         "notes": (
             'Table ProcessBlockHistory. Time (UTC) is TimeStamp read as a FILETIME. Rule ID is RuleId, a '
-            '16 byte blob read as a GUID in the Windows mixed-endian byte order. Rule Name is the name '
-            "Microsoft's attack surface reduction rules reference gives that GUID "
+            'blob of 16 bytes on all 4 rows of the known data below, read as a GUID in the Windows '
+            'mixed-endian byte order; the GUID read this way equals the rule ID the test set, and a blob '
+            "of another length is written as hex. Rule Name is the section heading Microsoft's attack "
+            'surface reduction rules reference gives that GUID '
             '(https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-reference, '
-            'read 2026-12-07) and is blank for a GUID that page does not list. Process Path, Target Path, '
-            'Is Audit, Action, Process Taint Reason and Process Integrity are as stored; what the Action, '
-            'Process Taint Reason and Process Integrity numbers mean is not established here. Known data, '
-            'a Windows 11 ARM64 lab VM (corpus key '
+            'read 2026-12-07, page dated 2026-12-05) and is blank for a GUID that page does not list. '
+            'Process Path, Target Path, Is Audit, Action, Process Taint Reason and Process Integrity are '
+            'as stored; what the Action, Process Taint Reason and Process Integrity numbers mean is not '
+            'established here. Known data, a Windows 11 ARM64 lab VM (corpus key '
             'windows11_arm_defender_mpenginedb_asr_cfa_known_20261206, README beside it), 4 rows. With '
             "the rule 'Block process creations originating from PSExec and WMI commands' in audit mode, "
             'one command started through WMI gave 2 rows with Is Audit 1 (WmiPrvSE.exe with target '
@@ -820,10 +822,12 @@ __artifacts_v2__ = {
             'and third rows are stamped 12 ms and 6 ms before the test script logged the return of its '
             'WMI call; the folder access row is stamped about 5 seconds after the test program reported '
             'its write blocked, so Time is not established as the moment of the blocked action. '
-            'Controlled folder access in audit mode was not seen to give a row: the one write tried in '
-            'that mode went to a Documents folder redirected to a network share. How long rows are kept, '
-            'and whether every block or audit gets a row, is not established. The table held no rows or '
-            "was absent on every other image listed under sample data. Record ID is the table's ID. "
+            'Controlled folder access in audit mode was not seen to give a row. The one write tried in '
+            "that mode went to the account's Documents folder, which on this VM is outside the user "
+            'profile; a block mode write to that same folder succeeded and gave no row either, so this '
+            'does not show what audit mode records. How long rows are kept, and whether every block or '
+            'audit gets a row, is not established. The table held no rows or was absent on every other '
+            "image listed under sample data. Record ID is the table's ID. "
             'The file is the SQLite database that Protokol-7 (Mato Vlajcic, Luka '
             'Bracun and Dino Bezic, 2026-11-10, '
             'https://protokol-7.github.io/dfir/2026/11/10/defenders-hidden-flight-recorder-mpenginedb.html) '
@@ -917,7 +921,7 @@ _LABEL = 'Defender MpEngineDb'
 # https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-reference
 _ASR_RULES = {
     '56a863a9-875e-4185-98a7-b882c64b5ce5':
-        'Block abuse of exploited vulnerable signed drivers',
+        'Block abuse of exploited vulnerable signed drivers (Device)',
     '9e6c4e1f-7d60-472f-ba1a-a39ef669e4b2':
         'Block credential stealing from the Windows local security authority subsystem',
     'e6db77e5-3df2-4cf1-b95a-636979351e5b':
