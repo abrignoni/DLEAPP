@@ -86,7 +86,7 @@ __artifacts_v2__ = {
                  "real data here, nor was the schema-version-23-and-earlier no-prefix path. On "
                  "hexordia_mvs2025_win11 all 819 Microsoft Edge values are v20 and are reported, "
                  "not decrypted. That status is set from the v20 prefix: the Edge Local State on that "
-                 "image does not parse, so no app-bound key was read from it. Not covered: App-Bound (v20) values, and profiles whose account "
+                 "image does not parse, so no app-bound key was read from it. Not covered: decryption of App-Bound (v20) values, and profiles whose account "
                  "key cannot be recovered; the ARSO/TBAL recovery path and the Brave, Vivaldi, "
                  "Opera Stable and Chromium folders were not exercised against real data here, and "
                  "no real value from a browser other than Google Chrome has been decrypted. "
