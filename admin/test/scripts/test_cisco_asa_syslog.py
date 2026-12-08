@@ -79,6 +79,13 @@ class FieldsTest(unittest.TestCase):
                                           'DPD failure.')
         self.assertEqual(fields[11], 'DPD failure')
 
+    def test_quoted_text_does_not_fill_another_message_types_columns(self):
+        fields = asa.vpn_fields('113019', 'Group = GP, Username = bob, IP = 203.0.113.9, Session disconnected. '
+                                          'Session Type: SSL, Duration: 0h:00m:01s, Bytes xmt: 1, Bytes rcv: 2, '
+                                          'Reason: IPv4 Address <192.168.5.10> IPv6 address <::> assigned to session')
+        self.assertEqual(fields[4:7], ('', '', ''))
+        self.assertEqual(fields[9:11], (1, 2))
+
     def test_an_oversized_byte_count_is_not_read_as_a_disconnect(self):
         fields = asa.vpn_fields('113019', 'Group = GP, Username = bob, IP = 203.0.113.9, Session disconnected. '
                                           'Session Type: SSL, Duration: 0h:00m:01s, Bytes xmt: ' + '9' * 5000 +

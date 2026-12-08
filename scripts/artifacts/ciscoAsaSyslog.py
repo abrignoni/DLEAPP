@@ -302,13 +302,13 @@ def vpn_fields(message_id, text):
     else:
         return None
     ipv4 = ipv6 = client = session_type = duration = sent = received = reason = ''
-    assigned = _ASSIGNED.search(event)
+    assigned = _ASSIGNED.fullmatch(event) if message_id == '722051' else None
     if assigned:
         ipv4, ipv6 = assigned.groups()
-    client_match = _CLIENT_TYPE.fullmatch(event)
+    client_match = _CLIENT_TYPE.fullmatch(event) if message_id == '722055' else None
     if client_match:
         client = client_match.group(1)
-    disconnect = _DISCONNECT.fullmatch(event)
+    disconnect = _DISCONNECT.fullmatch(event) if message_id == '113019' else None
     if disconnect:
         session_type, duration, sent, received, reason = disconnect.groups()
         sent, received = int(sent), int(received)
