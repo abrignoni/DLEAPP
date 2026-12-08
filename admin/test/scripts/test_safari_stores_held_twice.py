@@ -70,8 +70,18 @@ TWO = ('Two', 'https://two.example/', 'UUID-2')
 
 
 def _tab(title, url, uuid, index, source):
-    return (title, url, datetime.datetime(2023, 3, 9, 1, 2, 3), _utc(2023, 3, 8, 20, 26, 40),
+    return (datetime.datetime(2023, 3, 9, 1, 2, 3), _utc(2023, 3, 8, 20, 26, 40), title, url,
             'WINDOW-1', uuid, index, 'No', 5, '', source)
+
+
+def _session_tab(*values):
+    """A Safari Last Session row, which leads with Last Visit Time."""
+    row = _tab(*values)
+    return (row[1], row[0]) + row[2:]
+
+
+def _url(row):
+    return next(value for value in row if str(value).startswith('https://'))
 
 
 # artifact, file name, run-log label, the plist with one entry and with two, and the rows each
@@ -92,7 +102,8 @@ PLISTS = (
      [_tab(*ONE, 0, None)[:-1]], [_tab(*ONE, 0, None)[:-1], _tab(*TWO, 1, None)[:-1]]),
     (safaribrowsing.safariLastSession, 'LastSession.plist', 'Safari Last Session',
      _session(ONE), _session(ONE, TWO),
-     [_tab(*ONE, 0, None)[:-1]], [_tab(*ONE, 0, None)[:-1], _tab(*TWO, 1, None)[:-1]]),
+     [_session_tab(*ONE, 0, None)[:-1]],
+     [_session_tab(*ONE, 0, None)[:-1], _session_tab(*TWO, 1, None)[:-1]]),
 )
 
 CLOUD_TABLES = (
@@ -111,7 +122,7 @@ THIRD_TAB = ('TAB-3', 'Three', 'https://three.example/')
 
 def _cloud_row(tab, source, title=None):
     uuid, stored_title, url = tab
-    return (title or stored_title, url, None, 'A phone', '', 'DEVICE-1', _utc(2023, 3, 8, 20, 26, 40), '',
+    return (None, _utc(2023, 3, 8, 20, 26, 40), title or stored_title, url, 'A phone', '', 'DEVICE-1', '',
             '', '', '', uuid, source)
 
 
@@ -176,7 +187,7 @@ class SafariStoresHeldTwiceTest(unittest.TestCase):
                 second = self._plist(DATA_VIEW, name, two)
                 self.assertNotEqual(first, second)
                 rows, source, log = self._run(processor)
-                self.assertEqual(sorted(rows, key=lambda row: (row[-1], row[1])),
+                self.assertEqual(sorted(rows, key=lambda row: (row[-1], _url(row))),
                                  [row + (f'{DATA_VIEW}/{name}',) for row in two_rows]
                                  + [row + (f'{USER}/{name}',) for row in one_rows])
                 self.assertEqual(sorted(source.split('\n')), [f'{DATA_VIEW}/{name}', f'{USER}/{name}'])

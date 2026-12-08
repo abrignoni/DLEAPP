@@ -110,21 +110,21 @@ class SafariCloudTabsTest(unittest.TestCase):
         self._database(USER)
         headers, rows, source, _log = self._run(safaribrowsing.safariCloudTabs)
         self.assertEqual(headers, (
-            'Tab Title', 'URL', ('Last Viewed', 'datetime'), 'Device Name', 'Device Type', 'Device UUID',
-            ('Device Last Modified', 'datetime'), 'Ephemeral Device', 'Pinned', 'Showing Reader',
+            ('Last Viewed', 'datetime'), ('Device Last Modified', 'datetime'), 'Tab Title', 'URL',
+            'Device Name', 'Device Type', 'Device UUID', 'Ephemeral Device', 'Pinned', 'Showing Reader',
             'Reader Scroll Page', 'Tab UUID', 'Source File'))
         self.assertEqual(rows, [
-            ('One', 'https://one.example/', VIEWED, 'A phone', 'type.phone', 'DEVICE-1', MODIFIED, 'Yes',
+            (VIEWED, MODIFIED, 'One', 'https://one.example/', 'A phone', 'type.phone', 'DEVICE-1', 'Yes',
              'Yes', 'Yes', 3, 'TAB-1', USER),
             # A stored last_viewed_time of 0 shows a blank.
-            ('Two', 'https://two.example/', None, 'A phone', 'type.phone', 'DEVICE-1', MODIFIED, 'Yes',
+            (None, MODIFIED, 'Two', 'https://two.example/', 'A phone', 'type.phone', 'DEVICE-1', 'Yes',
              '', '', '', 'TAB-2', USER)])
         self.assertEqual(source, USER)
 
     def test_a_database_without_the_two_newer_columns_shows_blanks_for_them(self):
         self._database(USER, new=False)
         _headers, rows, _source, _log = self._run(safaribrowsing.safariCloudTabs)
-        self.assertEqual([(row[0], row[2], row[4], row[9]) for row in rows],
+        self.assertEqual([(row[2], row[0], row[5], row[9]) for row in rows],
                          [('One', None, '', 'Yes'), ('Two', None, '', '')])
         _headers, rows, _source, _log = self._run(safaribrowsing.safariCloudTabDevices)
         self.assertEqual(rows, [(LATER, 'A laptop', '', 'DEVICE-2', 0, 'No', 'Yes', USER),
@@ -146,7 +146,7 @@ class SafariCloudTabsTest(unittest.TestCase):
     def test_a_tab_whose_device_row_is_missing_shows_blank_device_columns(self):
         self._database(USER, devices=(LAPTOP,))
         _headers, rows, _source, _log = self._run(safaribrowsing.safariCloudTabs)
-        self.assertEqual([row[3:7] for row in rows], [('', '', '', None), ('', '', '', None)])
+        self.assertEqual([(row[1],) + row[4:7] for row in rows], [(None, '', '', ''), (None, '', '', '')])
         _headers, rows, _source, _log = self._run(safaribrowsing.safariCloudTabDevices)
         self.assertEqual([(row[1], row[4]) for row in rows], [('A laptop', 0)])
 

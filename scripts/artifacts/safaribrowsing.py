@@ -961,9 +961,9 @@ def _tab_row(tab, window_uuid, window_closed, is_private):
     session_state = tab.get("SessionState")
     state_size = len(session_state) if isinstance(session_state, (bytes, bytearray)) else ""
     return (
-        tab.get("TabTitle", ""), tab.get("TabURL", ""),
         tab.get("DateClosed") or window_closed,
         _plist_time(tab.get("LastVisitTime")),
+        tab.get("TabTitle", ""), tab.get("TabURL", ""),
         window_uuid, tab.get("TabUUID", ""),
         tab.get("TabIndex", ""), is_private, state_size,
     )
@@ -993,7 +993,7 @@ def _closed_entry_rows(state):
 @artifact_processor
 def safariRecentlyClosedTabs(context):
     data_headers = (
-        "Tab Title", "URL", ("Closed", "datetime"), ("Last Visit Time", "datetime"),
+        ("Closed", "datetime"), ("Last Visit Time", "datetime"), "Tab Title", "URL",
         "Window UUID", "Tab UUID", "Tab Index", "Private Window",
         "Session State Size (bytes)", ("Snapshot", "media"), "Source File",
     )
@@ -1024,8 +1024,8 @@ def safariRecentlyClosedTabs(context):
 @artifact_processor
 def safariLastSession(context):
     data_headers = (
-        "Tab Title", "URL", ("Window Closed", "datetime"),
-        ("Last Visit Time", "datetime"), "Window UUID", "Tab UUID",
+        ("Last Visit Time", "datetime"), ("Window Closed", "datetime"),
+        "Tab Title", "URL", "Window UUID", "Tab UUID",
         "Tab Index", "Private Window", "Session State Size (bytes)",
         ("Snapshot", "media"), "Source File",
     )
@@ -1040,7 +1040,8 @@ def safariLastSession(context):
         read_sources.append(relative_source)
         for window in plist.get("SessionWindows", []) or []:
             for row in _tab_rows(window):
-                data_list.append(row + (snapshot(store, row[5]), relative_source))
+                data_list.append((row[1], row[0]) + row[2:]
+                                 + (snapshot(store, row[5]), relative_source))
 
     logfunc(f"Safari Last Session: {len(data_list)} tab(s) across "
             f"{len(read_sources)} file(s).")
@@ -1101,8 +1102,8 @@ def _yes_no(value):
 @artifact_processor
 def safariCloudTabs(context):
     data_headers = (
-        "Tab Title", "URL", ("Last Viewed", "datetime"), "Device Name",
-        "Device Type", "Device UUID", ("Device Last Modified", "datetime"),
+        ("Last Viewed", "datetime"), ("Device Last Modified", "datetime"),
+        "Tab Title", "URL", "Device Name", "Device Type", "Device UUID",
         "Ephemeral Device", "Pinned", "Showing Reader", "Reader Scroll Page",
         "Tab UUID", "Source File",
     )
@@ -1131,9 +1132,9 @@ def safariCloudTabs(context):
                 continue
             seen.add(record)
             data_list.append((
-                title or "", url or "", _mac_abs_s_to_utc(last_viewed),
+                _mac_abs_s_to_utc(last_viewed), _mac_abs_s_to_utc(last_modified),
+                title or "", url or "",
                 device_name or "", device_type or "", device_uuid or "",
-                _mac_abs_s_to_utc(last_modified),
                 "Yes" if is_ephemeral else "",
                 "Yes" if is_pinned else "", "Yes" if is_reader else "",
                 reader_page if reader_page is not None else "",

@@ -267,8 +267,8 @@ def rocketChatRooms(context):
 
 @artifact_processor
 def rocketChatServers(context):
-    data_headers = ('Title', 'URL', 'Server Version', 'User Logged In', 'User Roles', 'Last Path', 'Supported Version',
-                    ('Version Validated (UTC)', 'datetime'))
+    data_headers = (('Version Validated (UTC)', 'datetime'), 'Title', 'URL', 'Server Version', 'User Logged In',
+                    'User Roles', 'Last Path', 'Supported Version')
     found = sorted(str(p) for p in context.get_files_found() if os.path.isfile(str(p)))
     rows, sources = [], []
     for path in (p for p in found if os.path.basename(p) == 'config.json'):
@@ -286,10 +286,11 @@ def rocketChatServers(context):
         for server in servers:
             if not isinstance(server, dict):
                 continue
-            rows.append((_text(server.get('title')), _text(server.get('url')), _text(server.get('version')),
+            rows.append((_iso(server.get('supportedVersionsValidatedAt')),
+                         _text(server.get('title')), _text(server.get('url')), _text(server.get('version')),
                          _yes_no(server.get('userLoggedIn')),
                          ', '.join(str(r) for r in server.get('userRoles') or []), _text(server.get('lastPath')),
-                         _yes_no(server.get('isSupportedVersion')), _iso(server.get('supportedVersionsValidatedAt'))))
+                         _yes_no(server.get('isSupportedVersion'))))
     return data_headers, rows, '\n'.join(sources)
 
 

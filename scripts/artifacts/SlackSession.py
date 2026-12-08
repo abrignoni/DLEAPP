@@ -97,8 +97,8 @@ def _format_duration(start_dt, end_dt):
 @artifact_processor
 def slackSessions(context):
     data_headers = (
-        "Team ID", "Session ID", ("Session Start", "datetime"),
-        ("Last Activity", "datetime"), ("Last Logged", "datetime"), "Duration",
+        ("Session Start", "datetime"), ("Last Activity", "datetime"),
+        ("Last Logged", "datetime"), "Team ID", "Session ID", "Duration",
         "LevelDB Sequence", "Record State", "Source File",
     )
 
@@ -130,11 +130,11 @@ def slackSessions(context):
             seen.add(key)
 
             data_list.append((
-                team_id,
-                session_id,
                 start_dt,
                 activity_dt,
                 logged_dt,
+                team_id,
+                session_id,
                 _format_duration(start_dt, activity_dt),
                 record.sequence,
                 record.state,
@@ -142,7 +142,7 @@ def slackSessions(context):
             ))
 
     data_list.sort(
-        key=lambda row: row[2] if isinstance(row[2], datetime)
+        key=lambda row: row[0] if isinstance(row[0], datetime)
         else datetime.min.replace(tzinfo=timezone.utc),
         reverse=True,
     )

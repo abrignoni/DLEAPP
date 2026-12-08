@@ -377,8 +377,8 @@ class ArtifactRuns(unittest.TestCase):
 
     def test_tasks(self):
         _, rows, located = self.run_artifact(ev.linuxEvolutionTasks)
-        self.assertEqual(rows[0][:7], ('2026-10-15', '', 'Known open task', '', 'NEEDS-ACTION', '1', ''))
-        self.assertEqual(rows[1][4:8], ('COMPLETED', '', '100', utc(2026, 9, 30, 12, 0, 0)))
+        self.assertEqual(rows[0][3:10], ('2026-10-15', '', 'Known open task', '', 'NEEDS-ACTION', '1', ''))
+        self.assertEqual((rows[1][1],) + rows[1][7:10], (utc(2026, 9, 30, 12, 0, 0), 'COMPLETED', '', '100'))
         self.assertEqual(rows[1][11], 'system')
         self.assertTrue(located.endswith('tasks.ics'))
 

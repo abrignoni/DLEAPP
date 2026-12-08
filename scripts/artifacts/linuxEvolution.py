@@ -477,8 +477,8 @@ def linuxEvolutionEvents(context):
 
 @artifact_processor
 def linuxEvolutionTasks(context):
-    data_headers = ('Due', 'Time Zone', 'Summary', 'Description', 'Status', 'Priority', 'Percent Complete',
-                    ('Completed', 'datetime'), ('Created', 'datetime'), ('Last Modified', 'datetime'), 'UID',
+    data_headers = (('Created', 'datetime'), ('Completed', 'datetime'), ('Last Modified', 'datetime'), 'Due',
+                    'Time Zone', 'Summary', 'Description', 'Status', 'Priority', 'Percent Complete', 'UID',
                     'Task List', 'Source File')
     data_list, read, counts = [], [], Counter()
     for path in _ics_files(context, 'tasks.ics'):
@@ -490,10 +490,11 @@ def linuxEvolutionTasks(context):
         for props in tasks:
             due = _first(props, 'DUE')
             due_text, due_zone = ical_time(due[2], due[1]) if due else ('', '')
-            data_list.append((due_text, due_zone, prop_text(props, 'SUMMARY'), prop_text(props, 'DESCRIPTION'),
-                              prop_text(props, 'STATUS'), prop_text(props, 'PRIORITY'), prop_text(props, 'PERCENT-COMPLETE'),
-                              _stamp(props, 'COMPLETED', counts), _stamp(props, 'CREATED', counts),
-                              _stamp(props, 'LAST-MODIFIED', counts), prop_text(props, 'UID'),
+            data_list.append((_stamp(props, 'CREATED', counts), _stamp(props, 'COMPLETED', counts),
+                              _stamp(props, 'LAST-MODIFIED', counts), due_text, due_zone,
+                              prop_text(props, 'SUMMARY'), prop_text(props, 'DESCRIPTION'),
+                              prop_text(props, 'STATUS'), prop_text(props, 'PRIORITY'),
+                              prop_text(props, 'PERCENT-COMPLETE'), prop_text(props, 'UID'),
                               os.path.basename(os.path.dirname(path)), relative))
         if tasks:
             read.append(path)

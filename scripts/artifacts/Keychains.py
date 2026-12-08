@@ -537,7 +537,7 @@ _LOCAL_ITEMS_QUERIES = (
 @artifact_processor
 def keychainLocalItems(context):
     data_headers = (
-        "Item Class", ("Created", "datetime"), ("Modified", "datetime"),
+        ("Created", "datetime"), ("Modified", "datetime"), "Item Class",
         "Label", "Account", "Service/Server", "Resolved (SHA-1 Dictionary Match)",
         "Access Group", "Protection Domain (raw)", "Encrypted Data Size (bytes)",
         "Source File",
@@ -564,7 +564,7 @@ def keychainLocalItems(context):
             for cdat, mdat, labl, acct, svce, agrp, pdmn, data_len in rows:
                 resolved = _resolve(hash_dict, Label=labl, Account=acct, Service=svce)
                 data_list.append((
-                    item_class, _mac_abs_s_to_utc(cdat), _mac_abs_s_to_utc(mdat),
+                    _mac_abs_s_to_utc(cdat), _mac_abs_s_to_utc(mdat), item_class,
                     _sqlite_field(labl), _sqlite_field(acct), _sqlite_field(svce),
                     resolved, agrp or "", pdmn or "",
                     data_len if data_len is not None else "", relative_source,

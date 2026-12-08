@@ -778,6 +778,9 @@ def wireAccountInfo(context):
         c = rec["value"] if rec else {}
         client_id = c.get("id") or cred_clients.get(uid, "")
         data_list.append((
+            _iso_to_dt(c.get("time")),
+            _iso_to_dt(c.get("last_active")),
+            _unix_to_dt(cred_created.get(uid)) if cred_created.get(uid) else "",
             f"@{u.get('handle')}" if u.get("handle") else "",
             u.get("name", ""),
             uid,
@@ -786,9 +789,6 @@ def wireAccountInfo(context):
             c.get("label", ""),
             c.get("class", ""),
             c.get("type", ""),
-            _iso_to_dt(c.get("time")),
-            _iso_to_dt(c.get("last_active")),
-            _unix_to_dt(cred_created.get(uid)) if cred_created.get(uid) else "",
             (c.get("meta") or {}).get("is_verified"),
             u.get("email", ""),
             _domain_of(u) or "",
@@ -797,10 +797,10 @@ def wireAccountInfo(context):
         ))
 
     data_headers = (
-        "Handle", "Display Name", "User ID", "Local Client (Device) ID",
-        "Device Model", "Device Label", "Device Class", "Device Type",
         ("Device Registered", "datetime"), ("Device Last Active", "datetime"),
-        ("MLS Identity Created", "datetime"), "Device Verified", "Email",
+        ("MLS Identity Created", "datetime"), "Handle", "Display Name", "User ID",
+        "Local Client (Device) ID", "Device Model", "Device Label",
+        "Device Class", "Device Type", "Device Verified", "Email",
         "Domain", "Team ID", "Supported Protocols",
     )
     return data_headers, data_list, _source(context, dirs)
@@ -875,6 +875,8 @@ def wireDevices(context):
 
         mls_keys = v.get("mls_public_keys") or {}
         data_list.append((
+            _iso_to_dt(v.get("time")),
+            _iso_to_dt(v.get("last_active")),
             _display_name(users, owner_uid, _row_owner(rec.get("db_name"), self_ids))
             if owner_uid else "",
             relationship,
@@ -883,8 +885,6 @@ def wireDevices(context):
             v.get("model", ""),
             v.get("label", ""),
             v.get("type", ""),
-            _iso_to_dt(v.get("time")),
-            _iso_to_dt(v.get("last_active")),
             (v.get("meta") or {}).get("is_verified"),
             v.get("domain") or "",
             ", ".join(sorted(mls_keys.keys())) if isinstance(mls_keys, dict) else "",
@@ -893,8 +893,8 @@ def wireDevices(context):
         ))
 
     data_headers = (
-        "Device Owner", "Relationship", "Client (Device) ID", "Class", "Model",
-        "Label", "Type", ("Registered", "datetime"), ("Last Active", "datetime"),
+        ("Registered", "datetime"), ("Last Active", "datetime"), "Device Owner",
+        "Relationship", "Client (Device) ID", "Class", "Model", "Label", "Type",
         "Fingerprint Verified", "Domain", "MLS Public Key Types", "Capabilities",
         "Recorded In Account",
     )

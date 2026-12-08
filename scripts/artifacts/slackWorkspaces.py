@@ -124,8 +124,8 @@ def _load_json(record):
 @artifact_processor
 def slackWorkspaces(context):
     data_headers = (
-        "Team ID", "Team Name", "Team URL", "User ID", "Domain",
         ("Most Recently Used", "datetime"), ("Version Timestamp", "datetime"),
+        "Team ID", "Team Name", "Team URL", "User ID", "Domain",
         "Last Viewed Channel/DM ID", "Token (masked)", "Last Active",
         "Other Fields", "LevelDB Sequence", "Record State", "Source File",
     )
@@ -173,13 +173,13 @@ def slackWorkspaces(context):
             seen.add(key)
 
             data_list.append((
+                most_recently_used,
+                version_ts,
                 team_id,
                 team.get("name", ""),
                 team.get("url", ""),
                 team.get("user_id", ""),
                 team.get("domain", ""),
-                most_recently_used,
-                version_ts,
                 last_entity_id,
                 token_masked,
                 "Yes" if team_id == last_active_id else "",
@@ -190,7 +190,7 @@ def slackWorkspaces(context):
             ))
 
     data_list.sort(
-        key=lambda row: row[5] if isinstance(row[5], datetime)
+        key=lambda row: row[0] if isinstance(row[0], datetime)
         else datetime.min.replace(tzinfo=timezone.utc),
         reverse=True,
     )
