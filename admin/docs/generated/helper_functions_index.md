@@ -397,6 +397,8 @@ Imported as a module by 4 artifact module(s), whose uses of its names are not co
 | | `FileSeekerZip.peek` | `peek(self, filepattern, size=PEEK_SIZE)` | Each file member filepattern matches, as search() matches it, read only as far |
 | | `FileSeekerZip.search` | `search(self, filepattern, return_on_first_hit=False, force=False)` | (no docstring) |
 | | `FileSeekerZip.cleanup` | `cleanup(self)` | (no docstring) |
+| 0 | `log_windows_volume_roots` | `log_windows_volume_roots(roots)` | Say in the run log which folders are matched whatever the case of their names. |
+| 0 | `match_form` | `match_form(path)` | ``path`` as artifact patterns are matched against it: case kept, and on Windows |
 | 0 | `read_clbx_metadata` | `read_clbx_metadata(zip_file, metadata_member, prefix, records, msgpack)` | Add the (btime, mtime, atime, ctime) of each member a CLBX metadata.msgpack names to records. |
 | 0 | `staged_files_tsv_line` | `staged_files_tsv_line(file_info, kind, digest)` | One row of _TSV Exports/_Staged files SHA-256.tsv (STAGED_FILES_TSV_HEADER). |
 | 0 | `staged_time_values` | `staged_time_values(file_info)` | {_file_path_list column: value} for a staged file's times. |
@@ -404,6 +406,7 @@ Imported as a module by 4 artifact module(s), whose uses of its names are not co
 | 0 | class `StagedTimes` | | The times the evidence records for one staged file, as its seeker read them. |
 | 0 | `tar_member_times` | `tar_member_times(member)` | The StagedTimes a tar member records, all from its headers. |
 | 0 | `utc_text` | `utc_text(seconds)` | Unix seconds as ISO 8601 UTC text, YYYY-MM-DDTHH:MM:SSZ, with microseconds |
+| 0 | `windows_volume_roots` | `windows_volume_roots(paths)` | The folders of a logical input (a zip, a tar, an extraction folder, logical |
 | 0 | `zip_dos_time_text` | `zip_dos_time_text(info)` | A zip member's DOS date and time as text, exactly as zipfile decodes it from the |
 | 0 | `zip_member_reading` | `zip_member_reading(info)` | Everything FileSeekerZip records about a zip member's times, from one reading. |
 | 0 | `zip_member_times` | `zip_member_times(info)` | The times FileSeekerZip records for a zip member, and what it could not read. |
