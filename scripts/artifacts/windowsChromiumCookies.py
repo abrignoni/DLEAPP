@@ -13,26 +13,33 @@ __artifacts_v2__ = {
     "windowsChromiumCookies": {
         "name": "Windows Chromium Cookies (decrypted)",
         "description": "Cookie values from the Cookies databases of Windows Chromium browsers "
-                       "(Chrome, Edge, Brave, Vivaldi, Opera, Chromium), decrypted with the "
+                       "(Chrome, Edge, Brave, Vivaldi, Opera, Opera GX, 360 Safe Browser, Chromium), decrypted with the "
                        "installation's Local State key, which is unwrapped with the user DPAPI key "
                        "recovered either from the account's ARSO (TBAL) secret with the boot key "
                        "alone or from a cleartext account password supplied with "
-                       "--windows-user-password: host, name, path and the decrypted value.",
+                       "--windows-user-password: host, name, path and the decrypted value. A non-empty encrypted value that is not "
+                       "decrypted is listed with its scheme and a status, and Value is empty.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-11-02",
-        "last_update_date": "2026-11-27",
+        "last_update_date": "2026-12-07",
         "requirements": "none",
         "category": "Browsers",
         "platforms": ("Windows",),
         "notes": "Decrypts the encrypted_value column of the cookies table of each Windows "
-                 "Chromium Cookies database (<profile>/Cookies on older releases, "
-                 "<profile>/Network/Cookies on newer ones). Chromium stores a random AES-256 key "
+                 "Chromium Cookies database (<profile>/Cookies or "
+                 "<profile>/Network/Cookies). A cookies row whose encrypted_value is empty or NULL gives no "
+                 "row here, and the plaintext value column is not read. Chromium stores a random AES-256 key "
                  "in the installation's Local State under os_crypt.encrypted_key, as base64 of the "
                  "literal 'DPAPI' followed by a user DPAPI blob of the key "
                  "(Reference: Chromium, 'os_crypt_win.cc', "
                  "https://github.com/chromium/chromium/blob/bcf73217bfaf1adb3b51ba42dbfc9c396e8dc1c7/components/os_crypt/sync/os_crypt_win.cc), "
                  "and encrypts each cookie value with it as 'v10' + 12-byte nonce + ciphertext + "
-                 "16-byte tag, AES-256-GCM. Opening the Local State key needs the user DPAPI "
+                 "16-byte tag, AES-256-GCM. encrypted_value is read as its stored bytes whether SQLite "
+                 "holds it as a BLOB or as TEXT. Chromium's upgrade of a Cookies database from schema "
+                 "version 23 to 24 rewrites the existing values it can decrypt with a text bind (BindString; Reference: "
+                 "https://github.com/chromium/chromium/blob/bcf73217bfaf1adb3b51ba42dbfc9c396e8dc1c7/net/extras/sqlite/sqlite_persistent_cookie_store.cc#L1398-L1404). "
+                 "On hexordia_mvs2025_win11, 538 of the 819 values in the Microsoft Edge database, "
+                 "schema version 24, are stored as TEXT; what wrote them on that image is not established. Opening the Local State key needs the user DPAPI "
                  "master key, recovered here with the boot key alone from the account's Automatic "
                  "Restart Sign-On (TBAL) secret (by the library's reading, the SHA-1 hash a TBAL "
                  "secret carries, salted with the account SID, opens the user master keys), or "
@@ -55,15 +62,12 @@ __artifacts_v2__ = {
                  "'app_bound_encryption_provider_win.cc', "
                  "https://github.com/chromium/chromium/blob/bcf73217bfaf1adb3b51ba42dbfc9c396e8dc1c7/chrome/browser/os_crypt/app_bound_encryption_provider_win.cc, "
                  "and the Google Security blog 'Improving the security of Chrome cookies on "
-                 "Windows', 30 July 2024), which this module reports but does not decrypt: the final key is held by "
-                 "Chrome's elevation service (running as SYSTEM) and is version-specific (published "
-                 "research reports it hardcoded in elevation_service.exe or bound to the machine, and "
-                 "the scheme has changed repeatedly since Chrome 127), so there is no stable offline "
-                 "recovery and a v20 value is instead recovered by live acquisition with the service "
-                 "available; 'unknown' for anything else. Status is 'recovered' when the value decrypted, "
+                 "Windows', 30 July 2024), which this module reports but does not decrypt "
+                 "(that blog describes a privileged service that verifies which application is asking); "
+                 "'unknown' for anything else. Status is 'recovered' when the value decrypted, "
                  "'locked (not decrypted)' when the value is v10 or dpapi and no recovered key "
                  "decrypted it: no key was recovered (no TBAL secret and no supplied password that "
-                 "opens the account's master keys, or the master keys or Local State absent), or the recovered key did not "
+                 "opens the account's master keys, or the master keys or Local State absent or unreadable), or the recovered key did not "
                  "verify the value; 'app-bound (v20) not decrypted' for a v20 value, and "
                  "'unrecognized value format' otherwise. Last Access Time, Created and Expires are "
                  "last_access_utc, creation_utc and expires_utc, microseconds since 1601-01-01 UTC "
@@ -79,12 +83,15 @@ __artifacts_v2__ = {
                  "24 (so the host-hash prefix path is exercised), encrypted under the account's "
                  "genuine os_crypt key and decrypted through the account password; the v10 chain "
                  "is also covered by the library's forged round-trip tests. The 'dpapi' (legacy "
-                 "per-value) and 'v20' branches are source-verified and unit-tested but were not "
-                 "exercised against real data here, nor was the schema-version-23-and-earlier "
-                 "no-prefix path. Not covered: App-Bound (v20) values, and profiles whose account "
-                 "key cannot be recovered; the ARSO/TBAL recovery path and the Edge, Brave, "
-                 "Vivaldi, Opera and Chromium folders were not exercised against real data here "
-                 "(only Google Chrome was). The dpapiprobe TBAL layout was read from one Windows "
+                 "per-value) branch is source-verified but was not exercised against "
+                 "real data here, nor was the schema-version-23-and-earlier no-prefix path. On "
+                 "hexordia_mvs2025_win11 all 819 Microsoft Edge values are v20 and are reported, "
+                 "not decrypted. That status is set from the v20 prefix: the Edge Local State on that "
+                 "image does not parse, so no app-bound key was read from it. Not decrypted: App-Bound (v20) values, and values in profiles whose account "
+                 "key cannot be recovered; the ARSO/TBAL recovery path and the Brave, Vivaldi, "
+                 "Opera Stable and Chromium folders were not exercised against real data here, and "
+                 "no real value from a browser other than Google Chrome has been decrypted. "
+                 "The dpapiprobe TBAL layout was read from one Windows "
                  "image upstream and is covered by the library's forged tests."
                  " Opera GX and 360 Safe Browser are read from their Windows user data folders, AppData/Roaming/Opera Software/Opera GX Stable and AppData/Roaming/360se6/User Data; on the known data windows11_arm_operagx_360se_known_20261107 (Opera GX 139.0.6053.42 and 360 Safe Browser 16.1.2000.64 on Windows 11, each opened three local test pages) this artifact gave 2 rows for Opera GX and 17 for 360 Safe Browser. On the known data one cookie per browser was set by a test page; the other rows came from pages the browsers loaded on their own. The known data holds no DPAPI master key, so none of its values were decrypted.",
         "paths": (
@@ -114,6 +121,7 @@ __artifacts_v2__ = {
         "output_types": "standard",
         "artifact_icon": "database",
         "sample_data": {
+            "hexordia_mvs2025_win11": "Windows 11 build 26100.2033, Microsoft Edge, Cookies schema 24 | 819 rows (all v20, none decrypted)",
             "windows11_chromium_oscrypt_known_20261102": "Windows 11 build 26200, Chrome v10, Cookies schema 24 | 1 row (minted known account, recovered via the account password)",
             "windows11_arm_operagx_360se_known_20261107": "Windows 11 build 26200 (ARM64), Opera GX 139.0.6053.42 and 360 Safe Browser 16.1.2000.64 | 19 rows",
         },
@@ -191,9 +199,11 @@ def windowsChromiumCookies(context):
             secure = 'is_secure' if 'is_secure' in present else 'secure'
             httponly = 'is_httponly' if 'is_httponly' in present else 'httponly'
             version = _db_version(db)
+            # CAST: this BLOB column can hold TEXT, which the store's text_factory
+            # would decode to str, replacing the bytes that are not UTF-8.
             rows = db.execute(f'''
                 SELECT last_access_utc, creation_utc, expires_utc, host_key, name, path,
-                       {secure}, {httponly}, encrypted_value
+                       {secure}, {httponly}, CAST(encrypted_value AS BLOB)
                 FROM cookies ORDER BY host_key, name, path''').fetchall()
         except sqlite3.Error as ex:
             logfunc(f'{_LABEL}: could not read {relative}: {ex}')
@@ -205,7 +215,7 @@ def windowsChromiumCookies(context):
              enc) in rows:
             if not enc:
                 continue
-            clear, scheme = dpapiprobe.decrypt_value(bytes(enc), key=key, mk_pool=pool)
+            clear, scheme = dpapiprobe.decrypt_value(enc, key=key, mk_pool=pool)
             if clear is not None and scheme in ('v10', 'v20'):
                 clear = dpapiprobe.strip_cookie_host_hash(clear, version)
             value_text, status = _result(clear, scheme)
