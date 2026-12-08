@@ -17,7 +17,7 @@ __artifacts_v2__ = {
                        "installation's Local State key, which is unwrapped with the user DPAPI key "
                        "recovered either from the account's ARSO (TBAL) secret with the boot key "
                        "alone or from a cleartext account password supplied with "
-                       "--windows-user-password: host, name, path and the decrypted value. A value that is not "
+                       "--windows-user-password: host, name, path and the decrypted value. A non-empty encrypted value that is not "
                        "decrypted is listed with its scheme and a status, and Value is empty.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-11-02",
@@ -27,7 +27,8 @@ __artifacts_v2__ = {
         "platforms": ("Windows",),
         "notes": "Decrypts the encrypted_value column of the cookies table of each Windows "
                  "Chromium Cookies database (<profile>/Cookies or "
-                 "<profile>/Network/Cookies). Chromium stores a random AES-256 key "
+                 "<profile>/Network/Cookies). A cookies row whose encrypted_value is empty or NULL gives no "
+                 "row here, and the plaintext value column is not read. Chromium stores a random AES-256 key "
                  "in the installation's Local State under os_crypt.encrypted_key, as base64 of the "
                  "literal 'DPAPI' followed by a user DPAPI blob of the key "
                  "(Reference: Chromium, 'os_crypt_win.cc', "
@@ -86,7 +87,7 @@ __artifacts_v2__ = {
                  "real data here, nor was the schema-version-23-and-earlier no-prefix path. On "
                  "hexordia_mvs2025_win11 all 819 Microsoft Edge values are v20 and are reported, "
                  "not decrypted. That status is set from the v20 prefix: the Edge Local State on that "
-                 "image does not parse, so no app-bound key was read from it. Not covered: decryption of App-Bound (v20) values, and profiles whose account "
+                 "image does not parse, so no app-bound key was read from it. Not decrypted: App-Bound (v20) values, and values in profiles whose account "
                  "key cannot be recovered; the ARSO/TBAL recovery path and the Brave, Vivaldi, "
                  "Opera Stable and Chromium folders were not exercised against real data here, and "
                  "no real value from a browser other than Google Chrome has been decrypted. "
