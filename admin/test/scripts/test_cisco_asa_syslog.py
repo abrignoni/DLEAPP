@@ -30,6 +30,10 @@ class PrefixTest(unittest.TestCase):
     def test_an_rfc3339_time_is_read_as_utc_and_the_host_follows(self):
         self.assertEqual(asa.split_prefix('2026-01-02T03:04:05-05:00 fw1 :'), (WHEN, 'fw1'))
 
+    def test_a_tab_after_the_time_still_separates_the_host(self):
+        self.assertEqual(asa.split_prefix('2026-01-02T03:04:05-05:00\tfw1 :'), (WHEN, 'fw1'))
+        self.assertEqual(asa.split_prefix('2026-01-02T03:04:05-05:00'), (WHEN, ''))
+
     def test_a_pri_is_dropped_before_the_time(self):
         self.assertEqual(asa.split_prefix('<166>2026-01-02T08:04:05Z fw1 :'), (WHEN, 'fw1'))
 
@@ -65,6 +69,21 @@ class FieldsTest(unittest.TestCase):
                                           'Bytes rcv: 3400, Reason: User Requested')
         self.assertEqual(fields[:3], ('GP', 'bob', '203.0.113.9'))
         self.assertEqual(fields[7:12], ('SSL', '0h:05m:10s', 1200, 3400, 'User Requested'))
+
+    def test_a_disconnect_reason_is_not_replaced_by_termination_text(self):
+        fields = asa.vpn_fields('113019', 'Group = GP, Username = bob, IP = 203.0.113.9, Session disconnected. '
+                                          'Session Type: SSL, Duration: 0h:00m:01s, Bytes xmt: 1, Bytes rcv: 2, '
+                                          'Reason: SVC closing connection: Idle Timeout')
+        self.assertEqual(fields[11], 'SVC closing connection: Idle Timeout')
+        fields = asa.vpn_fields('722037', 'Group <GP> User <bob> IP <203.0.113.9> SVC closing connection: '
+                                          'DPD failure.')
+        self.assertEqual(fields[11], 'DPD failure')
+
+    def test_an_oversized_byte_count_is_not_read_as_a_disconnect(self):
+        fields = asa.vpn_fields('113019', 'Group = GP, Username = bob, IP = 203.0.113.9, Session disconnected. '
+                                          'Session Type: SSL, Duration: 0h:00m:01s, Bytes xmt: ' + '9' * 5000 +
+                                          ', Bytes rcv: 2, Reason: User Requested')
+        self.assertEqual(fields[9:12], ('', '', ''))
 
     def test_vpn_dap_line_carries_the_connection(self):
         fields = asa.vpn_fields('734001', 'DAP: User bob, Addr 203.0.113.9, Connection AnyConnect: '

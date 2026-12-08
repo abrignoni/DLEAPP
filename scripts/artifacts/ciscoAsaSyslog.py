@@ -226,8 +226,8 @@ _GROUP_USER_IP = re.compile(r'Group <?(.*?)>? User <?(.*?)>? IP <?([^\s>]*)>? (.
 _GROUP_EQUALS = re.compile(r'Group = (.*?), Username = (.*?), IP = ([^,\s]*), (.*)')
 _DAP = re.compile(r'DAP: User (.*?), Addr ([^,\s]*), Connection (.*?): (.*)')
 _ASSIGNED = re.compile(r'IPv4 Address <?([^\s>]*)>? IPv6 address <?([^\s>]*)>? assigned to session')
-_DISCONNECT = re.compile(r'Session disconnected\. Session Type: (.*?), Duration: (.*?), Bytes xmt: (\d+), '
-                         r'Bytes rcv: (\d+), Reason: (.*)')
+_DISCONNECT = re.compile(r'Session disconnected\. Session Type: (.*?), Duration: (.*?), Bytes xmt: (\d{1,20}), '
+                         r'Bytes rcv: (\d{1,20}), Reason: (.*)')
 _CLIENT_TYPE = re.compile(r'Client Type: (.*)')
 _TERMINATED = re.compile(r'WebVPN session terminated: (.*?)\.?$')
 _SVC_CLOSING = re.compile(r'SVC closing connection: (.*?)\.?$')
@@ -261,7 +261,8 @@ def is_asa_log(data):
 def split_prefix(prefix):
     """(UTC time or '', host) from the text before %ASA-: an RFC 3339 time after any <PRI>, then a host word."""
     rest = _PRI.sub('', prefix.strip(), count=1) if prefix.strip().startswith('<') else prefix.strip()
-    stamp, _, after = rest.partition(' ')
+    parts = rest.split(None, 1)
+    stamp, after = (parts + ['', ''])[:2] if parts else ('', '')
     if not RFC3339.fullmatch(stamp):
         return '', ''
     host = after.strip().rstrip(':').strip()
@@ -311,10 +312,10 @@ def vpn_fields(message_id, text):
     if disconnect:
         session_type, duration, sent, received, reason = disconnect.groups()
         sent, received = int(sent), int(received)
-    for pattern in (_TERMINATED, _SVC_CLOSING):
-        found = pattern.search(event)
-        if found:
-            reason = found.group(1)
+    pattern = {'716002': _TERMINATED, '722037': _SVC_CLOSING}.get(message_id)
+    found = pattern.match(event) if pattern else None
+    if found:
+        reason = found.group(1)
     return (group, user, address, event, ipv4, ipv6, client, session_type, duration, sent, received, reason,
             connection)
 
