@@ -323,9 +323,519 @@ __artifacts_v2__ = {
             "windows11_arm_opera_360_cache_known_20261120": "Windows 11 build 26200 (ARM64), Opera 140.0.6074.36, Opera GX 139.0.6053.63 and 360 Safe Browser 16.1.2000.64 | 0 rows (Extension State held no Clipboard History Manager key)",
         },
     },
+    "chromiumDarkReaderSiteLists": {
+        "name": "Dark Reader Site Lists",
+        "description": "Sites in the Dark Reader extension's disabledFor and enabledFor lists (sites it is set off or on for) in Chromium-based browser profiles.",
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-12-08",
+        "last_update_date": "2026-12-08",
+        "requirements": "none",
+        "category": "Browsers",
+        "platforms": ("Windows", "macOS", "Linux"),
+        "notes": "Reads the disabledFor and enabledFor keys of the Dark Reader extension (id eimadpbcbfnmbkopoojfekhnkhdbieeh) in its Local and Sync Extension Settings folders, with the LevelDB reader in scripts/vendor/ccl; both are lists of sites (https://github.com/darkreader/darkreader/blob/dbf2a1029131280d9dab21ed29f1dfdeb51a6cc7/src/definitions.d.ts#L104-L106). When the user toggles the current site in the popup or with the toggle command, Dark Reader adds the page's host, with its port when the URL has one (for a file: URL, the file's path; src/utils/url.ts lines 73-81), to disabledFor, or to enabledFor when it is off by default, the site is on its built-in dark list or the page was detected as already dark, and removes the host when the site is toggled back (src/background/extension.ts lines 592-633). The lists can also be edited in the extension's settings (src/ui/options/site-list/site-list-tab.tsx lines 14-25), so an entry is shown as stored. Settings are written to sync storage while the syncSettings setting is on, its default, and to local storage when it is off or a sync write fails (src/background/user-storage.ts lines 186-196, src/defaults.ts line 89). A first-start migration also writes both lists to local storage (user-storage.ts lines 101-116). One row per site found in any stored version of a list, each once per list and folder. List (as stored) is the key name. Storage Area is Local or Sync, from the folder. In Newest Value is Yes when the entry is in the key's newest value, No when it is only in an earlier value still in the LevelDB files, says so when the key's newest record is a deletion, and is Unknown when the newest value does not decode or is not of the expected shape, so an older value is never shown as current. First Seen Sequence is the LevelDB sequence number of the first value holding the site. On the known data windows11_arm_chrome_ext_batch2_k1, k2 and k3_known_20261208 (Chrome 157.0.8103.51 on Windows 11, the extension installed from the Chrome Web Store, no account; k2 is k1 after Chrome's Delete browsing data with the time range set to All time and the default boxes ticked, k3 is k2 after the extensions were removed), the site of one fictional test page was toggled off in the popup: 1 row on k1 and k2 (disabledFor, Sync, the host with its port); the Local copies of both lists were empty. Delete browsing data left the row (k2); removal deleted both folders (k3, no row). No account was signed in on the known data. With an account the Sync folder can also hold values synced from the user's other devices, which the known data did not test. Not read: the other settings in the two folders (theme, automation, installation time). Sequence numbers are LevelDB sequence numbers, which order the writes in the folder and are not times. Earlier values survive only until LevelDB compaction removes them (https://github.com/google/leveldb/blob/068d5ee1a3ac40dabd00d211d5013af44be55bea/doc/impl.md#L104), so their survival in a larger or older store is not established by the known data. Browser, Profile and User come from the path, as in the other Chromium artifacts. Source File names the folder each row came from. Only the user data folders of Google Chrome, Chromium, Microsoft Edge, Brave, Vivaldi, Opera, Opera GX and 360 Safe Browser are read, with each profile in its own folder; WebView2 and Electron app profiles and ChromeOS profiles (home/user/<hash>) are not read.",
+        "paths": (
+            '*/AppData/Local/Google/Chrome/User Data/*/Local Extension Settings/eimadpbcbfnmbkopoojfekhnkhdbieeh/*',
+            '*/Library/Application Support/Google/Chrome/*/Local Extension Settings/eimadpbcbfnmbkopoojfekhnkhdbieeh/*',
+            '*/.config/google-chrome/*/Local Extension Settings/eimadpbcbfnmbkopoojfekhnkhdbieeh/*',
+            '*/AppData/Local/Chromium/User Data/*/Local Extension Settings/eimadpbcbfnmbkopoojfekhnkhdbieeh/*',
+            '*/Library/Application Support/Chromium/*/Local Extension Settings/eimadpbcbfnmbkopoojfekhnkhdbieeh/*',
+            '*/.config/chromium/*/Local Extension Settings/eimadpbcbfnmbkopoojfekhnkhdbieeh/*',
+            '*/snap/chromium/common/chromium/*/Local Extension Settings/eimadpbcbfnmbkopoojfekhnkhdbieeh/*',
+            '*/.var/app/org.chromium.Chromium/config/chromium/*/Local Extension Settings/eimadpbcbfnmbkopoojfekhnkhdbieeh/*',
+            '*/AppData/Local/Microsoft/Edge/User Data/*/Local Extension Settings/eimadpbcbfnmbkopoojfekhnkhdbieeh/*',
+            '*/Library/Application Support/Microsoft Edge/*/Local Extension Settings/eimadpbcbfnmbkopoojfekhnkhdbieeh/*',
+            '*/.config/microsoft-edge/*/Local Extension Settings/eimadpbcbfnmbkopoojfekhnkhdbieeh/*',
+            '*/AppData/Local/BraveSoftware/Brave-Browser/User Data/*/Local Extension Settings/eimadpbcbfnmbkopoojfekhnkhdbieeh/*',
+            '*/Library/Application Support/BraveSoftware/Brave-Browser/*/Local Extension Settings/eimadpbcbfnmbkopoojfekhnkhdbieeh/*',
+            '*/.config/BraveSoftware/Brave-Browser/*/Local Extension Settings/eimadpbcbfnmbkopoojfekhnkhdbieeh/*',
+            '*/AppData/Local/Vivaldi/User Data/*/Local Extension Settings/eimadpbcbfnmbkopoojfekhnkhdbieeh/*',
+            '*/Library/Application Support/Vivaldi/*/Local Extension Settings/eimadpbcbfnmbkopoojfekhnkhdbieeh/*',
+            '*/.config/vivaldi/*/Local Extension Settings/eimadpbcbfnmbkopoojfekhnkhdbieeh/*',
+            '*/AppData/Roaming/Opera Software/Opera Stable/*/Local Extension Settings/eimadpbcbfnmbkopoojfekhnkhdbieeh/*',
+            '*/AppData/Roaming/Opera Software/Opera GX Stable/*/Local Extension Settings/eimadpbcbfnmbkopoojfekhnkhdbieeh/*',
+            '*/AppData/Roaming/360se6/User Data/*/Local Extension Settings/eimadpbcbfnmbkopoojfekhnkhdbieeh/*',
+            '*/Library/Application Support/com.operasoftware.Opera/*/Local Extension Settings/eimadpbcbfnmbkopoojfekhnkhdbieeh/*',
+            '*/.config/opera/*/Local Extension Settings/eimadpbcbfnmbkopoojfekhnkhdbieeh/*',
+            '*/AppData/Local/Google/Chrome/User Data/*/Sync Extension Settings/eimadpbcbfnmbkopoojfekhnkhdbieeh/*',
+            '*/Library/Application Support/Google/Chrome/*/Sync Extension Settings/eimadpbcbfnmbkopoojfekhnkhdbieeh/*',
+            '*/.config/google-chrome/*/Sync Extension Settings/eimadpbcbfnmbkopoojfekhnkhdbieeh/*',
+            '*/AppData/Local/Chromium/User Data/*/Sync Extension Settings/eimadpbcbfnmbkopoojfekhnkhdbieeh/*',
+            '*/Library/Application Support/Chromium/*/Sync Extension Settings/eimadpbcbfnmbkopoojfekhnkhdbieeh/*',
+            '*/.config/chromium/*/Sync Extension Settings/eimadpbcbfnmbkopoojfekhnkhdbieeh/*',
+            '*/snap/chromium/common/chromium/*/Sync Extension Settings/eimadpbcbfnmbkopoojfekhnkhdbieeh/*',
+            '*/.var/app/org.chromium.Chromium/config/chromium/*/Sync Extension Settings/eimadpbcbfnmbkopoojfekhnkhdbieeh/*',
+            '*/AppData/Local/Microsoft/Edge/User Data/*/Sync Extension Settings/eimadpbcbfnmbkopoojfekhnkhdbieeh/*',
+            '*/Library/Application Support/Microsoft Edge/*/Sync Extension Settings/eimadpbcbfnmbkopoojfekhnkhdbieeh/*',
+            '*/.config/microsoft-edge/*/Sync Extension Settings/eimadpbcbfnmbkopoojfekhnkhdbieeh/*',
+            '*/AppData/Local/BraveSoftware/Brave-Browser/User Data/*/Sync Extension Settings/eimadpbcbfnmbkopoojfekhnkhdbieeh/*',
+            '*/Library/Application Support/BraveSoftware/Brave-Browser/*/Sync Extension Settings/eimadpbcbfnmbkopoojfekhnkhdbieeh/*',
+            '*/.config/BraveSoftware/Brave-Browser/*/Sync Extension Settings/eimadpbcbfnmbkopoojfekhnkhdbieeh/*',
+            '*/AppData/Local/Vivaldi/User Data/*/Sync Extension Settings/eimadpbcbfnmbkopoojfekhnkhdbieeh/*',
+            '*/Library/Application Support/Vivaldi/*/Sync Extension Settings/eimadpbcbfnmbkopoojfekhnkhdbieeh/*',
+            '*/.config/vivaldi/*/Sync Extension Settings/eimadpbcbfnmbkopoojfekhnkhdbieeh/*',
+            '*/AppData/Roaming/Opera Software/Opera Stable/*/Sync Extension Settings/eimadpbcbfnmbkopoojfekhnkhdbieeh/*',
+            '*/AppData/Roaming/Opera Software/Opera GX Stable/*/Sync Extension Settings/eimadpbcbfnmbkopoojfekhnkhdbieeh/*',
+            '*/AppData/Roaming/360se6/User Data/*/Sync Extension Settings/eimadpbcbfnmbkopoojfekhnkhdbieeh/*',
+            '*/Library/Application Support/com.operasoftware.Opera/*/Sync Extension Settings/eimadpbcbfnmbkopoojfekhnkhdbieeh/*',
+            '*/.config/opera/*/Sync Extension Settings/eimadpbcbfnmbkopoojfekhnkhdbieeh/*',
+        ),
+        "output_types": ["html", "tsv", "lava"],
+        "artifact_icon": "moon",
+        "sample_data": {
+            "windows11_arm_chrome_ext_batch2_k1_known_20261208": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, Dark Reader 4.9.135 | 1 row",
+            "windows11_arm_chrome_ext_batch2_k2_known_20261208": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, Dark Reader 4.9.135 | 1 row",
+            "windows11_arm_chrome_ext_batch2_k3_known_20261208": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, Dark Reader 4.9.135 removed | 0 rows (removed; its settings folders are gone)",
+            "windows11_arm_chrome_ext_batch1_k1_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_ext_batch1_k2_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_ext_batch1_k3_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_extensions_k1_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_extensions_k2_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_extensions_k3_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "lonewolf_win10": "Windows 10 Education build 16299, Google Chrome | 0 rows (no member matches the declared paths)",
+            "pc_mus_001_win11": "Windows 11 22H2 build 22621, Google Chrome and Microsoft Edge 108.0.1462.54 | 0 rows (no member matches the declared paths)",
+            "cfreds_leakage_win7": "Windows 7 Ultimate SP1 build 7601, Google Chrome | 0 rows (no member matches the declared paths)",
+            "mvs2026_macbookpro_macos15": "macOS 15.4, Google Chrome 142.0.7444.176 | 0 rows (no member matches the declared paths)",
+            "hexordia_mvs2025_win11": "Windows 11 24H2 build 26100, Microsoft Edge | 0 rows (no member matches the declared paths)",
+            "ou_ransomware_server2022": "Windows Server 2022 build 20348, Microsoft Edge 118.0.2088.76 and 120.0.2210.144 | 0 rows (no member matches the declared paths)",
+            "hexordia_mvs2025_chromeos": "ChromeOS 129 (16002.60.0) | 0 rows (no member matches the declared paths)",
+            "windows11_arm_operagx_360se_known_20261107": "Windows 11 build 26200 (ARM64), Opera GX 139.0.6053.42 and 360 Safe Browser 16.1.2000.64 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_opera_360_cache_known_20261120": "Windows 11 build 26200 (ARM64), Opera 140.0.6074.36, Opera GX 139.0.6053.63 and 360 Safe Browser 16.1.2000.64 | 0 rows (no member matches the declared paths)",
+        },
+    },
+    "chromiumUBOLiteFilteringModes": {
+        "name": "uBlock Origin Lite Filtering Modes",
+        "description": "Sites given their own filtering mode in the uBlock Origin Lite extension in Chromium-based browser profiles, such as filtering turned off for a site, and the stored default mode.",
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-12-08",
+        "last_update_date": "2026-12-08",
+        "requirements": "none",
+        "category": "Browsers",
+        "platforms": ("Windows", "macOS", "Linux"),
+        "notes": "Reads the filteringModeDetails key of uBlock Origin Lite (id ddkjiahejlhfcafbddmgiahcphecmpfh) in its Local Extension Settings folder, with the LevelDB reader in scripts/vendor/ccl: an object with the lists none, basic, optimal and complete, each holding hostnames, where all-urls stands for every site and its list is the default mode (https://github.com/uBlockOrigin/uBOL-home/blob/6f9cfb93d0d1253846d3e2a05aa1200b88448302/chromium/js/mode-manager.js#L58-L63, at the 2026.1204.2038 release, whose file is identical to the one the known data's installed build carries). A hostname is written to this key when the user sets a site's mode with the popup's slider (background.js lines 542-547 and 169-178), when the mode lists are edited in the dashboard or a backup is restored (background.js lines 570-571, mode-manager.js lines 337-341), and, while the extension lacks permission on all sites, at optimal when the user grants it a site (mode-manager.js lines 383-432). The noFiltering policy setting is applied to the extension's session copy only (mode-manager.js lines 241-299) and is not in this key. One row per hostname and mode found in any stored version, each once; the all-urls row gives the stored default mode. A defaultFiltering policy, like noFiltering, changes the session copy only (mode-manager.js lines 262-273). Filtering Mode (as stored) is the list name. In Newest Value is Yes when the entry is in the key's newest value, No when it is only in an earlier value still in the LevelDB files, says so when the key's newest record is a deletion, and is Unknown when the newest value does not decode or is not of the expected shape, so an older value is never shown as current. First Seen Sequence is the LevelDB sequence number of the first value holding the pair. On the known data windows11_arm_chrome_ext_batch2_k1, k2 and k3_known_20261208 (Chrome 157.0.8103.51 on Windows 11, the extension installed from the Chrome Web Store, no account; k2 is k1 after Chrome's Delete browsing data with the time range set to All time and the default boxes ticked, k3 is k2 after the extensions were removed), one fictional test site's mode was set from optimal to no filtering in the popup, which was stored as none: 2 rows on k1 and k2, the site at none and all-urls at optimal. Delete browsing data left the rows (k2); removal deleted the folder (k3, no row). Not read: the other keys of the folder (rulesets, cached cosmetic filters, granted host permissions) and the DNR Extension Rules folder, which held the extension's declarativeNetRequest rules (rules.json, rules.fbs) on the known data. Sequence numbers are LevelDB sequence numbers, which order the writes in the folder and are not times. Earlier values survive only until LevelDB compaction removes them (https://github.com/google/leveldb/blob/068d5ee1a3ac40dabd00d211d5013af44be55bea/doc/impl.md#L104), so their survival in a larger or older store is not established by the known data. Browser, Profile and User come from the path, as in the other Chromium artifacts. Source File names the folder each row came from. Only the user data folders of Google Chrome, Chromium, Microsoft Edge, Brave, Vivaldi, Opera, Opera GX and 360 Safe Browser are read, with each profile in its own folder; WebView2 and Electron app profiles and ChromeOS profiles (home/user/<hash>) are not read.",
+        "paths": (
+            '*/AppData/Local/Google/Chrome/User Data/*/Local Extension Settings/ddkjiahejlhfcafbddmgiahcphecmpfh/*',
+            '*/Library/Application Support/Google/Chrome/*/Local Extension Settings/ddkjiahejlhfcafbddmgiahcphecmpfh/*',
+            '*/.config/google-chrome/*/Local Extension Settings/ddkjiahejlhfcafbddmgiahcphecmpfh/*',
+            '*/AppData/Local/Chromium/User Data/*/Local Extension Settings/ddkjiahejlhfcafbddmgiahcphecmpfh/*',
+            '*/Library/Application Support/Chromium/*/Local Extension Settings/ddkjiahejlhfcafbddmgiahcphecmpfh/*',
+            '*/.config/chromium/*/Local Extension Settings/ddkjiahejlhfcafbddmgiahcphecmpfh/*',
+            '*/snap/chromium/common/chromium/*/Local Extension Settings/ddkjiahejlhfcafbddmgiahcphecmpfh/*',
+            '*/.var/app/org.chromium.Chromium/config/chromium/*/Local Extension Settings/ddkjiahejlhfcafbddmgiahcphecmpfh/*',
+            '*/AppData/Local/Microsoft/Edge/User Data/*/Local Extension Settings/ddkjiahejlhfcafbddmgiahcphecmpfh/*',
+            '*/Library/Application Support/Microsoft Edge/*/Local Extension Settings/ddkjiahejlhfcafbddmgiahcphecmpfh/*',
+            '*/.config/microsoft-edge/*/Local Extension Settings/ddkjiahejlhfcafbddmgiahcphecmpfh/*',
+            '*/AppData/Local/BraveSoftware/Brave-Browser/User Data/*/Local Extension Settings/ddkjiahejlhfcafbddmgiahcphecmpfh/*',
+            '*/Library/Application Support/BraveSoftware/Brave-Browser/*/Local Extension Settings/ddkjiahejlhfcafbddmgiahcphecmpfh/*',
+            '*/.config/BraveSoftware/Brave-Browser/*/Local Extension Settings/ddkjiahejlhfcafbddmgiahcphecmpfh/*',
+            '*/AppData/Local/Vivaldi/User Data/*/Local Extension Settings/ddkjiahejlhfcafbddmgiahcphecmpfh/*',
+            '*/Library/Application Support/Vivaldi/*/Local Extension Settings/ddkjiahejlhfcafbddmgiahcphecmpfh/*',
+            '*/.config/vivaldi/*/Local Extension Settings/ddkjiahejlhfcafbddmgiahcphecmpfh/*',
+            '*/AppData/Roaming/Opera Software/Opera Stable/*/Local Extension Settings/ddkjiahejlhfcafbddmgiahcphecmpfh/*',
+            '*/AppData/Roaming/Opera Software/Opera GX Stable/*/Local Extension Settings/ddkjiahejlhfcafbddmgiahcphecmpfh/*',
+            '*/AppData/Roaming/360se6/User Data/*/Local Extension Settings/ddkjiahejlhfcafbddmgiahcphecmpfh/*',
+            '*/Library/Application Support/com.operasoftware.Opera/*/Local Extension Settings/ddkjiahejlhfcafbddmgiahcphecmpfh/*',
+            '*/.config/opera/*/Local Extension Settings/ddkjiahejlhfcafbddmgiahcphecmpfh/*',
+        ),
+        "output_types": ["html", "tsv", "lava"],
+        "artifact_icon": "shield",
+        "sample_data": {
+            "windows11_arm_chrome_ext_batch2_k1_known_20261208": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, uBlock Origin Lite 2026.1204.2038 | 2 rows",
+            "windows11_arm_chrome_ext_batch2_k2_known_20261208": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, uBlock Origin Lite 2026.1204.2038 | 2 rows",
+            "windows11_arm_chrome_ext_batch2_k3_known_20261208": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, uBlock Origin Lite 2026.1204.2038 removed | 0 rows (removed; its settings folder is gone)",
+            "windows11_arm_chrome_ext_batch1_k1_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_ext_batch1_k2_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_ext_batch1_k3_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_extensions_k1_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_extensions_k2_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_extensions_k3_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "lonewolf_win10": "Windows 10 Education build 16299, Google Chrome | 0 rows (no member matches the declared paths)",
+            "pc_mus_001_win11": "Windows 11 22H2 build 22621, Google Chrome and Microsoft Edge 108.0.1462.54 | 0 rows (no member matches the declared paths)",
+            "cfreds_leakage_win7": "Windows 7 Ultimate SP1 build 7601, Google Chrome | 0 rows (no member matches the declared paths)",
+            "mvs2026_macbookpro_macos15": "macOS 15.4, Google Chrome 142.0.7444.176 | 0 rows (no member matches the declared paths)",
+            "hexordia_mvs2025_win11": "Windows 11 24H2 build 26100, Microsoft Edge | 0 rows (no member matches the declared paths)",
+            "ou_ransomware_server2022": "Windows Server 2022 build 20348, Microsoft Edge 118.0.2088.76 and 120.0.2210.144 | 0 rows (no member matches the declared paths)",
+            "hexordia_mvs2025_chromeos": "ChromeOS 129 (16002.60.0) | 0 rows (no member matches the declared paths)",
+            "windows11_arm_operagx_360se_known_20261107": "Windows 11 build 26200 (ARM64), Opera GX 139.0.6053.42 and 360 Safe Browser 16.1.2000.64 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_opera_360_cache_known_20261120": "Windows 11 build 26200 (ARM64), Opera 140.0.6074.36, Opera GX 139.0.6053.63 and 360 Safe Browser 16.1.2000.64 | 0 rows (no member matches the declared paths)",
+        },
+    },
+    "chromiumLeechBlockBlockSets": {
+        "name": "LeechBlock NG Block Sets",
+        "description": "Block sets configured in the LeechBlock NG extension in Chromium-based browser profiles: the set's name, the sites it blocks, its time limit and the time spent on those sites.",
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-12-08",
+        "last_update_date": "2026-12-08",
+        "requirements": "none",
+        "category": "Browsers",
+        "platforms": ("Windows", "macOS", "Linux"),
+        "notes": "Reads the Local and Sync Extension Settings folders of LeechBlock NG (id blaaajhemilngeeffpbfkdjjoefldkok), with the LevelDB reader in scripts/vendor/ccl. Block set N keeps setNameN, sitesN, timesN, limitMinsN and limitPeriodN as text (https://github.com/proginosko/LeechBlockNG/blob/dc7727076e5f097dc01546eecbd425c8f68a78ce/common.js#L34-L39) and timedataN, a list whose slots LeechBlock documents (common.js lines 185-193). Line numbers are the repository's at that commit; the Chrome 1.8 build in the known data carries the same statements a few lines away. One row per set with a name or sites, per folder, from each key's newest value; earlier values are not shown. Sites (as stored) and Block Times (as stored) are in LeechBlock's own syntax. Statistics Start, Period Start, Lockdown End and Minimum Block End are timedata slots 0, 2, 4 and 8, seconds since 1970 UTC; LeechBlock takes them from the clock plus its clockOffset setting in minutes (background.js line 337), shown as Clock Offset Minutes (as stored), so a set offset shifts these times by that much. Total Seconds on Sites and Seconds in Period are slots 1 and 3, the seconds spent on the set's sites since Statistics Start and since Period Start. A time slot holding 0 is blank; a seconds slot holding 0 shows 0. LeechBlock keeps its settings in local storage unless its sync option is on (background.js lines 15 and 194-201), and while autoExportSync is on, its default, saving the options also copies them to sync storage (common.js line 135, options.js line 477). On the known data windows11_arm_chrome_ext_batch2_k1, k2 and k3_known_20261208 (Chrome 157.0.8103.51 on Windows 11, the extension installed from the Chrome Web Store, no account; k2 is k1 after Chrome's Delete browsing data with the time range set to All time and the default boxes ticked, k3 is k2 after the extensions were removed), one block set was given a name, one fictional site and a limit of 1 minute per hour (the fields were filled with DevTools Input.insertText, a stand-in for typing), and a page of the site was then open for about 80 s until the countdown ended and opened once more, when it showed its blocked page: 2 rows on k1 and k2 (Local and Sync). On the Local row Total Seconds on Sites and Seconds in Period held about 85.6 (85.599 as stored); the Sync copy held no timedata key, so its time columns are blank. Total Seconds on Sites and Seconds in Period were identical on both rows, since all the time on the site fell in one limit period and the Sync row has neither. Lockdown End, Minimum Block End, Block Times (as stored) and Clock Offset Minutes (as stored) held no value on both rows (none was set). Delete browsing data left the rows (k2); removal deleted both folders (k3, no row); Extension State still held earlier values of the extension's context menu, which name the set, behind a deletion record, and they are not read. Not read: the set's other options (days, lockdown, password and the rest) and the rollover slots 5 to 7 of timedata. Only each key's newest value is shown. Browser, Profile and User come from the path, as in the other Chromium artifacts. Source File names the folder each row came from. Only the user data folders of Google Chrome, Chromium, Microsoft Edge, Brave, Vivaldi, Opera, Opera GX and 360 Safe Browser are read, with each profile in its own folder; WebView2 and Electron app profiles and ChromeOS profiles (home/user/<hash>) are not read.",
+        "paths": (
+            '*/AppData/Local/Google/Chrome/User Data/*/Local Extension Settings/blaaajhemilngeeffpbfkdjjoefldkok/*',
+            '*/Library/Application Support/Google/Chrome/*/Local Extension Settings/blaaajhemilngeeffpbfkdjjoefldkok/*',
+            '*/.config/google-chrome/*/Local Extension Settings/blaaajhemilngeeffpbfkdjjoefldkok/*',
+            '*/AppData/Local/Chromium/User Data/*/Local Extension Settings/blaaajhemilngeeffpbfkdjjoefldkok/*',
+            '*/Library/Application Support/Chromium/*/Local Extension Settings/blaaajhemilngeeffpbfkdjjoefldkok/*',
+            '*/.config/chromium/*/Local Extension Settings/blaaajhemilngeeffpbfkdjjoefldkok/*',
+            '*/snap/chromium/common/chromium/*/Local Extension Settings/blaaajhemilngeeffpbfkdjjoefldkok/*',
+            '*/.var/app/org.chromium.Chromium/config/chromium/*/Local Extension Settings/blaaajhemilngeeffpbfkdjjoefldkok/*',
+            '*/AppData/Local/Microsoft/Edge/User Data/*/Local Extension Settings/blaaajhemilngeeffpbfkdjjoefldkok/*',
+            '*/Library/Application Support/Microsoft Edge/*/Local Extension Settings/blaaajhemilngeeffpbfkdjjoefldkok/*',
+            '*/.config/microsoft-edge/*/Local Extension Settings/blaaajhemilngeeffpbfkdjjoefldkok/*',
+            '*/AppData/Local/BraveSoftware/Brave-Browser/User Data/*/Local Extension Settings/blaaajhemilngeeffpbfkdjjoefldkok/*',
+            '*/Library/Application Support/BraveSoftware/Brave-Browser/*/Local Extension Settings/blaaajhemilngeeffpbfkdjjoefldkok/*',
+            '*/.config/BraveSoftware/Brave-Browser/*/Local Extension Settings/blaaajhemilngeeffpbfkdjjoefldkok/*',
+            '*/AppData/Local/Vivaldi/User Data/*/Local Extension Settings/blaaajhemilngeeffpbfkdjjoefldkok/*',
+            '*/Library/Application Support/Vivaldi/*/Local Extension Settings/blaaajhemilngeeffpbfkdjjoefldkok/*',
+            '*/.config/vivaldi/*/Local Extension Settings/blaaajhemilngeeffpbfkdjjoefldkok/*',
+            '*/AppData/Roaming/Opera Software/Opera Stable/*/Local Extension Settings/blaaajhemilngeeffpbfkdjjoefldkok/*',
+            '*/AppData/Roaming/Opera Software/Opera GX Stable/*/Local Extension Settings/blaaajhemilngeeffpbfkdjjoefldkok/*',
+            '*/AppData/Roaming/360se6/User Data/*/Local Extension Settings/blaaajhemilngeeffpbfkdjjoefldkok/*',
+            '*/Library/Application Support/com.operasoftware.Opera/*/Local Extension Settings/blaaajhemilngeeffpbfkdjjoefldkok/*',
+            '*/.config/opera/*/Local Extension Settings/blaaajhemilngeeffpbfkdjjoefldkok/*',
+            '*/AppData/Local/Google/Chrome/User Data/*/Sync Extension Settings/blaaajhemilngeeffpbfkdjjoefldkok/*',
+            '*/Library/Application Support/Google/Chrome/*/Sync Extension Settings/blaaajhemilngeeffpbfkdjjoefldkok/*',
+            '*/.config/google-chrome/*/Sync Extension Settings/blaaajhemilngeeffpbfkdjjoefldkok/*',
+            '*/AppData/Local/Chromium/User Data/*/Sync Extension Settings/blaaajhemilngeeffpbfkdjjoefldkok/*',
+            '*/Library/Application Support/Chromium/*/Sync Extension Settings/blaaajhemilngeeffpbfkdjjoefldkok/*',
+            '*/.config/chromium/*/Sync Extension Settings/blaaajhemilngeeffpbfkdjjoefldkok/*',
+            '*/snap/chromium/common/chromium/*/Sync Extension Settings/blaaajhemilngeeffpbfkdjjoefldkok/*',
+            '*/.var/app/org.chromium.Chromium/config/chromium/*/Sync Extension Settings/blaaajhemilngeeffpbfkdjjoefldkok/*',
+            '*/AppData/Local/Microsoft/Edge/User Data/*/Sync Extension Settings/blaaajhemilngeeffpbfkdjjoefldkok/*',
+            '*/Library/Application Support/Microsoft Edge/*/Sync Extension Settings/blaaajhemilngeeffpbfkdjjoefldkok/*',
+            '*/.config/microsoft-edge/*/Sync Extension Settings/blaaajhemilngeeffpbfkdjjoefldkok/*',
+            '*/AppData/Local/BraveSoftware/Brave-Browser/User Data/*/Sync Extension Settings/blaaajhemilngeeffpbfkdjjoefldkok/*',
+            '*/Library/Application Support/BraveSoftware/Brave-Browser/*/Sync Extension Settings/blaaajhemilngeeffpbfkdjjoefldkok/*',
+            '*/.config/BraveSoftware/Brave-Browser/*/Sync Extension Settings/blaaajhemilngeeffpbfkdjjoefldkok/*',
+            '*/AppData/Local/Vivaldi/User Data/*/Sync Extension Settings/blaaajhemilngeeffpbfkdjjoefldkok/*',
+            '*/Library/Application Support/Vivaldi/*/Sync Extension Settings/blaaajhemilngeeffpbfkdjjoefldkok/*',
+            '*/.config/vivaldi/*/Sync Extension Settings/blaaajhemilngeeffpbfkdjjoefldkok/*',
+            '*/AppData/Roaming/Opera Software/Opera Stable/*/Sync Extension Settings/blaaajhemilngeeffpbfkdjjoefldkok/*',
+            '*/AppData/Roaming/Opera Software/Opera GX Stable/*/Sync Extension Settings/blaaajhemilngeeffpbfkdjjoefldkok/*',
+            '*/AppData/Roaming/360se6/User Data/*/Sync Extension Settings/blaaajhemilngeeffpbfkdjjoefldkok/*',
+            '*/Library/Application Support/com.operasoftware.Opera/*/Sync Extension Settings/blaaajhemilngeeffpbfkdjjoefldkok/*',
+            '*/.config/opera/*/Sync Extension Settings/blaaajhemilngeeffpbfkdjjoefldkok/*',
+        ),
+        "output_types": ["html", "tsv", "lava"],
+        "artifact_icon": "clock",
+        "sample_data": {
+            "windows11_arm_chrome_ext_batch2_k1_known_20261208": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, LeechBlock NG 1.8 | 2 rows",
+            "windows11_arm_chrome_ext_batch2_k2_known_20261208": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, LeechBlock NG 1.8 | 2 rows",
+            "windows11_arm_chrome_ext_batch2_k3_known_20261208": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, LeechBlock NG 1.8 removed | 0 rows (removed; its settings folders are gone)",
+            "windows11_arm_chrome_ext_batch1_k1_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_ext_batch1_k2_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_ext_batch1_k3_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_extensions_k1_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_extensions_k2_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_extensions_k3_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "lonewolf_win10": "Windows 10 Education build 16299, Google Chrome | 0 rows (no member matches the declared paths)",
+            "pc_mus_001_win11": "Windows 11 22H2 build 22621, Google Chrome and Microsoft Edge 108.0.1462.54 | 0 rows (no member matches the declared paths)",
+            "cfreds_leakage_win7": "Windows 7 Ultimate SP1 build 7601, Google Chrome | 0 rows (no member matches the declared paths)",
+            "mvs2026_macbookpro_macos15": "macOS 15.4, Google Chrome 142.0.7444.176 | 0 rows (no member matches the declared paths)",
+            "hexordia_mvs2025_win11": "Windows 11 24H2 build 26100, Microsoft Edge | 0 rows (no member matches the declared paths)",
+            "ou_ransomware_server2022": "Windows Server 2022 build 20348, Microsoft Edge 118.0.2088.76 and 120.0.2210.144 | 0 rows (no member matches the declared paths)",
+            "hexordia_mvs2025_chromeos": "ChromeOS 129 (16002.60.0) | 0 rows (no member matches the declared paths)",
+            "windows11_arm_operagx_360se_known_20261107": "Windows 11 build 26200 (ARM64), Opera GX 139.0.6053.42 and 360 Safe Browser 16.1.2000.64 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_opera_360_cache_known_20261120": "Windows 11 build 26200 (ARM64), Opera 140.0.6074.36, Opera GX 139.0.6053.63 and 360 Safe Browser 16.1.2000.64 | 0 rows (no member matches the declared paths)",
+        },
+    },
+    "chromiumPrivacyBadgerLearnedSites": {
+        "name": "Privacy Badger Learned Tracker Sites",
+        "description": "Tracker domain and first-party site pairs in the Privacy Badger extension's tracker map in Chromium-based browser profiles that are not in the data the installed version ships with. Privacy Badger adds a pair when it sees the tracker on a site while local learning is on; imported data can add pairs too.",
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-12-08",
+        "last_update_date": "2026-12-08",
+        "requirements": "none",
+        "category": "Browsers",
+        "platforms": ("Windows", "macOS", "Linux"),
+        "notes": "Reads the snitch_map, action_map, settings_map and private_storage keys of Privacy Badger (id pkehgijcmpdhfbdbbnkijodmdjhbjlgp) in its Local Extension Settings folder, with the LevelDB reader in scripts/vendor/ccl, and the data/seed.json file of the installed version, in the profile's Extensions/<id>/<version>_<n> folder. snitch_map maps a tracker's base domain to the base domains of the first-party sites it was seen tracking on (https://github.com/EFForg/privacybadger/blob/347c830772c69e6886ac1a406f50d46c4337a0fa/src/js/heuristicblocking.js#L228-L268). Line numbers are the repository's at that commit (release 2026.9.15); the Chrome 2026.9.15.2 build in the known data carries the same logic at other lines of background.js, storage.js and constants.js. It starts as the seed data in data/seed.json (constants.js line 33, background.js lines 296-317 and 328-390), and the extension adds to it only while local learning is on, which is off by default (background.js lines 840 and 1093-1098); while learning is off, an update clears the map and loads the new version's seed (background.js line 371). A row is a tracker and site pair found in any stored version of snitch_map that is not in the snitch_map of the seed.json of the version named by badgerVersion in private_storage, shown as Seed Version Compared. A row does not by itself show a visit on this device: data imported from another Privacy Badger is merged into the same map (storage.js lines 290-316), and when the extension was updated while learning was on, pairs that were in an older version's seed but not in the installed one's also appear. No row is produced for a profile when private_storage holds no badgerVersion or the seed.json of that version is missing, unreadable or holds no snitch_map object; the log says which. Tracker Action (as stored) and User Action (as stored) are heuristicAction and userAction of the tracker domain in the newest action_map; Privacy Badger blocks or cookie-blocks a tracker once it has been seen on as many sites as its blockThreshold (heuristicblocking.js lines 266-269). Local Learning (newest) is learnLocally in the newest settings_map. In Newest Value is Yes when the entry is in the key's newest value, No when it is only in an earlier value still in the LevelDB files, says so when the key's newest record is a deletion, and is Unknown when the newest value does not decode or is not of the expected shape, so an older value is never shown as current. First Seen Sequence is the LevelDB sequence number of the first stored version holding the pair. The map holds no time. On the known data windows11_arm_chrome_ext_batch2_k1, k2 and k3_known_20261208 (Chrome 157.0.8103.51 on Windows 11, the extension installed from the Chrome Web Store, no account; k2 is k1 after Chrome's Delete browsing data with the time range set to All time and the default boxes ticked, k3 is k2 after the extensions were removed), learning was turned on in the options and a fictional page loading a fictional tracker was opened on three fictional sites: 3 rows on k1 and k2, the tracker on each site, with First Seen Sequence in the order of the visits, Tracker Action block and Local Learning true; User Action (as stored) held an empty string on the 3 rows (no slider was moved). Tracker Domain, In Newest Value, Tracker Action (as stored), Local Learning (newest) and Seed Version Compared held one value on all 3 rows (one tracker, one profile). Delete browsing data left the rows (k2); removal deleted the folder (k3, no row). Not read: tracking_map, fp_scripts, cookieblock_list and dnt_hashes, and the DNR Extension Rules folder. Sequence numbers are LevelDB sequence numbers, which order the writes in the folder and are not times. Earlier values survive only until LevelDB compaction removes them (https://github.com/google/leveldb/blob/068d5ee1a3ac40dabd00d211d5013af44be55bea/doc/impl.md#L104), so their survival in a larger or older store is not established by the known data. Browser, Profile and User come from the path, as in the other Chromium artifacts. Source File names the folder each row came from. Only the user data folders of Google Chrome, Chromium, Microsoft Edge, Brave, Vivaldi, Opera, Opera GX and 360 Safe Browser are read, with each profile in its own folder; WebView2 and Electron app profiles and ChromeOS profiles (home/user/<hash>) are not read.",
+        "paths": (
+            '*/AppData/Local/Google/Chrome/User Data/*/Local Extension Settings/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*',
+            '*/Library/Application Support/Google/Chrome/*/Local Extension Settings/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*',
+            '*/.config/google-chrome/*/Local Extension Settings/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*',
+            '*/AppData/Local/Chromium/User Data/*/Local Extension Settings/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*',
+            '*/Library/Application Support/Chromium/*/Local Extension Settings/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*',
+            '*/.config/chromium/*/Local Extension Settings/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*',
+            '*/snap/chromium/common/chromium/*/Local Extension Settings/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*',
+            '*/.var/app/org.chromium.Chromium/config/chromium/*/Local Extension Settings/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*',
+            '*/AppData/Local/Microsoft/Edge/User Data/*/Local Extension Settings/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*',
+            '*/Library/Application Support/Microsoft Edge/*/Local Extension Settings/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*',
+            '*/.config/microsoft-edge/*/Local Extension Settings/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*',
+            '*/AppData/Local/BraveSoftware/Brave-Browser/User Data/*/Local Extension Settings/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*',
+            '*/Library/Application Support/BraveSoftware/Brave-Browser/*/Local Extension Settings/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*',
+            '*/.config/BraveSoftware/Brave-Browser/*/Local Extension Settings/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*',
+            '*/AppData/Local/Vivaldi/User Data/*/Local Extension Settings/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*',
+            '*/Library/Application Support/Vivaldi/*/Local Extension Settings/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*',
+            '*/.config/vivaldi/*/Local Extension Settings/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*',
+            '*/AppData/Roaming/Opera Software/Opera Stable/*/Local Extension Settings/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*',
+            '*/AppData/Roaming/Opera Software/Opera GX Stable/*/Local Extension Settings/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*',
+            '*/AppData/Roaming/360se6/User Data/*/Local Extension Settings/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*',
+            '*/Library/Application Support/com.operasoftware.Opera/*/Local Extension Settings/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*',
+            '*/.config/opera/*/Local Extension Settings/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*',
+            '*/AppData/Local/Google/Chrome/User Data/*/Extensions/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*/data/seed.json',
+            '*/Library/Application Support/Google/Chrome/*/Extensions/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*/data/seed.json',
+            '*/.config/google-chrome/*/Extensions/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*/data/seed.json',
+            '*/AppData/Local/Chromium/User Data/*/Extensions/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*/data/seed.json',
+            '*/Library/Application Support/Chromium/*/Extensions/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*/data/seed.json',
+            '*/.config/chromium/*/Extensions/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*/data/seed.json',
+            '*/snap/chromium/common/chromium/*/Extensions/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*/data/seed.json',
+            '*/.var/app/org.chromium.Chromium/config/chromium/*/Extensions/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*/data/seed.json',
+            '*/AppData/Local/Microsoft/Edge/User Data/*/Extensions/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*/data/seed.json',
+            '*/Library/Application Support/Microsoft Edge/*/Extensions/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*/data/seed.json',
+            '*/.config/microsoft-edge/*/Extensions/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*/data/seed.json',
+            '*/AppData/Local/BraveSoftware/Brave-Browser/User Data/*/Extensions/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*/data/seed.json',
+            '*/Library/Application Support/BraveSoftware/Brave-Browser/*/Extensions/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*/data/seed.json',
+            '*/.config/BraveSoftware/Brave-Browser/*/Extensions/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*/data/seed.json',
+            '*/AppData/Local/Vivaldi/User Data/*/Extensions/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*/data/seed.json',
+            '*/Library/Application Support/Vivaldi/*/Extensions/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*/data/seed.json',
+            '*/.config/vivaldi/*/Extensions/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*/data/seed.json',
+            '*/AppData/Roaming/Opera Software/Opera Stable/*/Extensions/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*/data/seed.json',
+            '*/AppData/Roaming/Opera Software/Opera GX Stable/*/Extensions/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*/data/seed.json',
+            '*/AppData/Roaming/360se6/User Data/*/Extensions/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*/data/seed.json',
+            '*/Library/Application Support/com.operasoftware.Opera/*/Extensions/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*/data/seed.json',
+            '*/.config/opera/*/Extensions/pkehgijcmpdhfbdbbnkijodmdjhbjlgp/*/data/seed.json',
+        ),
+        "output_types": ["html", "tsv", "lava"],
+        "artifact_icon": "eye",
+        "sample_data": {
+            "windows11_arm_chrome_ext_batch2_k1_known_20261208": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, Privacy Badger 2026.9.15.2 | 3 rows",
+            "windows11_arm_chrome_ext_batch2_k2_known_20261208": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, Privacy Badger 2026.9.15.2 | 3 rows",
+            "windows11_arm_chrome_ext_batch2_k3_known_20261208": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, Privacy Badger 2026.9.15.2 removed | 0 rows (removed; its settings folder is gone)",
+            "windows11_arm_chrome_ext_batch1_k1_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_ext_batch1_k2_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_ext_batch1_k3_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_extensions_k1_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_extensions_k2_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_extensions_k3_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "lonewolf_win10": "Windows 10 Education build 16299, Google Chrome | 0 rows (no member matches the declared paths)",
+            "pc_mus_001_win11": "Windows 11 22H2 build 22621, Google Chrome and Microsoft Edge 108.0.1462.54 | 0 rows (no member matches the declared paths)",
+            "cfreds_leakage_win7": "Windows 7 Ultimate SP1 build 7601, Google Chrome | 0 rows (no member matches the declared paths)",
+            "mvs2026_macbookpro_macos15": "macOS 15.4, Google Chrome 142.0.7444.176 | 0 rows (no member matches the declared paths)",
+            "hexordia_mvs2025_win11": "Windows 11 24H2 build 26100, Microsoft Edge | 0 rows (no member matches the declared paths)",
+            "ou_ransomware_server2022": "Windows Server 2022 build 20348, Microsoft Edge 118.0.2088.76 and 120.0.2210.144 | 0 rows (no member matches the declared paths)",
+            "hexordia_mvs2025_chromeos": "ChromeOS 129 (16002.60.0) | 0 rows (no member matches the declared paths)",
+            "windows11_arm_operagx_360se_known_20261107": "Windows 11 build 26200 (ARM64), Opera GX 139.0.6053.42 and 360 Safe Browser 16.1.2000.64 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_opera_360_cache_known_20261120": "Windows 11 build 26200 (ARM64), Opera 140.0.6074.36, Opera GX 139.0.6053.63 and 360 Safe Browser 16.1.2000.64 | 0 rows (no member matches the declared paths)",
+        },
+    },
+    "chromiumUserscripts": {
+        "name": "Userscripts",
+        "description": "Userscripts stored by the Violentmonkey and Tampermonkey extensions in Chromium-based browser profiles: each script's name, version, the URL it was installed from, its match patterns, its modified time and, for Violentmonkey, when it was last injected into a page.",
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-12-08",
+        "last_update_date": "2026-12-08",
+        "requirements": "none",
+        "category": "Browsers",
+        "platforms": ("Windows", "macOS", "Linux"),
+        "notes": "Reads the Local Extension Settings folders of Violentmonkey (id jinjaccalgkegednnccohejagnlnfdag) and Tampermonkey (id dhdgffkkebhmkfjojejmpbldmpobfkfo), with the LevelDB reader in scripts/vendor/ccl. Violentmonkey keeps each script under scr:<id> (https://github.com/violentmonkey/violentmonkey/blob/f3f4e7f50e92f84e83076046171e042ecce6c4ff/src/background/utils/storage.js#L90): meta holds the name, namespace, version and match and include patterns from the script's header, custom.lastInstallURL is the URL it was installed from, props.lastModified is set each time the script is saved and props.lastUpdated when an install or update changed its code and asked for the date to be bumped (background/utils/db.js lines 675, 709 and 715). Enabled (as stored) is config.enabled, 1 or 0. Removed (as stored) is config.removed, 1 for a script marked removed (MarkRemoved); it stays stored and can be restored until Violentmonkey deletes it, a week after its lastModified unless the deletion is forced, and removal also sets lastModified (db.js lines 87-95 and 579-585). Last Injected is the newest value of mod:<id>, Date.now() each time Violentmonkey injected the script into a page (background/utils/script.js lines 231-240); the Violentmonkey Script Injection Times artifact lists every stored value. Tampermonkey publishes no source, so its fields are from the known data: each script was under !extdb.@meta#<uuid>, wrapped as an object with origin and value, and value held name, namespace, version, fileURL (on the known data, the URL the script was installed from), lastModified (milliseconds since 1970), enabled (true on the known data), matches and includes. Tampermonkey rows leave Last Updated, Last Injected and Removed (as stored) blank. Match Patterns lists the match and then the include patterns, one per line. Each row is the script key's last value that decodes to an object (for Tampermonkey, one wrapping a value object); Record is Current value when that is the key's newest record and says so when the newest record is a deletion, does not decode or is not of that shape. A script with no such value gives no row, and the log names its key. Sequence is the LevelDB sequence number of the value shown. On the known data windows11_arm_chrome_ext_batch2_k1, k2 and k3_known_20261208 (Chrome 157.0.8103.51 on Windows 11, the extension installed from the Chrome Web Store, no account; k2 is k1 after Chrome's Delete browsing data with the time range set to All time and the default boxes ticked, k3 is k2 after the extensions were removed), the same fictional script, matching the three fictional test sites, was installed in each manager from a test page and then ran on visits to those sites: 2 rows on k1 and k2, one per manager. Last Updated equalled Last Modified on the Violentmonkey row (no update after install). Last Injected fell at the last test page load before Chrome closed on k1 and at the index load on restart on k2, within 5 s of the run record's approximate times. Delete browsing data left the rows (k2); removal deleted both folders (k3, no row). Not read: the script code (code:<id> and !extdb.@source#<uuid>), Tampermonkey's @re# and @uid# keys (the same patterns and the name), and the managers' settings. Sequence numbers are LevelDB sequence numbers, which order the writes in the folder and are not times. Earlier values survive only until LevelDB compaction removes them (https://github.com/google/leveldb/blob/068d5ee1a3ac40dabd00d211d5013af44be55bea/doc/impl.md#L104), so their survival in a larger or older store is not established by the known data. Browser, Profile and User come from the path, as in the other Chromium artifacts. Source File names the folder each row came from. Only the user data folders of Google Chrome, Chromium, Microsoft Edge, Brave, Vivaldi, Opera, Opera GX and 360 Safe Browser are read, with each profile in its own folder; WebView2 and Electron app profiles and ChromeOS profiles (home/user/<hash>) are not read.",
+        "paths": (
+            '*/AppData/Local/Google/Chrome/User Data/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/Library/Application Support/Google/Chrome/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/.config/google-chrome/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/AppData/Local/Chromium/User Data/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/Library/Application Support/Chromium/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/.config/chromium/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/snap/chromium/common/chromium/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/.var/app/org.chromium.Chromium/config/chromium/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/AppData/Local/Microsoft/Edge/User Data/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/Library/Application Support/Microsoft Edge/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/.config/microsoft-edge/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/AppData/Local/BraveSoftware/Brave-Browser/User Data/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/Library/Application Support/BraveSoftware/Brave-Browser/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/.config/BraveSoftware/Brave-Browser/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/AppData/Local/Vivaldi/User Data/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/Library/Application Support/Vivaldi/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/.config/vivaldi/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/AppData/Roaming/Opera Software/Opera Stable/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/AppData/Roaming/Opera Software/Opera GX Stable/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/AppData/Roaming/360se6/User Data/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/Library/Application Support/com.operasoftware.Opera/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/.config/opera/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/AppData/Local/Google/Chrome/User Data/*/Local Extension Settings/dhdgffkkebhmkfjojejmpbldmpobfkfo/*',
+            '*/Library/Application Support/Google/Chrome/*/Local Extension Settings/dhdgffkkebhmkfjojejmpbldmpobfkfo/*',
+            '*/.config/google-chrome/*/Local Extension Settings/dhdgffkkebhmkfjojejmpbldmpobfkfo/*',
+            '*/AppData/Local/Chromium/User Data/*/Local Extension Settings/dhdgffkkebhmkfjojejmpbldmpobfkfo/*',
+            '*/Library/Application Support/Chromium/*/Local Extension Settings/dhdgffkkebhmkfjojejmpbldmpobfkfo/*',
+            '*/.config/chromium/*/Local Extension Settings/dhdgffkkebhmkfjojejmpbldmpobfkfo/*',
+            '*/snap/chromium/common/chromium/*/Local Extension Settings/dhdgffkkebhmkfjojejmpbldmpobfkfo/*',
+            '*/.var/app/org.chromium.Chromium/config/chromium/*/Local Extension Settings/dhdgffkkebhmkfjojejmpbldmpobfkfo/*',
+            '*/AppData/Local/Microsoft/Edge/User Data/*/Local Extension Settings/dhdgffkkebhmkfjojejmpbldmpobfkfo/*',
+            '*/Library/Application Support/Microsoft Edge/*/Local Extension Settings/dhdgffkkebhmkfjojejmpbldmpobfkfo/*',
+            '*/.config/microsoft-edge/*/Local Extension Settings/dhdgffkkebhmkfjojejmpbldmpobfkfo/*',
+            '*/AppData/Local/BraveSoftware/Brave-Browser/User Data/*/Local Extension Settings/dhdgffkkebhmkfjojejmpbldmpobfkfo/*',
+            '*/Library/Application Support/BraveSoftware/Brave-Browser/*/Local Extension Settings/dhdgffkkebhmkfjojejmpbldmpobfkfo/*',
+            '*/.config/BraveSoftware/Brave-Browser/*/Local Extension Settings/dhdgffkkebhmkfjojejmpbldmpobfkfo/*',
+            '*/AppData/Local/Vivaldi/User Data/*/Local Extension Settings/dhdgffkkebhmkfjojejmpbldmpobfkfo/*',
+            '*/Library/Application Support/Vivaldi/*/Local Extension Settings/dhdgffkkebhmkfjojejmpbldmpobfkfo/*',
+            '*/.config/vivaldi/*/Local Extension Settings/dhdgffkkebhmkfjojejmpbldmpobfkfo/*',
+            '*/AppData/Roaming/Opera Software/Opera Stable/*/Local Extension Settings/dhdgffkkebhmkfjojejmpbldmpobfkfo/*',
+            '*/AppData/Roaming/Opera Software/Opera GX Stable/*/Local Extension Settings/dhdgffkkebhmkfjojejmpbldmpobfkfo/*',
+            '*/AppData/Roaming/360se6/User Data/*/Local Extension Settings/dhdgffkkebhmkfjojejmpbldmpobfkfo/*',
+            '*/Library/Application Support/com.operasoftware.Opera/*/Local Extension Settings/dhdgffkkebhmkfjojejmpbldmpobfkfo/*',
+            '*/.config/opera/*/Local Extension Settings/dhdgffkkebhmkfjojejmpbldmpobfkfo/*',
+        ),
+        "output_types": ["html", "tsv", "lava"],
+        "artifact_icon": "code",
+        "sample_data": {
+            "windows11_arm_chrome_ext_batch2_k1_known_20261208": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, Violentmonkey 2.50.0 and Tampermonkey 5.5.1 | 2 rows",
+            "windows11_arm_chrome_ext_batch2_k2_known_20261208": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, Violentmonkey 2.50.0 and Tampermonkey 5.5.1 | 2 rows",
+            "windows11_arm_chrome_ext_batch2_k3_known_20261208": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, Violentmonkey 2.50.0 and Tampermonkey 5.5.1 removed | 0 rows (both extensions removed; their folders are gone)",
+            "windows11_arm_chrome_ext_batch1_k1_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_ext_batch1_k2_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_ext_batch1_k3_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_extensions_k1_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_extensions_k2_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_extensions_k3_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "lonewolf_win10": "Windows 10 Education build 16299, Google Chrome | 0 rows (no member matches the declared paths)",
+            "pc_mus_001_win11": "Windows 11 22H2 build 22621, Google Chrome and Microsoft Edge 108.0.1462.54 | 0 rows (no member matches the declared paths)",
+            "cfreds_leakage_win7": "Windows 7 Ultimate SP1 build 7601, Google Chrome | 0 rows (no member matches the declared paths)",
+            "mvs2026_macbookpro_macos15": "macOS 15.4, Google Chrome 142.0.7444.176 | 0 rows (no member matches the declared paths)",
+            "hexordia_mvs2025_win11": "Windows 11 24H2 build 26100, Microsoft Edge | 0 rows (no member matches the declared paths)",
+            "ou_ransomware_server2022": "Windows Server 2022 build 20348, Microsoft Edge 118.0.2088.76 and 120.0.2210.144 | 0 rows (no member matches the declared paths)",
+            "hexordia_mvs2025_chromeos": "ChromeOS 129 (16002.60.0) | 0 rows (no member matches the declared paths)",
+            "windows11_arm_operagx_360se_known_20261107": "Windows 11 build 26200 (ARM64), Opera GX 139.0.6053.42 and 360 Safe Browser 16.1.2000.64 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_opera_360_cache_known_20261120": "Windows 11 build 26200 (ARM64), Opera 140.0.6074.36, Opera GX 139.0.6053.63 and 360 Safe Browser 16.1.2000.64 | 0 rows (no member matches the declared paths)",
+        },
+    },
+    "chromiumUserscriptStoredValues": {
+        "name": "Userscript Stored Values",
+        "description": "Values that userscripts saved in the Violentmonkey and Tampermonkey extensions in Chromium-based browser profiles, each stored value once, with the ts of the Tampermonkey record that first held it.",
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-12-08",
+        "last_update_date": "2026-12-08",
+        "requirements": "none",
+        "category": "Browsers",
+        "platforms": ("Windows", "macOS", "Linux"),
+        "notes": "Reads the Local Extension Settings folders of Violentmonkey (id jinjaccalgkegednnccohejagnlnfdag) and Tampermonkey (id dhdgffkkebhmkfjojejmpbldmpobfkfo), with the LevelDB reader in scripts/vendor/ccl. Violentmonkey keeps a script's values under val:<id> (https://github.com/violentmonkey/violentmonkey/blob/f3f4e7f50e92f84e83076046171e042ecce6c4ff/src/background/utils/storage.js#L92), an object of value names to values, each value written as text prefixed s for text, n for a number, b for true or false and o for JSON (common/util.js lines 286-299); Value (as stored) keeps the prefix. Tampermonkey publishes no source; on the known data it kept a script's values under !extdb.@st#<uuid>, wrapped as an object with origin and value, whose value held data (the value names and values, in the same prefixed form) and ts, milliseconds since 1970. Stored Time (ts) is the ts of the first stored version holding the value; on k1 each ts was within 0.1 s after Violentmonkey's injection time for the same page load, and on k2 the restart load's ts was 1.3 s after it. A value that returns after changing is not listed again. Violentmonkey stores no time with values, so its rows leave Stored Time (ts) blank. One row per script, value name and value found in any stored version, each once. In Newest Value is Yes when the entry is in the key's newest value, No when it is only in an earlier value still in the LevelDB files, says so when the key's newest record is a deletion, and is Unknown when the newest value does not decode or is not of the expected shape, so an older value is never shown as current. First Seen Sequence is the LevelDB sequence number of the first value holding it. Script Name is the name in the script's last stored record, as in the Userscripts artifact, so it can differ from the name the script had when an earlier row was written. What a value means depends on the script that saved it. On the known data windows11_arm_chrome_ext_batch2_k1, k2 and k3_known_20261208 (Chrome 157.0.8103.51 on Windows 11, the extension installed from the Chrome Web Store, no account; k2 is k1 after Chrome's Delete browsing data with the time range set to All time and the default boxes ticked, k3 is k2 after the extensions were removed), the fictional script counted the visits to each test site and kept the last page path: k1 gave 13 rows per manager (26) and k2, after one more page load on restart, 14 per manager (28). Script Name held one value on all rows, since both managers ran the same script. Delete browsing data left the rows (k2); removal deleted both folders (k3, no row). Sequence numbers are LevelDB sequence numbers, which order the writes in the folder and are not times. Earlier values survive only until LevelDB compaction removes them (https://github.com/google/leveldb/blob/068d5ee1a3ac40dabd00d211d5013af44be55bea/doc/impl.md#L104), so their survival in a larger or older store is not established by the known data. Browser, Profile and User come from the path, as in the other Chromium artifacts. Source File names the folder each row came from. Only the user data folders of Google Chrome, Chromium, Microsoft Edge, Brave, Vivaldi, Opera, Opera GX and 360 Safe Browser are read, with each profile in its own folder; WebView2 and Electron app profiles and ChromeOS profiles (home/user/<hash>) are not read.",
+        "paths": (
+            '*/AppData/Local/Google/Chrome/User Data/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/Library/Application Support/Google/Chrome/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/.config/google-chrome/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/AppData/Local/Chromium/User Data/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/Library/Application Support/Chromium/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/.config/chromium/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/snap/chromium/common/chromium/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/.var/app/org.chromium.Chromium/config/chromium/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/AppData/Local/Microsoft/Edge/User Data/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/Library/Application Support/Microsoft Edge/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/.config/microsoft-edge/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/AppData/Local/BraveSoftware/Brave-Browser/User Data/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/Library/Application Support/BraveSoftware/Brave-Browser/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/.config/BraveSoftware/Brave-Browser/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/AppData/Local/Vivaldi/User Data/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/Library/Application Support/Vivaldi/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/.config/vivaldi/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/AppData/Roaming/Opera Software/Opera Stable/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/AppData/Roaming/Opera Software/Opera GX Stable/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/AppData/Roaming/360se6/User Data/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/Library/Application Support/com.operasoftware.Opera/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/.config/opera/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/AppData/Local/Google/Chrome/User Data/*/Local Extension Settings/dhdgffkkebhmkfjojejmpbldmpobfkfo/*',
+            '*/Library/Application Support/Google/Chrome/*/Local Extension Settings/dhdgffkkebhmkfjojejmpbldmpobfkfo/*',
+            '*/.config/google-chrome/*/Local Extension Settings/dhdgffkkebhmkfjojejmpbldmpobfkfo/*',
+            '*/AppData/Local/Chromium/User Data/*/Local Extension Settings/dhdgffkkebhmkfjojejmpbldmpobfkfo/*',
+            '*/Library/Application Support/Chromium/*/Local Extension Settings/dhdgffkkebhmkfjojejmpbldmpobfkfo/*',
+            '*/.config/chromium/*/Local Extension Settings/dhdgffkkebhmkfjojejmpbldmpobfkfo/*',
+            '*/snap/chromium/common/chromium/*/Local Extension Settings/dhdgffkkebhmkfjojejmpbldmpobfkfo/*',
+            '*/.var/app/org.chromium.Chromium/config/chromium/*/Local Extension Settings/dhdgffkkebhmkfjojejmpbldmpobfkfo/*',
+            '*/AppData/Local/Microsoft/Edge/User Data/*/Local Extension Settings/dhdgffkkebhmkfjojejmpbldmpobfkfo/*',
+            '*/Library/Application Support/Microsoft Edge/*/Local Extension Settings/dhdgffkkebhmkfjojejmpbldmpobfkfo/*',
+            '*/.config/microsoft-edge/*/Local Extension Settings/dhdgffkkebhmkfjojejmpbldmpobfkfo/*',
+            '*/AppData/Local/BraveSoftware/Brave-Browser/User Data/*/Local Extension Settings/dhdgffkkebhmkfjojejmpbldmpobfkfo/*',
+            '*/Library/Application Support/BraveSoftware/Brave-Browser/*/Local Extension Settings/dhdgffkkebhmkfjojejmpbldmpobfkfo/*',
+            '*/.config/BraveSoftware/Brave-Browser/*/Local Extension Settings/dhdgffkkebhmkfjojejmpbldmpobfkfo/*',
+            '*/AppData/Local/Vivaldi/User Data/*/Local Extension Settings/dhdgffkkebhmkfjojejmpbldmpobfkfo/*',
+            '*/Library/Application Support/Vivaldi/*/Local Extension Settings/dhdgffkkebhmkfjojejmpbldmpobfkfo/*',
+            '*/.config/vivaldi/*/Local Extension Settings/dhdgffkkebhmkfjojejmpbldmpobfkfo/*',
+            '*/AppData/Roaming/Opera Software/Opera Stable/*/Local Extension Settings/dhdgffkkebhmkfjojejmpbldmpobfkfo/*',
+            '*/AppData/Roaming/Opera Software/Opera GX Stable/*/Local Extension Settings/dhdgffkkebhmkfjojejmpbldmpobfkfo/*',
+            '*/AppData/Roaming/360se6/User Data/*/Local Extension Settings/dhdgffkkebhmkfjojejmpbldmpobfkfo/*',
+            '*/Library/Application Support/com.operasoftware.Opera/*/Local Extension Settings/dhdgffkkebhmkfjojejmpbldmpobfkfo/*',
+            '*/.config/opera/*/Local Extension Settings/dhdgffkkebhmkfjojejmpbldmpobfkfo/*',
+        ),
+        "output_types": ["html", "tsv", "lava"],
+        "artifact_icon": "database",
+        "sample_data": {
+            "windows11_arm_chrome_ext_batch2_k1_known_20261208": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, Violentmonkey 2.50.0 and Tampermonkey 5.5.1 | 26 rows",
+            "windows11_arm_chrome_ext_batch2_k2_known_20261208": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, Violentmonkey 2.50.0 and Tampermonkey 5.5.1 | 28 rows",
+            "windows11_arm_chrome_ext_batch2_k3_known_20261208": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, Violentmonkey 2.50.0 and Tampermonkey 5.5.1 removed | 0 rows (both extensions removed; their folders are gone)",
+            "windows11_arm_chrome_ext_batch1_k1_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_ext_batch1_k2_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_ext_batch1_k3_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_extensions_k1_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_extensions_k2_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_extensions_k3_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "lonewolf_win10": "Windows 10 Education build 16299, Google Chrome | 0 rows (no member matches the declared paths)",
+            "pc_mus_001_win11": "Windows 11 22H2 build 22621, Google Chrome and Microsoft Edge 108.0.1462.54 | 0 rows (no member matches the declared paths)",
+            "cfreds_leakage_win7": "Windows 7 Ultimate SP1 build 7601, Google Chrome | 0 rows (no member matches the declared paths)",
+            "mvs2026_macbookpro_macos15": "macOS 15.4, Google Chrome 142.0.7444.176 | 0 rows (no member matches the declared paths)",
+            "hexordia_mvs2025_win11": "Windows 11 24H2 build 26100, Microsoft Edge | 0 rows (no member matches the declared paths)",
+            "ou_ransomware_server2022": "Windows Server 2022 build 20348, Microsoft Edge 118.0.2088.76 and 120.0.2210.144 | 0 rows (no member matches the declared paths)",
+            "hexordia_mvs2025_chromeos": "ChromeOS 129 (16002.60.0) | 0 rows (no member matches the declared paths)",
+            "windows11_arm_operagx_360se_known_20261107": "Windows 11 build 26200 (ARM64), Opera GX 139.0.6053.42 and 360 Safe Browser 16.1.2000.64 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_opera_360_cache_known_20261120": "Windows 11 build 26200 (ARM64), Opera 140.0.6074.36, Opera GX 139.0.6053.63 and 360 Safe Browser 16.1.2000.64 | 0 rows (no member matches the declared paths)",
+        },
+    },
+    "chromiumViolentmonkeyScriptInjections": {
+        "name": "Violentmonkey Script Injection Times",
+        "description": "Times the Violentmonkey extension injected a userscript into a page or frame in Chromium-based browser profiles, from the stored versions of each script's last injection time.",
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-12-08",
+        "last_update_date": "2026-12-08",
+        "requirements": "none",
+        "category": "Browsers",
+        "platforms": ("Windows", "macOS", "Linux"),
+        "notes": "Reads the mod:<id> keys of Violentmonkey (id jinjaccalgkegednnccohejagnlnfdag) in its Local Extension Settings folder, with the LevelDB reader in scripts/vendor/ccl. When Violentmonkey injects scripts into a page that is not being prerendered, it writes Date.now() to mod:<id> for each script it injects (https://github.com/violentmonkey/violentmonkey/blob/f3f4e7f50e92f84e83076046171e042ecce6c4ff/src/background/utils/script.js#L231-L240, called from background/utils/preinject.js lines 71, 109 and 128). Each stored version is one row, a time Violentmonkey injected the script into a page or frame. GetInjected, InjectionFeedback and Run (preinject.js lines 71, 109 and 128) each write it, so one load can leave more than one row, and the rows are not a count of loads. The page is not recorded, but it matched one of the script's patterns, which the Userscripts artifact lists. Keys named mod: followed by a URL, which hold a fetched URL's ETag or modified time (background/utils/storage-fetch.js line 80), are not read. Record is Current value for the key's newest record, Earlier value for older versions still in the LevelDB files, and Deletion for a deletion record. Script Name is the name in the script's last stored record, as in the Userscripts artifact, so it can differ from the name the script had when an earlier row was written. On the known data windows11_arm_chrome_ext_batch2_k1, k2 and k3_known_20261208 (Chrome 157.0.8103.51 on Windows 11, the extension installed from the Chrome Web Store, no account; k2 is k1 after Chrome's Delete browsing data with the time range set to All time and the default boxes ticked, k3 is k2 after the extensions were removed): 9 rows on k1, in the order of the page loads in the run's record. Three recorded navigations to matching pages have no row: an index load after the script was installed, a visit LeechBlock blocked, and a return with the browser's Back button, so a missing row does not show that a page was not visited. One more row falls about 13 s after the second test page loaded, when its filtering mode was changed in uBlock Origin Lite's popup, which reloads the tab on a mode change while its autoReload setting is on (https://github.com/uBlockOrigin/uBOL-home/blob/6f9cfb93d0d1253846d3e2a05aa1200b88448302/chromium/js/popup.js#L101-L105), and it was on. k2 had 10, the tenth being the index page Chrome opened on restart. Script Name and Script ID held one value on all rows, since one script was installed. Delete browsing data left the rows (k2); removal deleted the folder (k3, no row). Sequence numbers are LevelDB sequence numbers, which order the writes in the folder and are not times. Earlier values survive only until LevelDB compaction removes them (https://github.com/google/leveldb/blob/068d5ee1a3ac40dabd00d211d5013af44be55bea/doc/impl.md#L104), so their survival in a larger or older store is not established by the known data. Browser, Profile and User come from the path, as in the other Chromium artifacts. Source File names the folder each row came from. Only the user data folders of Google Chrome, Chromium, Microsoft Edge, Brave, Vivaldi, Opera, Opera GX and 360 Safe Browser are read, with each profile in its own folder; WebView2 and Electron app profiles and ChromeOS profiles (home/user/<hash>) are not read.",
+        "paths": (
+            '*/AppData/Local/Google/Chrome/User Data/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/Library/Application Support/Google/Chrome/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/.config/google-chrome/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/AppData/Local/Chromium/User Data/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/Library/Application Support/Chromium/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/.config/chromium/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/snap/chromium/common/chromium/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/.var/app/org.chromium.Chromium/config/chromium/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/AppData/Local/Microsoft/Edge/User Data/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/Library/Application Support/Microsoft Edge/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/.config/microsoft-edge/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/AppData/Local/BraveSoftware/Brave-Browser/User Data/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/Library/Application Support/BraveSoftware/Brave-Browser/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/.config/BraveSoftware/Brave-Browser/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/AppData/Local/Vivaldi/User Data/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/Library/Application Support/Vivaldi/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/.config/vivaldi/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/AppData/Roaming/Opera Software/Opera Stable/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/AppData/Roaming/Opera Software/Opera GX Stable/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/AppData/Roaming/360se6/User Data/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/Library/Application Support/com.operasoftware.Opera/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+            '*/.config/opera/*/Local Extension Settings/jinjaccalgkegednnccohejagnlnfdag/*',
+        ),
+        "output_types": ["html", "tsv", "lava"],
+        "artifact_icon": "activity",
+        "sample_data": {
+            "windows11_arm_chrome_ext_batch2_k1_known_20261208": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, Violentmonkey 2.50.0 | 9 rows",
+            "windows11_arm_chrome_ext_batch2_k2_known_20261208": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, Violentmonkey 2.50.0 | 10 rows",
+            "windows11_arm_chrome_ext_batch2_k3_known_20261208": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, Violentmonkey 2.50.0 removed | 0 rows (removed; its settings folder is gone)",
+            "windows11_arm_chrome_ext_batch1_k1_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_ext_batch1_k2_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_ext_batch1_k3_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_extensions_k1_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_extensions_k2_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_extensions_k3_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "lonewolf_win10": "Windows 10 Education build 16299, Google Chrome | 0 rows (no member matches the declared paths)",
+            "pc_mus_001_win11": "Windows 11 22H2 build 22621, Google Chrome and Microsoft Edge 108.0.1462.54 | 0 rows (no member matches the declared paths)",
+            "cfreds_leakage_win7": "Windows 7 Ultimate SP1 build 7601, Google Chrome | 0 rows (no member matches the declared paths)",
+            "mvs2026_macbookpro_macos15": "macOS 15.4, Google Chrome 142.0.7444.176 | 0 rows (no member matches the declared paths)",
+            "hexordia_mvs2025_win11": "Windows 11 24H2 build 26100, Microsoft Edge | 0 rows (no member matches the declared paths)",
+            "ou_ransomware_server2022": "Windows Server 2022 build 20348, Microsoft Edge 118.0.2088.76 and 120.0.2210.144 | 0 rows (no member matches the declared paths)",
+            "hexordia_mvs2025_chromeos": "ChromeOS 129 (16002.60.0) | 0 rows (no member matches the declared paths)",
+            "windows11_arm_operagx_360se_known_20261107": "Windows 11 build 26200 (ARM64), Opera GX 139.0.6053.42 and 360 Safe Browser 16.1.2000.64 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_opera_360_cache_known_20261120": "Windows 11 build 26200 (ARM64), Opera 140.0.6074.36, Opera GX 139.0.6053.63 and 360 Safe Browser 16.1.2000.64 | 0 rows (no member matches the declared paths)",
+        },
+    },
 }
 
 import datetime
+import functools
 import hashlib
 import json
 import re
@@ -342,6 +852,7 @@ _CLIPBOARD_HISTORY = 'ombhfdknibjljckajldielimdjcomcek'
 _OBSIDIAN_CLIPPER = 'cnjifjpddelmedmihgijeibhnjfabmlf'
 _KEY_DELETED = "No (the key's newest record is a deletion)"
 _UNKNOWN = "Unknown (the key's newest value does not decode)"
+_UNKNOWN_ENTRY = "Unknown (this entry of the key's newest value is not a list)"
 _UNSURE_CURRENT = 'Unknown (a version of this key did not decode)'
 
 
@@ -615,13 +1126,11 @@ def chromiumTabSessionManagerSessions(context):
     return data_headers, data_list, '\n'.join(sources)
 
 
-def _json_versions(store, key_name, label, double_encoded=False):
-    """[(seq, live, decoded value)] of one Local Extension Settings key; None if the folder is unreadable."""
-    records = _read(store, label)
-    if records is None:
-        return None
+def _decoded_versions(by_key, key_name, store, label, double_encoded=False):
+    """[(seq, live, decoded value)] of one extension storage key: live is False for a deletion and None
+    for a value that is not JSON."""
     out = []
-    for seq, deleted, value in _by_key(records).get(key_name.encode(), []):
+    for seq, deleted, value in by_key.get(key_name.encode(), []):
         if deleted:
             out.append((seq, False, None))
             continue
@@ -635,6 +1144,14 @@ def _json_versions(store, key_name, label, double_encoded=False):
             continue
         out.append((seq, True, decoded))
     return out
+
+
+def _json_versions(store, key_name, label, double_encoded=False):
+    """[(seq, live, decoded value)] of one Local Extension Settings key; None if the folder is unreadable."""
+    records = _read(store, label)
+    if records is None:
+        return None
+    return _decoded_versions(_by_key(records), key_name, store, label, double_encoded)
 
 
 def _newest(versions, kind):
@@ -858,4 +1375,492 @@ def chromiumClipboardHistoryPasteMenu(context):
     data_headers = ('Copied Text', 'Menu (as stored)', ('Entry ID', 'hash'), 'Text Matches Entry ID',
                     ('Records', 'number'), ('First Sequence', 'number'), ('Last Sequence', 'number'),
                     'In Newest Menu', 'Browser', 'Profile', 'User', 'Source File')
+    return data_headers, data_list, '\n'.join(sources)
+
+
+_DARK_READER = 'eimadpbcbfnmbkopoojfekhnkhdbieeh'
+_UBO_LITE = 'ddkjiahejlhfcafbddmgiahcphecmpfh'
+_LEECHBLOCK = 'blaaajhemilngeeffpbfkdjjoefldkok'
+_PRIVACY_BADGER = 'pkehgijcmpdhfbdbbnkijodmdjhbjlgp'
+_VIOLENTMONKEY = 'jinjaccalgkegednnccohejagnlnfdag'
+_TAMPERMONKEY = 'dhdgffkkebhmkfjojejmpbldmpobfkfo'
+
+
+def _local_and_sync_folders(extension_id, folder_label):
+    def wanted(name):
+        return name in (f'Local Extension Settings/{extension_id}', f'Sync Extension Settings/{extension_id}')
+    wanted.folder_label = folder_label
+    return wanted
+
+
+def _storage_area(store):
+    """Local or Sync, from the folder the values were read from."""
+    return 'Sync' if store.name.startswith('Sync Extension Settings/') else 'Local'
+
+
+def _sec_time(value):
+    """Seconds since 1970-01-01 UTC as a datetime; '' for missing, non-numeric, zero or out of range."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or value <= 0:
+        return ''
+    try:
+        return datetime.datetime.fromtimestamp(value, tz=datetime.timezone.utc)
+    except (OverflowError, OSError, ValueError):
+        return ''
+
+
+def _newest_live(versions):
+    """The value of a key's newest record, or None when it is a deletion, does not decode or is missing."""
+    if versions and versions[-1][1]:
+        return versions[-1][2]
+    return None
+
+
+def _newest_value(by_key, store, label, key_name):
+    """The decoded newest value of one key, or None (see _newest_live)."""
+    return _newest_live(_decoded_versions(by_key, key_name, store, label))
+
+
+def _list_members(store, by_key, key_name, label):
+    """[(member, first seq, in newest)] of every text member found in any stored version of a list key."""
+    versions = _decoded_versions(by_key, key_name, store, label)
+    status, newest = _newest(versions, list)
+    newest_members = set(m for m in newest if isinstance(m, str)) if status == 'live' else set()
+    found = {}
+    for seq, live, value in versions:
+        if not live:
+            continue
+        if not isinstance(value, list):
+            logfunc(f'{label}: {store.relative}: {key_name} seq {seq} is not a list')
+            continue
+        for member in value:
+            if isinstance(member, str):
+                found.setdefault(member, seq)
+    return [(member, seq, _membership(member in newest_members, status)) for member, seq in found.items()]
+
+
+@artifact_processor
+def chromiumDarkReaderSiteLists(context):
+    label = 'Dark Reader Site Lists'
+    data_list = []
+    sources = []
+    folder = _local_and_sync_folders(_DARK_READER, 'Dark Reader Extension Settings')
+    for store in profile_folders(context, folder, label):
+        records = _read(store, label)
+        if records is None:
+            continue
+        sources.append(store.path)
+        by_key = _by_key(records)
+        for key_name in ('disabledFor', 'enabledFor'):
+            for site, seq, in_newest in _list_members(store, by_key, key_name, label):
+                data_list.append((_cell(site), key_name, in_newest, seq, _storage_area(store)) + row_tail(store))
+    data_headers = ('Site (as stored)', 'List (as stored)', 'In Newest Value', ('First Seen Sequence', 'number'),
+                    'Storage Area', 'Browser', 'Profile', 'User', 'Source File')
+    return data_headers, data_list, '\n'.join(sources)
+
+
+@artifact_processor
+def chromiumUBOLiteFilteringModes(context):
+    label = 'uBlock Origin Lite Filtering Modes'
+    data_list = []
+    sources = []
+    folder = _settings_folder(_UBO_LITE, 'uBlock Origin Lite Local Extension Settings')
+    for store in profile_folders(context, folder, label):
+        versions = _json_versions(store, 'filteringModeDetails', label)
+        if versions is None:
+            continue
+        sources.append(store.path)
+        status, newest = _newest(versions, dict)
+        newest_pairs = set()
+        if status == 'live':
+            for mode, hostnames in newest.items():
+                if isinstance(hostnames, list):
+                    newest_pairs.update((h, mode) for h in hostnames if isinstance(h, str))
+        found = {}
+        for seq, live, value in versions:
+            if not live:
+                continue
+            if not isinstance(value, dict):
+                logfunc(f'{label}: {store.relative}: filteringModeDetails seq {seq} is not an object')
+                continue
+            for mode, hostnames in value.items():
+                if not isinstance(hostnames, list):
+                    logfunc(f'{label}: {store.relative}: filteringModeDetails seq {seq} mode {mode!r} is not a list')
+                    continue
+                for hostname in hostnames:
+                    if isinstance(hostname, str):
+                        found.setdefault((hostname, mode), seq)
+        for (hostname, mode), seq in found.items():
+            if status == 'live' and mode in newest and not isinstance(newest[mode], list):
+                in_newest = _UNKNOWN_ENTRY
+            else:
+                in_newest = _membership((hostname, mode) in newest_pairs, status)
+            data_list.append((_cell(hostname), _cell(mode), in_newest, seq) + row_tail(store))
+    data_headers = ('Hostname (as stored)', 'Filtering Mode (as stored)', 'In Newest Value',
+                    ('First Seen Sequence', 'number'), 'Browser', 'Profile', 'User', 'Source File')
+    return data_headers, data_list, '\n'.join(sources)
+
+
+_LEECHBLOCK_SET_KEY = re.compile(r'(?:setName|sites)([0-9]+)')
+
+
+@artifact_processor
+def chromiumLeechBlockBlockSets(context):
+    label = 'LeechBlock NG Block Sets'
+    data_list = []
+    sources = []
+    folder = _local_and_sync_folders(_LEECHBLOCK, 'LeechBlock NG Extension Settings')
+    for store in profile_folders(context, folder, label):
+        records = _read(store, label)
+        if records is None:
+            continue
+        sources.append(store.path)
+        by_key = _by_key(records)
+        newest = functools.partial(_newest_value, by_key, store, label)
+        numbers = set()
+        for key in by_key:
+            match = _LEECHBLOCK_SET_KEY.fullmatch(key.decode('utf-8', 'replace'))
+            if match:
+                numbers.add(int(match.group(1)))
+        clock_offset = newest('clockOffset')
+        for number in sorted(numbers):
+            name, sites = newest(f'setName{number}'), newest(f'sites{number}')
+            if not name and not sites:
+                # A set with no name and no sites is an unused slot.
+                continue
+            timedata = newest(f'timedata{number}')
+            slots = timedata if isinstance(timedata, list) else []
+
+            def slot(index, slots=slots):
+                return slots[index] if index < len(slots) else None
+
+            seconds = [_whole(slot(1)), _whole(slot(3))]
+            seconds = [v if isinstance(v, (int, float)) and not isinstance(v, bool) else '' for v in seconds]
+            data_list.append((_sec_time(slot(0)), _sec_time(slot(2)), _sec_time(slot(4)), _sec_time(slot(8)), number,
+                              _cell(name), _cell(sites), _cell(newest(f'times{number}')),
+                              _cell(newest(f'limitMins{number}')), _cell(newest(f'limitPeriod{number}')),
+                              seconds[0], seconds[1], _cell(clock_offset), _storage_area(store)) + row_tail(store))
+    data_headers = (('Statistics Start', 'datetime'), ('Period Start', 'datetime'), ('Lockdown End', 'datetime'),
+                    ('Minimum Block End', 'datetime'), ('Set', 'number'), 'Set Name', 'Sites (as stored)',
+                    'Block Times (as stored)', 'Time Limit Minutes (as stored)', 'Limit Period Seconds (as stored)',
+                    ('Total Seconds on Sites', 'number'), ('Seconds in Period', 'number'),
+                    'Clock Offset Minutes (as stored)', 'Storage Area', 'Browser', 'Profile', 'User', 'Source File')
+    return data_headers, data_list, '\n'.join(sources)
+
+
+def _privacy_badger_folders(name):
+    return (name == f'Local Extension Settings/{_PRIVACY_BADGER}'
+            or (name.startswith(f'Extensions/{_PRIVACY_BADGER}/') and name.endswith('/data')
+                and name.count('/') == 3))
+
+
+_privacy_badger_folders.folder_label = 'Privacy Badger'
+
+
+@artifact_processor
+def chromiumPrivacyBadgerLearnedSites(context):
+    label = 'Privacy Badger Learned Tracker Sites'
+    data_list = []
+    sources = []
+    seeds = {}
+    settings = []
+    for store in profile_folders(context, _privacy_badger_folders, label):
+        if store.name.startswith('Extensions/'):
+            seeds.setdefault(store.container, []).append(store)
+        else:
+            settings.append(store)
+    for store in settings:
+        records = _read(store, label)
+        if records is None:
+            continue
+        sources.append(store.path)
+        by_key = _by_key(records)
+        private = _newest_live(_decoded_versions(by_key, 'private_storage', store, label))
+        version = private.get('badgerVersion') if isinstance(private, dict) else None
+        if not isinstance(version, str) or not version:
+            logfunc(f'{label}: {store.relative}: no badgerVersion in private_storage; learned sites not separated')
+            continue
+        candidates = sorted((c for c in seeds.get(store.container, [])
+                             if c.name.split('/')[2].startswith(f'{version}_')), key=lambda c: c.name)
+        if len(candidates) > 1:
+            logfunc(f'{label}: {store.relative}: {len(candidates)} folders of version {version}; '
+                    f'comparing with {candidates[-1].relative}')
+        seed_store = candidates[-1] if candidates else None
+        if seed_store is None:
+            logfunc(f'{label}: {store.relative}: no data/seed.json of version {version} found; '
+                    'learned sites not separated')
+            continue
+        seed_path = f'{seed_store.path}/seed.json'
+        try:
+            with open(seed_path, 'r', encoding='utf-8') as handle:
+                seed = json.load(handle).get('snitch_map')
+        except (OSError, ValueError, AttributeError) as ex:
+            logfunc(f'{label}: could not read {seed_store.relative}/seed.json: {type(ex).__name__}: {ex}')
+            continue
+        if not isinstance(seed, dict):
+            logfunc(f'{label}: {seed_store.relative}/seed.json has no snitch_map object')
+            continue
+        sources.append(seed_path)
+        settings_map = _newest_live(_decoded_versions(by_key, 'settings_map', store, label))
+        learning = _cell(settings_map.get('learnLocally')) if isinstance(settings_map, dict) else ''
+        actions = _newest_live(_decoded_versions(by_key, 'action_map', store, label))
+        actions = actions if isinstance(actions, dict) else {}
+        versions = _decoded_versions(by_key, 'snitch_map', store, label)
+        status, newest = _newest(versions, dict)
+        found = {}
+        for seq, live, value in versions:
+            if not live:
+                continue
+            if not isinstance(value, dict):
+                logfunc(f'{label}: {store.relative}: snitch_map seq {seq} is not an object')
+                continue
+            for tracker, sites in value.items():
+                if not isinstance(sites, list):
+                    continue
+                seeded = seed.get(tracker)
+                seeded = seeded if isinstance(seeded, list) else []
+                for site in sites:
+                    if isinstance(site, str) and site not in seeded:
+                        found.setdefault((tracker, site), seq)
+        for (tracker, site), seq in found.items():
+            newest_sites = newest.get(tracker) if status == 'live' else None
+            if status == 'live' and tracker in newest and not isinstance(newest_sites, list):
+                in_newest = _UNKNOWN_ENTRY
+            else:
+                in_newest = _membership(isinstance(newest_sites, list) and site in newest_sites, status)
+            action = actions.get(tracker)
+            action = action if isinstance(action, dict) else {}
+            data_list.append((_cell(tracker), _cell(site), in_newest, seq, _cell(action.get('heuristicAction')),
+                              _cell(action.get('userAction')), learning, version) + row_tail(store))
+    data_headers = ('Tracker Domain', 'First-Party Site', 'In Newest Value', ('First Seen Sequence', 'number'),
+                    'Tracker Action (as stored)', 'User Action (as stored)', 'Local Learning (newest)',
+                    'Seed Version Compared', 'Browser', 'Profile', 'User', 'Source File')
+    return data_headers, data_list, '\n'.join(sources)
+
+
+def _userscript_folders(name):
+    return name in (f'Local Extension Settings/{_VIOLENTMONKEY}', f'Local Extension Settings/{_TAMPERMONKEY}')
+
+
+_userscript_folders.folder_label = 'userscript manager Local Extension Settings'
+
+_VM_SCRIPT_KEY = re.compile(r'scr:([0-9]+)')
+_VM_VALUE_KEY = re.compile(r'val:([0-9]+)')
+_VM_VISIT_KEY = re.compile(r'mod:([0-9]+)')
+_TM_META_KEY = re.compile(r'!extdb\.@meta#(.+)')
+_TM_VALUE_KEY = re.compile(r'!extdb\.@st#(.+)')
+
+
+def _keys_matching(by_key, pattern):
+    """{captured id: key text} of the keys that match the pattern."""
+    out = {}
+    for key in by_key:
+        match = pattern.fullmatch(key.decode('utf-8', 'replace'))
+        if match:
+            out[match.group(1)] = match.group(0)
+    return out
+
+
+def _last_decoded(versions, accept):
+    """(seq, value, record) of a key's last live version whose value passes accept, or None.
+
+    record is Current value when that version is the newest record, says the key was deleted when
+    the newest record is a deletion, and says a newer record does not decode or is not of the expected
+    shape otherwise.
+    """
+    for index in range(len(versions) - 1, -1, -1):
+        seq, live, value = versions[index]
+        if not live or not accept(value):
+            continue
+        if index == len(versions) - 1:
+            record = 'Current value'
+        elif versions[-1][1] is False:
+            record = "Earlier value (the key's newest record is a deletion)"
+        else:
+            record = "Earlier value (the key's newest value does not decode or is not of the expected shape)"
+        return seq, value, record
+    return None
+
+
+def _is_dict(value):
+    return isinstance(value, dict)
+
+
+def _is_tm_value(value):
+    return _tm_value(value) is not None
+
+
+def _tm_value(value):
+    """The value object Tampermonkey wraps in {"origin": ..., "value": ...}; None when not of that shape."""
+    if isinstance(value, dict) and isinstance(value.get('value'), dict):
+        return value['value']
+    return None
+
+
+def _vm_script_names(store, by_key, label):
+    names = {}
+    for script_id, key_name in _keys_matching(by_key, _VM_SCRIPT_KEY).items():
+        last = _last_decoded(_decoded_versions(by_key, key_name, store, label), _is_dict)
+        meta = last[1].get('meta') if last else None
+        names[script_id] = meta.get('name') if isinstance(meta, dict) else None
+    return names
+
+
+def _tm_script_names(store, by_key, label):
+    names = {}
+    for uuid, key_name in _keys_matching(by_key, _TM_META_KEY).items():
+        last = _last_decoded(_decoded_versions(by_key, key_name, store, label), _is_tm_value)
+        meta = _tm_value(last[1]) if last else None
+        names[uuid] = meta.get('name') if meta else None
+    return names
+
+
+def _pattern_list(value):
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, list):
+        return [m for m in value if isinstance(m, str)]
+    return []
+
+
+def _manager(store):
+    return 'Violentmonkey' if store.name.endswith(_VIOLENTMONKEY) else 'Tampermonkey'
+
+
+@artifact_processor
+def chromiumUserscripts(context):
+    label = 'Userscripts'
+    data_list = []
+    sources = []
+    for store in profile_folders(context, _userscript_folders, label):
+        records = _read(store, label)
+        if records is None:
+            continue
+        sources.append(store.path)
+        by_key = _by_key(records)
+        manager = _manager(store)
+        if manager == 'Violentmonkey':
+            for script_id, key_name in sorted(_keys_matching(by_key, _VM_SCRIPT_KEY).items(), key=lambda i: int(i[0])):
+                last = _last_decoded(_decoded_versions(by_key, key_name, store, label), _is_dict)
+                if last is None:
+                    logfunc(f'{label}: {store.relative}: {key_name} has no stored value of the expected shape')
+                    continue
+                seq, script, record = last
+                meta = script.get('meta') if isinstance(script.get('meta'), dict) else {}
+                props = script.get('props') if isinstance(script.get('props'), dict) else {}
+                config = script.get('config') if isinstance(script.get('config'), dict) else {}
+                custom = script.get('custom') if isinstance(script.get('custom'), dict) else {}
+                matches = [m for field in ('match', 'include') for m in _pattern_list(meta.get(field))]
+                visited = _newest_live(_decoded_versions(by_key, f'mod:{script_id}', store, label))
+                data_list.append((_ms_time(props.get('lastModified')), _ms_time(props.get('lastUpdated')),
+                                  _ms_time(visited), manager, _cell(meta.get('name')), _cell(meta.get('namespace')),
+                                  _cell(meta.get('version')), _cell(custom.get('lastInstallURL')),
+                                  _cell(_whole(config.get('enabled'))), _cell(_whole(config.get('removed'))),
+                                  '\n'.join(matches), script_id, record, seq) + row_tail(store))
+        else:
+            for uuid, key_name in sorted(_keys_matching(by_key, _TM_META_KEY).items()):
+                last = _last_decoded(_decoded_versions(by_key, key_name, store, label), _is_tm_value)
+                if last is None:
+                    logfunc(f'{label}: {store.relative}: {key_name} has no stored value of the expected shape')
+                    continue
+                meta = _tm_value(last[1])
+                seq, _value, record = last
+                matches = [m for field in ('matches', 'includes') for m in _pattern_list(meta.get(field))]
+                data_list.append((_ms_time(meta.get('lastModified')), '', '', manager, _cell(meta.get('name')),
+                                  _cell(meta.get('namespace')), _cell(meta.get('version')), _cell(meta.get('fileURL')),
+                                  _cell(meta.get('enabled')), '', '\n'.join(matches), uuid, record, seq)
+                                 + row_tail(store))
+    data_headers = (('Last Modified', 'datetime'), ('Last Updated', 'datetime'), ('Last Injected', 'datetime'),
+                    'Manager', 'Script Name', 'Namespace', 'Version', 'Installed From', 'Enabled (as stored)',
+                    'Removed (as stored)', 'Match Patterns', 'Script ID', 'Record', ('Sequence', 'number'), 'Browser',
+                    'Profile', 'User', 'Source File')
+    return data_headers, data_list, '\n'.join(sources)
+
+
+@artifact_processor
+def chromiumUserscriptStoredValues(context):
+    label = 'Userscript Stored Values'
+    data_list = []
+    sources = []
+    for store in profile_folders(context, _userscript_folders, label):
+        records = _read(store, label)
+        if records is None:
+            continue
+        sources.append(store.path)
+        by_key = _by_key(records)
+        manager = _manager(store)
+        if manager == 'Violentmonkey':
+            names = _vm_script_names(store, by_key, label)
+            keys = sorted(_keys_matching(by_key, _VM_VALUE_KEY).items(), key=lambda i: int(i[0]))
+        else:
+            names = _tm_script_names(store, by_key, label)
+            keys = sorted(_keys_matching(by_key, _TM_VALUE_KEY).items())
+        for script_id, key_name in keys:
+            versions = _decoded_versions(by_key, key_name, store, label)
+            if manager == 'Tampermonkey':
+                # Tampermonkey wraps the values: {"origin": ..., "value": {"data": {...}, "ts": ...}}.
+                unwrapped = []
+                for seq, live, value in versions:
+                    inner = _tm_value(value) if live else None
+                    if live and (inner is None or not isinstance(inner.get('data'), dict)):
+                        logfunc(f'{label}: {store.relative}: {key_name} seq {seq} is not of the expected shape')
+                        unwrapped.append((seq, None, None))
+                        continue
+                    unwrapped.append((seq, live, inner))
+                versions = unwrapped
+            status, newest = _newest(versions, dict)
+            if manager == 'Tampermonkey' and status == 'live':
+                newest = newest['data']
+            newest_pairs = {(k, _same(v)) for k, v in newest.items()} if status == 'live' else set()
+            found = {}
+            for seq, live, value in versions:
+                if not live:
+                    continue
+                if manager == 'Tampermonkey':
+                    stamp, value = value.get('ts'), value['data']
+                else:
+                    stamp = None
+                    if not isinstance(value, dict):
+                        logfunc(f'{label}: {store.relative}: {key_name} seq {seq} is not an object')
+                        continue
+                for value_key, stored in value.items():
+                    found.setdefault((value_key, _same(stored)), (seq, stamp, stored))
+            for (value_key, ident), (seq, stamp, stored) in found.items():
+                in_newest = _membership((value_key, ident) in newest_pairs, status)
+                data_list.append((_ms_time(stamp), manager, _cell(names.get(script_id)), _cell(value_key),
+                                  _cell(stored), in_newest, seq, script_id) + row_tail(store))
+    data_headers = (('Stored Time (ts)', 'datetime'), 'Manager', 'Script Name', 'Value Name', 'Value (as stored)',
+                    'In Newest Value', ('First Seen Sequence', 'number'), 'Script ID', 'Browser', 'Profile', 'User',
+                    'Source File')
+    return data_headers, data_list, '\n'.join(sources)
+
+
+@artifact_processor
+def chromiumViolentmonkeyScriptInjections(context):
+    label = 'Violentmonkey Script Injection Times'
+    data_list = []
+    sources = []
+    folder = _settings_folder(_VIOLENTMONKEY, 'Violentmonkey Local Extension Settings')
+    for store in profile_folders(context, folder, label):
+        records = _read(store, label)
+        if records is None:
+            continue
+        sources.append(store.path)
+        by_key = _by_key(records)
+        names = _vm_script_names(store, by_key, label)
+        for script_id, key_name in sorted(_keys_matching(by_key, _VM_VISIT_KEY).items(), key=lambda i: int(i[0])):
+            versions = _decoded_versions(by_key, key_name, store, label)
+            newest_seq = versions[-1][0] if versions else None
+            for seq, live, value in versions:
+                if live is False:
+                    data_list.append(('', _cell(names.get(script_id)), script_id, 'Deletion', seq) + row_tail(store))
+                    continue
+                if not live:
+                    continue
+                if isinstance(value, bool) or not isinstance(value, (int, float)):
+                    logfunc(f'{label}: {store.relative}: {key_name} seq {seq} is not a number')
+                    continue
+                data_list.append((_ms_time(value), _cell(names.get(script_id)), script_id,
+                                  _record_label(seq, newest_seq), seq) + row_tail(store))
+    data_headers = (('Injected', 'datetime'), 'Script Name', 'Script ID', 'Record', ('Sequence', 'number'), 'Browser',
+                    'Profile', 'User', 'Source File')
     return data_headers, data_list, '\n'.join(sources)
