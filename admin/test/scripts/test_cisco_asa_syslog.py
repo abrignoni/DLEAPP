@@ -22,7 +22,7 @@ LOG = (b'2026-01-02T03:04:05-05:00 fw1 : %ASA-6-113004: AAA user authentication 
        b'not an ASA line\n'
        b'\n'
        b'<166>:Jan  2 03:04:06 UTC: %ASA-session-5-111008: User \'enable_15\' executed the \'write memory\' command.\n'
-       b'<166>2026-01-02T08:04:07Z fw1 : %ASA-4-722051: Group <GP> User <bob> IP <198.51.100.7> '
+       b'<166>2026-01-02T08:04:07Z fw1 : %ASA-4-722051: Group <GP> User <bob> IP <203.0.113.9> '
        b'IPv4 Address <192.168.5.10> IPv6 address <::> assigned to session\r\n')
 
 
@@ -55,20 +55,20 @@ class MessagesTest(unittest.TestCase):
 
 class FieldsTest(unittest.TestCase):
     def test_vpn_bracket_and_equals_forms(self):
-        fields = asa.vpn_fields('722051', 'Group <GP> User <bob> IP <198.51.100.7> IPv4 Address <192.168.5.10> '
+        fields = asa.vpn_fields('722051', 'Group <GP> User <bob> IP <203.0.113.9> IPv4 Address <192.168.5.10> '
                                           'IPv6 address <::> assigned to session')
-        self.assertEqual(fields[:3], ('GP', 'bob', '198.51.100.7'))
+        self.assertEqual(fields[:3], ('GP', 'bob', '203.0.113.9'))
         self.assertEqual(fields[4:6], ('192.168.5.10', '::'))
-        fields = asa.vpn_fields('113019', 'Group = GP, Username = bob, IP = 198.51.100.7, Session disconnected. '
+        fields = asa.vpn_fields('113019', 'Group = GP, Username = bob, IP = 203.0.113.9, Session disconnected. '
                                           'Session Type: SSL, Duration: 0h:05m:10s, Bytes xmt: 1200, '
                                           'Bytes rcv: 3400, Reason: User Requested')
-        self.assertEqual(fields[:3], ('GP', 'bob', '198.51.100.7'))
+        self.assertEqual(fields[:3], ('GP', 'bob', '203.0.113.9'))
         self.assertEqual(fields[7:12], ('SSL', '0h:05m:10s', 1200, 3400, 'User Requested'))
 
     def test_vpn_dap_line_carries_the_connection(self):
-        fields = asa.vpn_fields('734001', 'DAP: User bob, Addr 198.51.100.7, Connection AnyConnect: '
+        fields = asa.vpn_fields('734001', 'DAP: User bob, Addr 203.0.113.9, Connection AnyConnect: '
                                           'The following DAP records were selected for this connection: DfltAccessPolicy')
-        self.assertEqual((fields[0], fields[1], fields[2], fields[12]), ('', 'bob', '198.51.100.7', 'AnyConnect'))
+        self.assertEqual((fields[0], fields[1], fields[2], fields[12]), ('', 'bob', '203.0.113.9', 'AnyConnect'))
 
     def test_a_message_with_no_session_identity_is_not_a_vpn_event(self):
         self.assertIsNone(asa.vpn_fields('302013', 'Built inbound TCP connection 1 for outside:1.2.3.4/5'))
@@ -78,8 +78,8 @@ class FieldsTest(unittest.TestCase):
                                                    'user = alice'),
                          ('Successful', 'authentication', '10.0.0.5', 'alice', '', ''))
         self.assertEqual(asa.auth_fields('113015', 'AAA user authentication Rejected : reason = Invalid password : '
-                                                   'local database : user = ***** : user IP = 198.51.100.7'),
-                         ('Rejected', 'authentication', 'local database', '*****', '198.51.100.7',
+                                                   'local database : user = ***** : user IP = 203.0.113.9'),
+                         ('Rejected', 'authentication', 'local database', '*****', '203.0.113.9',
                           'Invalid password'))
         self.assertIsNone(asa.auth_fields('113004', 'something else'))
 
