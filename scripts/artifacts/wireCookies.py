@@ -9,7 +9,7 @@ __artifacts_v2__ = {
                        "encrypted value is reported; cookie values are not decrypted here.",
         "author": "@AlexisBrignoni",
         "creation_date": "2026-07-23",
-        "last_update_date": "2026-09-27",
+        "last_update_date": "2026-12-07",
         "requirements": "none",
         "category": "Messaging",
         "platforms": ("Windows",),
@@ -102,21 +102,21 @@ def wireCookies(context):
         for (host, name, path, created, expires, last_access,
              secure, httponly, enc_len) in rows:
             data_list.append((
+                _chrome_us_to_dt(last_access),
+                _chrome_us_to_dt(created),
+                _chrome_us_to_dt(expires),
                 label,
                 host,
                 name,
                 path,
-                _chrome_us_to_dt(created),
-                _chrome_us_to_dt(expires),
-                _chrome_us_to_dt(last_access),
                 "Yes" if secure else "",
                 "Yes" if httponly else "",
                 enc_len or 0,
             ))
 
     data_headers = (
-        "Source", "Host", "Name", "Path", ("Created", "datetime"),
-        ("Expires", "datetime"), ("Last Access", "datetime"), "Secure",
+        ("Last Access", "datetime"), ("Created", "datetime"),
+        ("Expires", "datetime"), "Source", "Host", "Name", "Path", "Secure",
         "HttpOnly", "Encrypted Value Length",
     )
     return data_headers, data_list, '\n'.join(source_paths)
