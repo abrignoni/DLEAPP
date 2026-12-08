@@ -21,6 +21,7 @@ sys.path.insert(0, str(REPO_ROOT))
 
 from scripts.artifacts import chromiumExtensionApps as apps  # pylint: disable=wrong-import-position
 
+UNKNOWN_ENTRY = "Unknown (this entry of the key's newest value is not a list)"
 _spec = importlib.util.spec_from_file_location(
     'extension_data_tests', pathlib.Path(__file__).with_name('test_chromium_extension_data.py'))
 _helpers = importlib.util.module_from_spec(_spec)
@@ -113,6 +114,13 @@ class ExtensionAppsBatch2Test(unittest.TestCase):
             ('y.test', 'basic', 'Yes', 2),
         ])
 
+    def test_ubo_lite_mode_not_a_list_in_newest_is_unknown(self):
+        self._folder(CHROME, 'Local', UBO_LITE, [
+            (b'filteringModeDetails', _j({'none': ['x.test'], 'basic': ['y.test']})),
+            (b'filteringModeDetails', _j({'none': 'x.test', 'basic': []}))])
+        _headers, rows, _source, _log = self._run('chromiumUBOLiteFilteringModes')
+        self.assertEqual(sorted(r[:3] for r in rows), [('x.test', 'none', UNKNOWN_ENTRY), ('y.test', 'basic', 'No')])
+
     def test_leechblock_block_sets(self):
         timedata = [1796690579, 85.5, 1796688000, 85.5, 0, 60, 0, 1796691600, 0]
         self._folder(CHROME, 'Local', LEECHBLOCK, [
@@ -163,6 +171,13 @@ class ExtensionAppsBatch2Test(unittest.TestCase):
         ])
         self.assertIn('2026.1.1_0/data/seed.json', source)
         self.assertNotIn('2026.1.10_0', source)
+
+    def test_privacy_badger_tracker_not_a_list_in_newest_is_unknown(self):
+        self._badger(CHROME, '2026.1.1_0', {}, [{'t.test': ['s1.test'], 'u.test': ['s2.test']},
+                                               {'t.test': 's1.test', 'u.test': []}])
+        _headers, rows, _source, _log = self._run('chromiumPrivacyBadgerLearnedSites')
+        self.assertEqual(sorted(r[:3] for r in rows), [('t.test', 's1.test', UNKNOWN_ENTRY),
+                                                  ('u.test', 's2.test', 'No')])
 
     def test_privacy_badger_without_its_seed_gives_no_rows(self):
         self._badger(CHROME, None, {}, [{'t.test': ['s1.test']}])
