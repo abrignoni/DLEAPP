@@ -111,7 +111,7 @@ class ResponseTailTest(unittest.TestCase):
             self.skipTest('the cryptography package is not installed')
         middle = _certificate('issuer.example', 'root.example')
         vary = struct.pack('<i', 1) + b'\x11' * 32
-        stream0 = _response_info(1 << 12, extra_flags=1 << 2, original=ORIGINAL, chain=(leaf, middle),
+        stream0 = _response_info(1 << 12 | 1 << 17, extra_flags=1 << 2, original=ORIGINAL, chain=(leaf, middle),
                                  connection_status=0x30000, vary=vary, after=_string(b'h2'))
         columns, skips, layouts, failures = _columns(stream0)
         self.assertEqual(columns, (EPOCH_1601 + timedelta(microseconds=_base_time(ORIGINAL)), 'Yes', 'No', 'No',
@@ -131,6 +131,21 @@ class ResponseTailTest(unittest.TestCase):
         self.assertEqual(columns, ('', 'No', 'Yes', 'Yes', '2001:db8::1', 80, '', '', '', ''))
         self.assertEqual(skips, Counter())
         self.assertEqual(layouts, Counter({'16-byte digest without hash type': 1}))
+
+    def test_a_bare_digest_whose_first_four_bytes_read_as_a_hash_type_keeps_its_address(self):
+        for prefix in (b'\x00\x00\x00\x00', b'\x01\x00\x00\x00'):
+            stream0 = _response_info(0, vary=prefix + b'\x7f' * 12, host=b'198.51.100.20', port=443)
+            columns, skips, layouts, _failures = _columns(stream0)
+            self.assertEqual(columns[4:6], ('198.51.100.20', 443))
+            self.assertEqual(skips, Counter())
+            self.assertEqual(layouts, Counter({'16-byte digest without hash type': 1}))
+
+    def test_a_typed_digest_followed_by_more_fields_keeps_the_newer_layout(self):
+        stream0 = _response_info(1 << 17, vary=struct.pack('<i', 0) + b'\x00' * 16, host=b'192.0.2.30',
+                                 port=8443, after=_string(b'http/1.1'))
+        columns, _skips, layouts, _failures = _columns(stream0)
+        self.assertEqual(columns[4:6], ('192.0.2.30', 8443))
+        self.assertEqual(layouts, Counter({'MD5 with hash type': 1}))
 
     def test_signed_certificate_timestamps_blank_only_the_fields_after_the_headers(self):
         stream0 = _response_info(1 << 20 | 1 << 12, host=b'192.0.2.99')
