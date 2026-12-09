@@ -23,6 +23,12 @@ _DEFAULT_TABLE_LENGTH = 0x10000
 _BLOCK_HEADER_SIZE = 8192
 _BLOCK_SIZES = {1: 36, 2: 256, 3: 1024, 4: 4096}
 _INITIALIZED_MASK = 0x80000000
+# EntryState, disk_format.h L140-L144 at chromium b58e1c55. Eviction keeps an entry's
+# EntryStore, with its key and creation time, after deleting its streams, and sets
+# ENTRY_EVICTED (eviction.cc L278-L288); a deleted entry's block is zeroed, and a doomed
+# entry keeps state ENTRY_DOOMED until then.
+ENTRY_NORMAL = 0
+ENTRY_EVICTED = 1
 
 
 class BlockfileEntry:
@@ -33,7 +39,7 @@ class BlockfileEntry:
         "last_used", "request_time", "response_time", "status_code",
         "status_line", "headers", "body_size", "body_source",
         "body_address", "cache_dir", "reuse_count", "response_info",
-        "sparse_size", "sparse_address",
+        "sparse_size", "sparse_address", "state",
     )
 
     def __init__(self):
@@ -57,6 +63,7 @@ class BlockfileEntry:
         self.response_info = b""
         self.sparse_size = 0
         self.sparse_address = 0
+        self.state = ENTRY_NORMAL
 
     @property
     def content_type(self):
@@ -121,7 +128,7 @@ def _read_address(cache_dir, address, size=None):
         return b"", path
 
 
-def _entry(cache_dir, address):
+def _entry(cache_dir, address, include_evicted=False):
     raw, source = _read_address(cache_dir, address)
     if len(raw) < 256:
         return None, 0
@@ -135,8 +142,14 @@ def _entry(cache_dir, address):
         data_addresses = struct.unpack_from("<4I", raw, 56)
     except struct.error:
         return None, 0
-    if state != 0 or key_length <= 0 or key_length > 1_000_000:
+    accepted = (ENTRY_NORMAL, ENTRY_EVICTED) if include_evicted else (ENTRY_NORMAL,)
+    if state not in accepted or key_length <= 0 or key_length > 1_000_000:
         return None, next_address
+    if state == ENTRY_EVICTED:
+        # eviction deletes the streams (entry_impl.cc L512-L525), so any stream address left on an
+        # evicted record is stale and could point at blocks another entry now uses: read none
+        data_sizes = (0, 0, 0, 0)
+        data_addresses = (0, 0, 0, 0)
     if long_key:
         key_raw, _ = _read_address(cache_dir, long_key, key_length)
     else:
@@ -146,6 +159,7 @@ def _entry(cache_dir, address):
 
     item = BlockfileEntry()
     item.cache_dir = cache_dir
+    item.state = state
     item.address = address
     item.source = source
     item.key = key_raw.rstrip(b"\x00").decode("utf-8", "replace")
@@ -177,8 +191,12 @@ def _entry(cache_dir, address):
     return item, next_address
 
 
-def iter_entries(files_found, folder_names=("Cache_Data",)):
+def iter_entries(files_found, folder_names=("Cache_Data",), include_evicted=False):
     """Yield valid entries from each distinct cache folder represented.
+
+    Only entries in the normal state are yielded unless ``include_evicted`` is set, which
+    adds evicted entries: their key, creation time and rankings node are kept, their
+    streams are not.
 
     A cache folder is the folder of a found file when its name is one of
     ``folder_names``; only a folder whose ``index`` carries the blockfile magic
@@ -214,7 +232,7 @@ def iter_entries(files_found, folder_names=("Cache_Data",)):
                 "<I", index[_INDEX_HEADER_SIZE:_INDEX_HEADER_SIZE + table_bytes]):
             while address and address not in seen:
                 seen.add(address)
-                item, next_address = _entry(cache_dir, address)
+                item, next_address = _entry(cache_dir, address, include_evicted)
                 if item is not None:
                     yield item
                 address = next_address

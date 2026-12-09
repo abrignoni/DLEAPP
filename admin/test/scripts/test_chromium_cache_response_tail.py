@@ -20,6 +20,7 @@ sys.path.insert(0, str(REPO_ROOT))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 from scripts.artifacts import chromiumCacheRecords as module  # pylint: disable=wrong-import-position
+from scripts.chromium import blockfile_cache  # noqa: E402  pylint: disable=wrong-import-position
 import test_discord_blockfile_cache as fixture  # pylint: disable=wrong-import-position
 
 EPOCH_1601 = datetime(1601, 1, 1, tzinfo=timezone.utc)
@@ -240,6 +241,66 @@ class RowShapeTest(unittest.TestCase):
                 headers, rows, _source = module.chromiumCacheRecords.__wrapped__(context)
         self.assertEqual(len(rows), 1)
         self.assertEqual(len(rows[0]), len(headers))
+
+
+class EvictedEntryTest(unittest.TestCase):
+    def _cache(self, tmp):
+        profile = os.path.join('Users', 'kd', 'AppData', 'Local', 'Google', 'Chrome', 'User Data', 'Default',
+                               'Cache', 'Cache_Data')
+        cache = fixture.BlockfileCache(os.path.join(tmp, profile))
+        cache.add('https://kd.test/live.png', b'\x89PNG\r\n\x1a\n', 'image/png', bucket=1)
+        # a stale body and response info left on an evicted record must not be read
+        cache.add('https://kd.test/evicted.png', b'\x89PNG\r\n\x1a\nstale', 'image/png', bucket=2, state=1)
+        cache.add('https://kd.test/doomed.png', b'', 'image/png', bucket=3, state=2)
+        return cache.write()
+
+    def test_the_reader_leaves_evicted_entries_out_unless_asked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            files = self._cache(tmp)
+            default = [e.url for e in blockfile_cache.iter_entries(files)]
+            asked = {e.url: e.state for e in blockfile_cache.iter_entries(files, include_evicted=True)}
+        self.assertEqual(default, ['https://kd.test/live.png'])
+        self.assertEqual(asked, {'https://kd.test/live.png': 0, 'https://kd.test/evicted.png': 1})
+
+    def test_media_cache_records_read_normal_entries_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = os.path.join(tmp, 'Users', 'kd', 'AppData', 'Local', 'Google', 'Chrome', 'User Data',
+                                  'Default', 'Media Cache')
+            cache = fixture.BlockfileCache(folder)
+            cache.add('https://kd.test/live.mp4', b'\x00\x00\x00\x18ftypmp42', 'video/mp4', bucket=1)
+            cache.add('https://kd.test/evicted.mp4', b'', 'video/mp4', bucket=2, state=1)
+            files = cache.write()
+            context = SimpleNamespace(
+                get_files_found=lambda: files,
+                get_relative_path=lambda p: pathlib.Path(p).relative_to(tmp).as_posix())
+            with mock.patch.object(module, 'logfunc'), mock.patch('scripts.chromium.browser_profiles.logfunc'), \
+                    mock.patch.object(module, 'check_in_embedded_media', return_value=''):
+                headers, rows, _source = module.chromiumMediaCacheRecords.__wrapped__(context)
+        names = [h if isinstance(h, str) else h[0] for h in headers]
+        self.assertNotIn('Entry State', names)
+        self.assertEqual([r[names.index('URL')] for r in rows], ['https://kd.test/live.mp4'])
+        self.assertTrue(all(len(r) == len(headers) for r in rows))
+
+    def test_the_artifact_reports_an_evicted_entry_with_its_state(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            files = self._cache(tmp)
+            context = SimpleNamespace(
+                get_files_found=lambda: files,
+                get_relative_path=lambda p: pathlib.Path(p).relative_to(tmp).as_posix())
+            with mock.patch.object(module, 'logfunc'), mock.patch('scripts.chromium.browser_profiles.logfunc'), \
+                    mock.patch.object(module, 'check_in_embedded_media', return_value=''):
+                headers, rows, _source = module.chromiumCacheRecords.__wrapped__(context)
+        column = [h if isinstance(h, str) else h[0] for h in headers].index('Entry State')
+        url = [h if isinstance(h, str) else h[0] for h in headers].index('URL')
+        self.assertEqual(sorted((r[url], r[column]) for r in rows),
+                         [('https://kd.test/evicted.png', 'Evicted'), ('https://kd.test/live.png', 'Normal')])
+        names = [h if isinstance(h, str) else h[0] for h in headers]
+        evicted = dict(zip(names, next(r for r in rows if r[column] == 'Evicted')))
+        live = dict(zip(names, next(r for r in rows if r[column] == 'Normal')))
+        self.assertEqual((live['Body File'], live['Body Size (bytes)']), ('data_2', 8))
+        for name in ('Response Time', 'Request Time', 'HTTP Status', 'Content Type', 'Remote IP', 'Body File'):
+            self.assertIn(evicted[name], ('', None), name)
+        self.assertEqual(evicted['Body Size (bytes)'], 0)
 
 
 if __name__ == '__main__':
