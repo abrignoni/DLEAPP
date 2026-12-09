@@ -213,6 +213,10 @@ class ProxyChainTest(unittest.TestCase):
         self.assertEqual(columns[-1], 'HTTPS proxy.test:443; HTTP 192.0.2.7:8080')
         self.assertEqual(columns[4:6], ('192.0.2.10', 443))
 
+    def test_a_negative_chain_count_is_blank(self):
+        stream0 = _response_info(0, extra_flags=1 << 1, after=struct.pack('<ii', -1, -1))
+        self.assertEqual(_columns(stream0)[0][-1], '')
+
     def test_no_stored_chain_is_blank(self):
         self.assertEqual(_columns(_response_info(0, extra_flags=0))[0][-1], '')
 
