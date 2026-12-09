@@ -147,6 +147,16 @@ class ResponseTailTest(unittest.TestCase):
         self.assertEqual(columns[4:6], ('192.0.2.30', 8443))
         self.assertEqual(layouts, Counter({'MD5 with hash type': 1}))
 
+    def test_a_cut_typed_digest_does_not_become_an_empty_host_with_a_port(self):
+        # A typed MD5 digest ending in four zero bytes, with the pickle cut after the host
+        # length: the older layout would read an empty host and the host length as a port.
+        whole = _response_info(0, vary=struct.pack('<i', 0) + b'\x5a' * 12 + b'\x00' * 4, host=b'192.0.2.40')
+        cut = len(whole) - len(_string(b'192.0.2.40')) - 4 + 4
+        stream0 = struct.pack('<I', cut - 4) + whole[4:cut]
+        columns, skips, _layouts, _failures = _columns(stream0)
+        self.assertEqual(columns[4:6], ('', ''))
+        self.assertEqual(sum(skips.values()), 1)
+
     def test_signed_certificate_timestamps_blank_only_the_fields_after_the_headers(self):
         stream0 = _response_info(1 << 20 | 1 << 12, host=b'192.0.2.99')
         columns, skips, _layouts, _failures = _columns(stream0)

@@ -454,6 +454,10 @@ def _endpoint_after_vary(reader, flags, layouts):
             port = trial.uint16('')
         except _Skip:
             continue
+        if not host and port:
+            # MakePickle writes an empty host only with port 0, for an unset endpoint
+            # (http_response_info.cc lines 540-541), so this layout is not the stored one.
+            continue
         after = trial.offset
         readable.append((name, host, port, after, _ends_at_payload_end(trial, flags, reader.extra_flags)))
     exact = [item for item in readable if item[4]]
