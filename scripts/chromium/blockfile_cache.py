@@ -25,7 +25,8 @@ _BLOCK_SIZES = {1: 36, 2: 256, 3: 1024, 4: 4096}
 _INITIALIZED_MASK = 0x80000000
 # EntryState, disk_format.h L140-L144 at chromium b58e1c55. Eviction keeps an entry's
 # EntryStore, with its key and creation time, after deleting its streams, and sets
-# ENTRY_EVICTED (eviction.cc L278-L287); a doomed or deleted entry is zeroed instead.
+# ENTRY_EVICTED (eviction.cc L278-L288); a deleted entry's block is zeroed, and a doomed
+# entry keeps state ENTRY_DOOMED until then.
 ENTRY_NORMAL = 0
 ENTRY_EVICTED = 1
 

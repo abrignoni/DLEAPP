@@ -261,6 +261,25 @@ class EvictedEntryTest(unittest.TestCase):
         self.assertEqual(default, ['https://kd.test/live.png'])
         self.assertEqual(asked, {'https://kd.test/live.png': 0, 'https://kd.test/evicted.png': 1})
 
+    def test_media_cache_records_read_normal_entries_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = os.path.join(tmp, 'Users', 'kd', 'AppData', 'Local', 'Google', 'Chrome', 'User Data',
+                                  'Default', 'Media Cache')
+            cache = fixture.BlockfileCache(folder)
+            cache.add('https://kd.test/live.mp4', b'\x00\x00\x00\x18ftypmp42', 'video/mp4', bucket=1)
+            cache.add('https://kd.test/evicted.mp4', b'', 'video/mp4', bucket=2, state=1)
+            files = cache.write()
+            context = SimpleNamespace(
+                get_files_found=lambda: files,
+                get_relative_path=lambda p: pathlib.Path(p).relative_to(tmp).as_posix())
+            with mock.patch.object(module, 'logfunc'), mock.patch('scripts.chromium.browser_profiles.logfunc'), \
+                    mock.patch.object(module, 'check_in_embedded_media', return_value=''):
+                headers, rows, _source = module.chromiumMediaCacheRecords.__wrapped__(context)
+        names = [h if isinstance(h, str) else h[0] for h in headers]
+        self.assertNotIn('Entry State', names)
+        self.assertEqual([r[names.index('URL')] for r in rows], ['https://kd.test/live.mp4'])
+        self.assertTrue(all(len(r) == len(headers) for r in rows))
+
     def test_the_artifact_reports_an_evicted_entry_with_its_state(self):
         with tempfile.TemporaryDirectory() as tmp:
             files = self._cache(tmp)
