@@ -855,7 +855,7 @@ Imported as a module by 1 artifact module(s), whose uses of its names are not co
 | ---: | --- | --- | --- |
 | 1 | `base_time_to_datetime` | `base_time_to_datetime(value)` | Convert a base::Time internal value to an aware UTC datetime. |
 | 1 | `decode_body` | `decode_body(data, encoding)` | Decompress ``data`` according to an HTTP Content-Encoding value. |
-| 0 | class `CacheEntry` | `CacheEntry(path=None, key=None, url=None, key_prefix=None, request_time=None, response_time=None, status_code=None, status_line=None, headers=None, body_offset=None, body_size=None)` | One cached HTTP response. |
+| 0 | class `CacheEntry` | `CacheEntry(path=None, key=None, url=None, key_prefix=None, request_time=None, response_time=None, status_code=None, status_line=None, headers=None, body_offset=None, body_size=None, response_info=b'')` | One cached HTTP response. |
 | | `CacheEntry.content_type` | property | (no docstring) |
 | | `CacheEntry.content_encoding` | property | (no docstring) |
 | | `CacheEntry.read_body` | `read_body(self)` | Read the raw (still compressed) response body from disk. |
