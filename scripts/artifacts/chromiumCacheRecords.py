@@ -16,9 +16,12 @@ __artifacts_v2__ = {
         "notes": "One row per entry of the HTTP disk cache of a Chromium-based browser profile on Windows, "
                  "read from the blockfile cache (an index file with data_0 to data_3 and f_ files) in the "
                  "profile's Cache/Cache_Data folder or, on the older tested builds, its Cache folder. Every "
-                 "entry the index reaches through its hash chains is read; an entry whose state is not "
-                 "ENTRY_NORMAL (evicted or doomed) is not reported "
+                 "entry the index reaches through its hash chains is read. Entry State is Normal for an entry "
+                 "in the ENTRY_NORMAL state and Evicted for one in the ENTRY_EVICTED state; an entry in any "
+                 "other state is not reported "
                  "(https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/net/disk_cache/blockfile/disk_format.h#L117-L144). "
+                 "When Chromium evicts an entry it deletes the entry's streams, keeps its EntryStore with the "
+                 "key and creation time, sets ENTRY_EVICTED and moves its rankings node to the deleted list (https://github.com/chromium/chromium/blob/b58e1c55fc891d91f5ea7566a26c6cb4064a2e1b/net/disk_cache/blockfile/eviction.cc#L278-L287 and https://github.com/chromium/chromium/blob/b58e1c55fc891d91f5ea7566a26c6cb4064a2e1b/net/disk_cache/blockfile/entry_impl.cc#L515-L525), and Rankings::Insert stamps the node's last_used with the current time (https://github.com/chromium/chromium/blob/b58e1c55fc891d91f5ea7566a26c6cb4064a2e1b/net/disk_cache/blockfile/rankings.cc#L184-L189 and #L295). So on an Evicted row the URL and Created are the entry's own, Last Used is when it was evicted, and the response columns and Cached Media are blank. When the same URL is stored again, Chromium reuses the evicted record and sets it back to the normal state (https://github.com/chromium/chromium/blob/b58e1c55fc891d91f5ea7566a26c6cb4064a2e1b/net/disk_cache/blockfile/eviction.cc#L420-L437). On pc_mus_001_win11, 1,747 rows of one Chrome profile are Evicted (1,745 keyed 1/0/ and 2 Range_ children, on 94 hosts); on all of them the response columns and Cached Media are blank, Reuse Count held 0, Created is earlier than Last Used, and Last Used falls on one day. The other profiles there and both known data images have no evicted entry, and the 18,673 rows in the normal state hold the same values in every column as before evicted entries were read, apart from Cached Media, whose reference is made per run and was set on 6,315 rows in both runs. A doomed or deleted entry is overwritten with zeros (https://github.com/chromium/chromium/blob/b58e1c55fc891d91f5ea7566a26c6cb4064a2e1b/net/disk_cache/blockfile/block_files.cc#L353-L354 and https://github.com/chromium/chromium/blob/b58e1c55fc891d91f5ea7566a26c6cb4064a2e1b/net/disk_cache/blockfile/entry_impl.cc#L537) and cannot be read. "
                  "Created is the entry's creation_time and Last Used the last_used of its rankings node, "
                  "base::Time values, microseconds since 1601-01-01 UTC "
                  "(https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/net/disk_cache/blockfile/disk_format.h#L154-L162). "
@@ -140,7 +143,7 @@ __artifacts_v2__ = {
             "hexordia_mvs2025_win11": "Windows 11 24H2 build 26100 | 5273 rows",
             "lonewolf_win10": "Windows 10 Education build 16299 | 12962 rows",
             "ou_ransomware_server2022": "Windows Server 2022 build 20348 | 2893 rows",
-            "pc_mus_001_win11": "Windows 11 22H2 build 22621 | 18673 rows (Remote IP 18645, certificate 18643, Truncated Yes 3, Unused Since Prefetch Yes 181, Proxy Flag Yes 0, Proxy Chain blank on all)",
+            "pc_mus_001_win11": "Windows 11 22H2 build 22621 | 20420 rows (Entry State Evicted 1747, Remote IP 18645, certificate 18643, Truncated Yes 3, Unused Since Prefetch Yes 181, Proxy Flag Yes 0, Proxy Chain blank on all)",
             "af_case2_win10": "Windows 10 1809 build 17763 | 0 rows (no member matches the declared paths)",
             "szechuan_win10": "Windows 10 2004 build 19041 | 0 rows (no member matches the declared paths)",
         },
@@ -659,8 +662,11 @@ def _cache_records(context, folder_names, label):
                 continue
             files = [os.path.join(store.path, name) for name in sorted(os.listdir(store.path))]
             rows = 0
-            entries = list(blockfile_cache.iter_entries(files, folder_names=(os.path.basename(store.path),)))
-            children = blockfile_cache.sparse_children(entries)
+            entries = list(blockfile_cache.iter_entries(files, folder_names=(os.path.basename(store.path),),
+                                                        include_evicted=True))
+            # an evicted child holds no data, so only entries in the normal state rebuild a body
+            children = blockfile_cache.sparse_children(
+                [e for e in entries if e.state == blockfile_cache.ENTRY_NORMAL])
             for entry in entries:
                 prefix, isolation, url = split_key(entry.key)
                 parsed = parse_response_info(entry.response_info)
@@ -677,6 +683,7 @@ def _cache_records(context, folder_names, label):
                      parsed, entry.response_info, skips, layouts, cert_failures)
                 data_list.append((entry.last_used, entry.created, base_time_to_datetime(response_time),
                                   base_time_to_datetime(request_time), original, url, _host(url),
+                                  'Evicted' if entry.state == blockfile_cache.ENTRY_EVICTED else 'Normal',
                                   server_ip, server_port, status,
                                   content_type, entry.body_size, os.path.basename(entry.body_source or '') if entry.body_size > 0 else '',
                                   _media(entry, store.path, content_type, headers, extra_flags, status, children),
@@ -700,7 +707,7 @@ def _cache_records(context, folder_names, label):
 
 _HEADERS = (('Last Used', 'datetime'), ('Created', 'datetime'), ('Response Time', 'datetime'),
             ('Request Time', 'datetime'), ('Original Response Time', 'datetime'), 'URL', 'Host',
-            'Remote IP', ('Remote Port', 'number'), 'HTTP Status', 'Content Type',
+            'Entry State', 'Remote IP', ('Remote Port', 'number'), 'HTTP Status', 'Content Type',
             'Body Size (bytes)', 'Body File', ('Cached Media', 'media'), 'Truncated', 'Reuse Count',
             'Certificate Subject', 'Certificate Issuer', ('Certificate Valid From', 'datetime'),
             ('Certificate Valid To', 'datetime'), 'Unused Since Prefetch', 'Proxy Flag', 'Proxy Chain',

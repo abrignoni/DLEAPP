@@ -114,7 +114,7 @@ class BlockfileCache:
         return 0x80000000 | self.externals
 
     def add(self, url, body, content_type, *, status=200, encoding=None, bucket=0,
-            external_body=False, requested=REQUESTED, received=RECEIVED):
+            external_body=False, requested=REQUESTED, received=RECEIVED, state=0):
         """Add one entry at the head of ``bucket``'s chain and return its address."""
         key = _cache_key(url)
         stream0 = _response_info(status, content_type, encoding, requested, received)
@@ -124,6 +124,7 @@ class BlockfileCache:
         record = bytearray(256)
         struct.pack_into("<I", record, 4, self.table[bucket])
         struct.pack_into("<I", record, 8, rankings)
+        struct.pack_into("<i", record, 20, state)
         struct.pack_into("<Q", record, 24, _base_time(requested))
         if len(key) <= 160:
             struct.pack_into("<iI", record, 32, len(key), 0)
