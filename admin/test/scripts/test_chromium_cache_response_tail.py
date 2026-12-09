@@ -115,7 +115,7 @@ class ResponseTailTest(unittest.TestCase):
                                  connection_status=0x30000, vary=vary, after=_string(b'h2'))
         columns, skips, layouts, failures = _columns(stream0)
         self.assertEqual(columns, (EPOCH_1601 + timedelta(microseconds=_base_time(ORIGINAL)), 'Yes', 'No', 'No',
-                                   '192.0.2.10', 443, 'CN=leaf.example', 'CN=issuer.example', VALID_FROM, VALID_TO))
+                                   '192.0.2.10', 443, 'CN=leaf.example', 'CN=issuer.example', VALID_FROM, VALID_TO, ''))
         self.assertEqual((skips, failures), (Counter(), Counter()))
         self.assertEqual(layouts, Counter({'SHA-256 with hash type': 1}))
 
@@ -128,7 +128,7 @@ class ResponseTailTest(unittest.TestCase):
     def test_a_bare_16_byte_digest_is_read_as_the_older_layout(self):
         stream0 = _response_info(1 << 15 | 1 << 21, vary=b'\x7f' * 16, host=b'2001:db8::1', port=80)
         columns, skips, layouts, _failures = _columns(stream0)
-        self.assertEqual(columns, ('', 'No', 'Yes', 'Yes', '2001:db8::1', 80, '', '', '', ''))
+        self.assertEqual(columns, ('', 'No', 'Yes', 'Yes', '2001:db8::1', 80, '', '', '', '', ''))
         self.assertEqual(skips, Counter())
         self.assertEqual(layouts, Counter({'16-byte digest without hash type': 1}))
 
@@ -160,7 +160,7 @@ class ResponseTailTest(unittest.TestCase):
     def test_signed_certificate_timestamps_blank_only_the_fields_after_the_headers(self):
         stream0 = _response_info(1 << 20 | 1 << 12, host=b'192.0.2.99')
         columns, skips, _layouts, _failures = _columns(stream0)
-        self.assertEqual(columns, ('', 'Yes', 'No', 'No', '', '', '', '', '', ''))
+        self.assertEqual(columns, ('', 'Yes', 'No', 'No', '', '', '', '', '', '', ''))
         self.assertEqual(skips, Counter({'signed certificate timestamps stored (not read)': 1}))
 
     def test_signed_certificate_timestamps_keep_a_fully_read_leaf_certificate(self):
@@ -170,13 +170,13 @@ class ResponseTailTest(unittest.TestCase):
         stream0 = _response_info(1 << 20, chain=(leaf,), host=b'192.0.2.99')
         columns, skips, _layouts, _failures = _columns(stream0)
         self.assertEqual(columns, ('', 'No', 'No', 'No', '', '',
-                                   'CN=leaf.example', 'CN=issuer.example', VALID_FROM, VALID_TO))
+                                   'CN=leaf.example', 'CN=issuer.example', VALID_FROM, VALID_TO, ''))
         self.assertEqual(skips, Counter({'signed certificate timestamps stored (not read)': 1}))
 
     def test_a_certificate_that_does_not_decode_keeps_the_address(self):
         stream0 = _response_info(0, chain=(b'\x30\x03\x02\x01\x00',))
         columns, skips, _layouts, failures = _columns(stream0)
-        self.assertEqual(columns[4:], ('192.0.2.10', 443, '', '', '', ''))
+        self.assertEqual(columns[4:], ('192.0.2.10', 443, '', '', '', '', ''))
         self.assertEqual(skips, Counter())
         self.assertEqual(sum(failures.values()), 1)
 
@@ -188,11 +188,41 @@ class ResponseTailTest(unittest.TestCase):
         stream0 = bytearray(_response_info(0, host=b'192.0.2.10'))
         struct.pack_into('<I', stream0, 4, struct.unpack_from('<I', stream0, 4)[0] | 1 << 8)
         columns, skips, _layouts, _failures = _columns(bytes(stream0))
-        self.assertEqual(columns[4:], ('',) * 6)
+        self.assertEqual(columns[4:], ('',) * 7)
         self.assertEqual(sum(skips.values()), 1)
 
     def test_no_response_info_leaves_every_new_column_blank(self):
-        self.assertEqual(_columns(b'')[0], ('',) * 10)
+        self.assertEqual(_columns(b'')[0], ('',) * 11)
+
+
+def _chain(servers, chain_id=-1):
+    body = struct.pack('<ii', chain_id, len(servers))
+    for scheme, host_port in servers:
+        body += struct.pack('<i', scheme) + _string(host_port)
+    return body
+
+
+class ProxyChainTest(unittest.TestCase):
+    def test_an_empty_stored_chain_reads_as_direct(self):
+        stream0 = _response_info(0, extra_flags=1 << 1, after=_chain([]))
+        self.assertEqual(_columns(stream0)[0][-1], 'Direct')
+
+    def test_a_stored_proxy_is_named_with_its_scheme(self):
+        stream0 = _response_info(0, extra_flags=1 << 1, after=_chain([(1 << 5, b'proxy.test:443'), (1 << 2, b'192.0.2.7:8080')]))
+        columns = _columns(stream0)[0]
+        self.assertEqual(columns[-1], 'HTTPS proxy.test:443; HTTP 192.0.2.7:8080')
+        self.assertEqual(columns[4:6], ('192.0.2.10', 443))
+
+    def test_a_negative_chain_count_is_blank(self):
+        stream0 = _response_info(0, extra_flags=1 << 1, after=struct.pack('<ii', -1, -1))
+        self.assertEqual(_columns(stream0)[0][-1], '')
+
+    def test_no_stored_chain_is_blank(self):
+        self.assertEqual(_columns(_response_info(0, extra_flags=0))[0][-1], '')
+
+    def test_a_chain_that_does_not_end_at_the_payload_end_is_blank(self):
+        stream0 = _response_info(0, extra_flags=1 << 1, after=_chain([]) + b'\0\0\0\0')
+        self.assertEqual(_columns(stream0)[0][-1], '')
 
 
 class RowShapeTest(unittest.TestCase):
