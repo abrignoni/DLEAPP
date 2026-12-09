@@ -183,7 +183,7 @@ __artifacts_v2__ = {
                        "is shown.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-11-11",
-        "last_update_date": "2026-11-22",
+        "last_update_date": "2026-12-09",
         "requirements": "none",
         "category": "Browsers",
         "platforms": ("macOS",),
@@ -202,7 +202,7 @@ __artifacts_v2__ = {
                   'reads; a file of that name that does not read as an entry is counted in the run log. URL, Isolation '
                   "Key and Key Prefix are the parts of the entry's key, split as Chromium Cache Records splits a key. "
                   "Response Time and Request Time are the response_time and request_time of the entry's stored response "
-                  'information, microseconds since 1601-01-01 UTC. '
+                  'information, microseconds since 1601-01-01 UTC; Original Response Time is stored the same way. '
                   "Host is the URL's host. HTTP Status is the status code of the stored status line, Content "
                   'Type the stored Content-Type header without its parameters, in lower case, and Body Size (bytes) the '
                   'size of the body as stored, before any Content-Encoding is undone. Cached Media shows the body of an '
@@ -217,13 +217,16 @@ __artifacts_v2__ = {
                   "(https://github.com/chromium/chromium/blob/b58e1c55fc891d91f5ea7566a26c6cb4064a2e1b/net/http/http_cache_transaction.cc#L3815-L3835 "
                   "and https://github.com/chromium/chromium/blob/b58e1c55fc891d91f5ea7566a26c6cb4064a2e1b/net/http/http_cache.h#L460-L462), and mean what "
                   "Chromium Cache Records' notes say they mean. On mvs2026_macbookpro_macos15, Remote IP and Remote "
-                  "Port were set on all 6,183 rows and equalled, on every row, the address and port that ALEAPP's "
-                  "Chromium HTTP Cache Entries, a separate implementation, reads from the same files; the "
+                  "Port were set on all 6,183 rows and equalled, on every row, the address and port that the reader of ALEAPP's "
+                  "Chromium Browsers - HTTP Cache Entries returns for the same files (separate code by the same "
+                  "authors); the SHA-256 vary layout was read on 4,220 entries; the "
                   "certificate columns were set on 6,181, Original Response Time differed from Response Time on 310, "
                   "Unused Since Prefetch was Yes on 18, Truncated and Proxy Flag were Yes on none, and Proxy Chain "
                   "was Direct on all 6,183. On edge_macos_cache_known_20261122, whose pages came from a server on "
                   "127.0.0.1 over plain HTTP, Remote IP was 127.0.0.1 and Remote Port the port in the URL on all 7 "
-                  "rows, the certificate columns were blank on all 7, and Proxy Chain was Direct on all 7. "
+                  "rows (the known data does not record the server's port), the certificate columns were blank on all 7, "
+                  "and Proxy Chain was Direct on all 7. Certificate Valid From and Certificate Valid To are the "
+                  "certificate's notBefore and notAfter, in UTC. "
                   "Entry File is the entry's file name, and Browser, Profile and User come from "
                   "its path. The report's source path names the folder's index file, or its first <hash>_0 file when "
                   'there is none, to identify the folder. Not read: the <hash>_1 file (stream 2, '
