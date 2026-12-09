@@ -176,12 +176,14 @@ __artifacts_v2__ = {
     "chromiumSimpleCacheRecords": {
         "name": "Chromium Simple Cache Records",
         "description": "Entries of the HTTP cache Google Chrome, Chromium, Microsoft Edge and Opera keep on macOS, one file per "
-                       "entry: the URL, the request and response times, the HTTP status, the content type "
-                       "and the stored body's size. A picture, video or audio body stored in the entry file "
+                       "entry: the URL, the request, response and original response times, the remote socket address "
+                       "and port stored for the response, the HTTP status, the content type, the stored body's size, "
+                       "the subject, issuer and validity of the stored server certificate, the stored truncated, "
+                       "prefetch and proxy flags and the stored proxy chain. A picture, video or audio body stored in the entry file "
                        "is shown.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-11-11",
-        "last_update_date": "2026-11-22",
+        "last_update_date": "2026-12-09",
         "requirements": "none",
         "category": "Browsers",
         "platforms": ("macOS",),
@@ -200,14 +202,32 @@ __artifacts_v2__ = {
                   'reads; a file of that name that does not read as an entry is counted in the run log. URL, Isolation '
                   "Key and Key Prefix are the parts of the entry's key, split as Chromium Cache Records splits a key. "
                   "Response Time and Request Time are the response_time and request_time of the entry's stored response "
-                  'information, microseconds since 1601-01-01 UTC; the original response time stored after them is not '
-                  "reported. Host is the URL's host. HTTP Status is the status code of the stored status line, Content "
+                  'information, microseconds since 1601-01-01 UTC; Original Response Time is stored the same way. '
+                  "Host is the URL's host. HTTP Status is the status code of the stored status line, Content "
                   'Type the stored Content-Type header without its parameters, in lower case, and Body Size (bytes) the '
                   'size of the body as stored, before any Content-Encoding is undone. Cached Media shows the body of an '
                   'entry whose Content Type starts with image/, video/ or audio/ and that has a stored body, with its '
                   'Content-Encoding (gzip, deflate, br, and zstd where the Python in use can decode it) undone; a body '
                   "that does not decode is shown as stored. Chromium's own zstd storage of a body is not undone, and no "
-                  "entry of mvs2026_macbookpro_macos15 had it. Entry File is the entry's file name, and Browser, Profile and User come from "
+                  "entry of mvs2026_macbookpro_macos15 had it. "
+                  "Original Response Time, Remote IP, Remote Port, Truncated, Certificate Subject, Certificate "
+                  "Issuer, Certificate Valid From, Certificate Valid To, Unused Since Prefetch, Proxy Flag and Proxy "
+                  "Chain are read from the stored response information with the code Chromium Cache Records uses, "
+                  "since the HTTP cache writes the same pickled HttpResponseInfo to stream 0 whatever the backend "
+                  "(https://github.com/chromium/chromium/blob/b58e1c55fc891d91f5ea7566a26c6cb4064a2e1b/net/http/http_cache_transaction.cc#L3815-L3835 "
+                  "and https://github.com/chromium/chromium/blob/b58e1c55fc891d91f5ea7566a26c6cb4064a2e1b/net/http/http_cache.h#L460-L462), and mean what "
+                  "Chromium Cache Records' notes say they mean. On mvs2026_macbookpro_macos15, Remote IP and Remote "
+                  "Port were set on all 6,183 rows and equalled, on every row, the address and port that the reader of ALEAPP's "
+                  "Chromium Browsers - HTTP Cache Entries returns for the same files (separate code by the same "
+                  "authors); the SHA-256 vary layout was read on 4,220 entries; the "
+                  "certificate columns were set on 6,181, Original Response Time differed from Response Time on 310, "
+                  "Unused Since Prefetch was Yes on 18, Truncated and Proxy Flag were Yes on none, and Proxy Chain "
+                  "was Direct on all 6,183. On edge_macos_cache_known_20261122, whose pages came from a server on "
+                  "127.0.0.1 over plain HTTP, Remote IP was 127.0.0.1 and Remote Port the port in the URL on all 7 "
+                  "rows (the known data does not record the server's port), the certificate columns were blank on all 7, "
+                  "and Proxy Chain was Direct on all 7. Certificate Valid From and Certificate Valid To are the "
+                  "certificate's notBefore and notAfter, in UTC. "
+                  "Entry File is the entry's file name, and Browser, Profile and User come from "
                   "its path. The report's source path names the folder's index file, or its first <hash>_0 file when "
                   'there is none, to identify the folder. Not read: the <hash>_1 file (stream 2, '
                   'https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/net/disk_cache/simple/simple_entry_format.h#L20-L40) '
@@ -258,8 +278,8 @@ __artifacts_v2__ = {
         "output_types": "standard",
         "artifact_icon": "database",
         "sample_data": {
-            "mvs2026_macbookpro_macos15": "macOS 15.4, Google Chrome | 6183 rows",
-            "edge_macos_cache_known_20261122": "macOS 27.2.1 build 26B131, Microsoft Edge 158.0.4370.33 | 7 rows",
+            "mvs2026_macbookpro_macos15": "macOS 15.4, Google Chrome | 6183 rows (Remote IP 6183, certificate 6181, Truncated Yes 0, Unused Since Prefetch Yes 18, Proxy Flag Yes 0, Proxy Chain Direct 6183)",
+            "edge_macos_cache_known_20261122": "macOS 27.2.1 build 26B131, Microsoft Edge 158.0.4370.33 | 7 rows (Remote IP 7, certificate 0, Truncated Yes 0, Unused Since Prefetch Yes 0, Proxy Flag Yes 0, Proxy Chain Direct 7)",
             "adams_macbookpro_macos26": "macOS 26.2 build 25C56 | 0 rows (no member matches the declared paths)",
             "dleapp_macos_bigsur": "macOS 11.2.1 build 20D74 | 0 rows (no member matches the declared paths)",
             "magnet2021_macos_bigsur": "macOS 11.2.1 build 20D74 | 0 rows (no member matches the declared paths)",
@@ -717,9 +737,12 @@ def chromiumMediaCacheRecords(context):
     return _cache_records(context, ('Media Cache',), 'Chromium Media Cache Records')
 
 
-_SIMPLE_HEADERS = (('Response Time', 'datetime'), ('Request Time', 'datetime'), 'URL', 'Host', 'HTTP Status',
-                   'Content Type', 'Body Size (bytes)', ('Cached Media', 'media'), 'Isolation Key', 'Key Prefix',
-                   'Entry File', 'Browser', 'Profile', 'User')
+_SIMPLE_HEADERS = (('Response Time', 'datetime'), ('Request Time', 'datetime'), ('Original Response Time', 'datetime'),
+                   'URL', 'Host', 'Remote IP', ('Remote Port', 'number'), 'HTTP Status', 'Content Type',
+                   'Body Size (bytes)', ('Cached Media', 'media'), 'Truncated', 'Certificate Subject',
+                   'Certificate Issuer', ('Certificate Valid From', 'datetime'),
+                   ('Certificate Valid To', 'datetime'), 'Unused Since Prefetch', 'Proxy Flag', 'Proxy Chain',
+                   'Isolation Key', 'Key Prefix', 'Entry File', 'Browser', 'Profile', 'User')
 
 
 def _simple_media(entry, content_type):
@@ -738,6 +761,9 @@ def chromiumSimpleCacheRecords(context):
     label = 'Chromium Simple Cache Records'
     data_list = []
     sources = []
+    skips = Counter()
+    layouts = Counter()
+    cert_failures = Counter()
     for store in profile_folders(context, 'Cache/Cache_Data', label):
         files = [os.path.join(store.path, name) for name in sorted(os.listdir(store.path))]
         candidates = [path for path in files if path.endswith('_0')]
@@ -745,10 +771,17 @@ def chromiumSimpleCacheRecords(context):
         for entry in simple_cache.iter_entries(candidates):
             prefix, isolation, url = split_key(entry.key)
             content_type = entry.content_type.split(';')[0].strip().lower()
+            # the same pickle walk as the blockfile records: stream 0 is the same HttpResponseInfo
+            (original, truncated, prefetch, proxy, server_ip, server_port,
+             subject, issuer, valid_from, valid_to, proxy_chain) = _response_columns(
+                 parse_response_info(entry.response_info), entry.response_info, skips, layouts, cert_failures)
             data_list.append((base_time_to_datetime(entry.response_time), base_time_to_datetime(entry.request_time),
-                              url, _host(url), '' if entry.status_code is None else str(entry.status_code),
-                              content_type, entry.body_size, _simple_media(entry, content_type), isolation, prefix,
-                              os.path.basename(entry.path), store.browser, store.profile, store.user))
+                              original, url, _host(url), server_ip, server_port,
+                              '' if entry.status_code is None else str(entry.status_code),
+                              content_type, entry.body_size, _simple_media(entry, content_type), truncated,
+                              subject, issuer, valid_from, valid_to, prefetch, proxy, proxy_chain,
+                              isolation, prefix, os.path.basename(entry.path), store.browser, store.profile,
+                              store.user))
             rows += 1
         if rows:
             index = os.path.join(store.path, 'index')
@@ -756,5 +789,13 @@ def chromiumSimpleCacheRecords(context):
         if len(candidates) != rows:
             logfunc(f'{label}: {len(candidates) - rows} of {len(candidates)} files named <hash>_0 in '
                     f'{store.relative} did not read as a cache entry')
-    data_list.sort(key=lambda row: (row[0] is None or row[0] == '', str(row[0]), row[2]))
+    for reason, count in sorted(skips.items()):
+        logfunc(f'{label}: address columns left blank on {count} entries: {reason}')
+    for reason, count in sorted(cert_failures.items()):
+        logfunc(f'{label}: certificate columns left blank on {count} entries: {reason}'
+                + (' (install the cryptography package)' if reason == 'no X.509 reader' else ''))
+    if layouts:
+        logfunc(f'{label}: vary data read as ' + ', '.join(
+            f'{layout} on {count} entries' for layout, count in sorted(layouts.items())))
+    data_list.sort(key=lambda row: (row[0] is None or row[0] == '', str(row[0]), row[3]))
     return _SIMPLE_HEADERS, data_list, '\n'.join(sources)

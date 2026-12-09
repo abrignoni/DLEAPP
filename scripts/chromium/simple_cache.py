@@ -76,14 +76,15 @@ class CacheEntry:
 
     __slots__ = ("path", "key", "url", "key_prefix", "request_time",
                  "response_time", "status_code", "status_line", "headers",
-                 "body_offset", "body_size")
+                 "body_offset", "body_size", "response_info")
 
     # Assigned one by one rather than by looping over __slots__: a loop hides
     # the attributes from static analysis, and a cache of tens of thousands of
     # entries is a poor place for a typo to go unnoticed.
     def __init__(self, path=None, key=None, url=None, key_prefix=None,
                  request_time=None, response_time=None, status_code=None,
-                 status_line=None, headers=None, body_offset=None, body_size=None):
+                 status_line=None, headers=None, body_offset=None, body_size=None,
+                 response_info=b""):
         self.path = path
         self.key = key
         self.url = url
@@ -95,6 +96,7 @@ class CacheEntry:
         self.headers = headers
         self.body_offset = body_offset
         self.body_size = body_size
+        self.response_info = response_info
 
     @property
     def content_type(self):
@@ -296,6 +298,7 @@ def read_entry(path):
         headers=headers,
         body_offset=body_offset,
         body_size=body_size,
+        response_info=stream0,
     )
 
 

@@ -46,6 +46,15 @@ PAGE = entry(b'1/0/https://fixture.test/page', [b'HTTP/1.1 404 Not Found', b'Con
 OTHER = entry(b'1/0/https://second.fixture.test/x', [b'HTTP/1.1 204 No Content'], b'')
 
 
+
+# the columns the artifact gave before the response info columns were added, in their old order
+BASE_COLUMNS = ('Response Time', 'Request Time', 'URL', 'Host', 'HTTP Status', 'Content Type', 'Body Size (bytes)',
+                'Cached Media', 'Isolation Key', 'Key Prefix', 'Entry File', 'Browser', 'Profile', 'User')
+
+
+def _named(headers, row):
+    return dict(zip((h if isinstance(h, str) else h[0] for h in headers), row))
+
 class _Context:
 
     def __init__(self, root, files):
@@ -99,20 +108,22 @@ class SimpleCacheRecordsTest(unittest.TestCase):
             ('Users/fixture/Library/Caches/OtherApp/Default/Cache/Cache_Data', {'0000000000000001_0': PICTURE}),
             ('Users/fixture/Library/Caches/Google/Chrome/Default/Code Cache/js', {'0000000000000001_0': PICTURE}),
         ])
-        self.assertEqual(len(headers), 14)
+        self.assertEqual(len(headers), 25)
         self.assertEqual(len(rows), 3)                          # 2 + 1: the copy and the two decoys add none
+        self.assertTrue(all(len(row) == len(headers) for row in rows))
+        rows = [_named(headers, row) for row in rows]
         when = datetime(2025, 8, 18, 14, 13, 20, tzinfo=timezone.utc)
-        picture = next(row for row in rows if row[2].endswith('a.png'))
-        self.assertEqual(picture, (
+        picture = next(row for row in rows if row['URL'].endswith('a.png'))
+        self.assertEqual({k: picture[k] for k in BASE_COLUMNS}, dict(zip(BASE_COLUMNS, (
             when, datetime(2025, 8, 18, 14, 13, 19, 750000, tzinfo=timezone.utc), 'https://img.fixture.test/a.png',
             'img.fixture.test', '200', 'image/png', len(PNG), 'media-ref',
             'https://fixture.test https://fixture.test', '1/0/', '0000000000000001_0',
-            'Google Chrome', 'Default', 'fixture'))
-        page = next(row for row in rows if row[2].endswith('/page'))
-        self.assertEqual(page[4:9], ('404', 'text/html', 13, '', ''))
-        other = next(row for row in rows if 'second' in row[2])
-        self.assertEqual(other[4:8] + other[10:], ('204', '', 0, '', '0000000000000009_0', 'Google Chrome',
-                                                    'Profile 1', 'fixture'))
+            'Google Chrome', 'Default', 'fixture'))))
+        page = next(row for row in rows if row['URL'].endswith('/page'))
+        self.assertEqual([page[k] for k in BASE_COLUMNS[4:9]], ['404', 'text/html', 13, '', ''])
+        other = next(row for row in rows if 'second' in row['URL'])
+        self.assertEqual([other[k] for k in BASE_COLUMNS[4:8] + BASE_COLUMNS[10:]],
+                         ['204', '', 0, '', '0000000000000009_0', 'Google Chrome', 'Profile 1', 'fixture'])
         self.assertEqual(checked, [('0000000000000001_0', PNG, 'image/png')])
         self.assertEqual(sorted(sources), [
             'Users/fixture/Library/Caches/Google/Chrome/Default/Cache/Cache_Data/index',
@@ -121,7 +132,7 @@ class SimpleCacheRecordsTest(unittest.TestCase):
     def test_chromium_root_and_no_cache(self):
         _headers, rows, sources, _checked = self._run([
             ('Users/fixture/Library/Caches/Chromium/Default/Cache/Cache_Data', {'0000000000000002_0': PAGE})])
-        self.assertEqual([(row[11], row[12], row[13]) for row in rows], [('Chromium', 'Default', 'fixture')])
+        self.assertEqual([(row[-3], row[-2], row[-1]) for row in rows], [('Chromium', 'Default', 'fixture')])
         self.assertEqual(len(sources), 1)
         _headers, rows, sources, _checked = self._run([
             ('Users/fixture/Library/Caches/Google/Chrome/Default/Cache/Cache_Data', {'index': b'x'})])
@@ -135,7 +146,7 @@ class SimpleCacheRecordsTest(unittest.TestCase):
             ('Users/fixture/Library/Caches/com.operasoftware.OperaDecoy/Default/Cache/Cache_Data',
              {'0000000000000001_0': PICTURE}),
         ])
-        self.assertEqual([(row[11], row[12], row[13]) for row in rows], [('Opera', 'Default', 'fixture')])
+        self.assertEqual([(row[-3], row[-2], row[-1]) for row in rows], [('Opera', 'Default', 'fixture')])
         self.assertEqual(sources, [opera + '/Cache/Cache_Data/index'])
 
     def test_edge_root(self):
@@ -145,7 +156,7 @@ class SimpleCacheRecordsTest(unittest.TestCase):
             ('Users/fixture/Library/Caches/Microsoft EdgeDecoy/Default/Cache/Cache_Data',
              {'0000000000000001_0': PICTURE}),
         ])
-        self.assertEqual([(row[11], row[12], row[13]) for row in rows], [('Microsoft Edge', 'Default', 'fixture')])
+        self.assertEqual([(row[-3], row[-2], row[-1]) for row in rows], [('Microsoft Edge', 'Default', 'fixture')])
         self.assertEqual(sources, [edge + '/Cache/Cache_Data/index'])
         patterns = cache.__artifacts_v2__['chromiumSimpleCacheRecords']['paths']
         root = '/case/data/Users/fixture/Library/Caches/Microsoft Edge'
