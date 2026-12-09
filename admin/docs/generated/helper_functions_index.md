@@ -814,7 +814,7 @@ Imported as a module by 1 artifact module(s), whose uses of its names are not co
 
 | Used by | Name | Signature | First docstring line |
 | ---: | --- | --- | --- |
-| 1 | `iter_entries` | `iter_entries(files_found, folder_names=('Cache_Data',))` | Yield valid entries from each distinct cache folder represented. |
+| 1 | `iter_entries` | `iter_entries(files_found, folder_names=('Cache_Data',), include_evicted=False)` | Yield valid entries from each distinct cache folder represented. |
 | 0 | class `BlockfileEntry` | `BlockfileEntry()` | One recoverable cache entry. |
 | | `BlockfileEntry.content_type` | property | (no docstring) |
 | | `BlockfileEntry.content_encoding` | property | (no docstring) |
