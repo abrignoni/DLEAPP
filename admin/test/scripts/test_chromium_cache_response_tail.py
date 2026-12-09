@@ -249,7 +249,8 @@ class EvictedEntryTest(unittest.TestCase):
                                'Cache', 'Cache_Data')
         cache = fixture.BlockfileCache(os.path.join(tmp, profile))
         cache.add('https://kd.test/live.png', b'\x89PNG\r\n\x1a\n', 'image/png', bucket=1)
-        cache.add('https://kd.test/evicted.png', b'', 'image/png', bucket=2, state=1)
+        # a stale body and response info left on an evicted record must not be read
+        cache.add('https://kd.test/evicted.png', b'\x89PNG\r\n\x1a\nstale', 'image/png', bucket=2, state=1)
         cache.add('https://kd.test/doomed.png', b'', 'image/png', bucket=3, state=2)
         return cache.write()
 
@@ -293,6 +294,13 @@ class EvictedEntryTest(unittest.TestCase):
         url = [h if isinstance(h, str) else h[0] for h in headers].index('URL')
         self.assertEqual(sorted((r[url], r[column]) for r in rows),
                          [('https://kd.test/evicted.png', 'Evicted'), ('https://kd.test/live.png', 'Normal')])
+        names = [h if isinstance(h, str) else h[0] for h in headers]
+        evicted = dict(zip(names, next(r for r in rows if r[column] == 'Evicted')))
+        live = dict(zip(names, next(r for r in rows if r[column] == 'Normal')))
+        self.assertEqual((live['Body File'], live['Body Size (bytes)']), ('data_2', 8))
+        for name in ('Response Time', 'Request Time', 'HTTP Status', 'Content Type', 'Remote IP', 'Body File'):
+            self.assertIn(evicted[name], ('', None), name)
+        self.assertEqual(evicted['Body Size (bytes)'], 0)
 
 
 if __name__ == '__main__':

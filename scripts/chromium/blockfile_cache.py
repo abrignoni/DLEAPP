@@ -145,6 +145,11 @@ def _entry(cache_dir, address, include_evicted=False):
     accepted = (ENTRY_NORMAL, ENTRY_EVICTED) if include_evicted else (ENTRY_NORMAL,)
     if state not in accepted or key_length <= 0 or key_length > 1_000_000:
         return None, next_address
+    if state == ENTRY_EVICTED:
+        # eviction deletes the streams (entry_impl.cc L512-L525), so any stream address left on an
+        # evicted record is stale and could point at blocks another entry now uses: read none
+        data_sizes = (0, 0, 0, 0)
+        data_addresses = (0, 0, 0, 0)
     if long_key:
         key_raw, _ = _read_address(cache_dir, long_key, key_length)
     else:
