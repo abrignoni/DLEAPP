@@ -3,11 +3,13 @@ __artifacts_v2__ = {
         "name": "Chromium Cache Records",
         "description": "Entries of the HTTP disk cache of Google Chrome, Microsoft Edge, Brave, Vivaldi, Opera, "
                        "Opera GX, 360 Safe Browser and Chromium profiles on Windows: cached URL, HTTP status, content type, body size, the name of the cache file its body address points to, the "
-                       "entry's created and last used times, the request and response times, and the cached "
+                       "entry's created and last used times, the request, response and original response times, the "
+                       "remote socket address and port stored for the response, the subject, issuer and validity of the "
+                       "stored server certificate, the stored truncated, prefetch and proxy flags, and the cached "
                        "picture, video or audio.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-11-03",
-        "last_update_date": "2026-12-06",
+        "last_update_date": "2026-12-09",
         "requirements": "none",
         "category": "Browsers",
         "platforms": ("Windows",),
@@ -106,8 +108,10 @@ __artifacts_v2__ = {
                  "a sparse entry, were shown byte-identical to the files served. The test server logged no request "
                  "for the video from Opera, and its cache holds no entry for it. The zip holds no Media Cache or "
                  "Application Cache folder for any of the three. Profile held Default and User one "
-                 "value on all 261 rows of that image. Not read: the "
-                 "server IP address, certificate and other fields stored after the headers in the response "
+                 "value on all 261 rows of that image. "
+                 "Original Response Time is the original_response_time stored when extra flag bit 2 is set, blank otherwise (https://github.com/chromium/chromium/blob/b58e1c55fc891d91f5ea7566a26c6cb4064a2e1b/net/http/http_response_info.cc#L152-L153 and #L203-L209). Truncated, Unused Since Prefetch and Proxy Flag give bits 12, 21 and 15 of the stored flags as Yes or No, blank where the response info does not parse (https://github.com/chromium/chromium/blob/b58e1c55fc891d91f5ea7566a26c6cb4064a2e1b/net/http/http_response_info.cc#L74-L75, #L83-L85 and #L104). Chromium's comment says bit 12 is set if the request was cancelled before completion, so a row with Truncated Yes can show a partial body in Cached Media. Chromium sets bit 21 on a response fetched by a request carrying its prefetch load flag. When a request reads the entry and its prefetch flag does not match the stored bit, Chromium flips the bit in storage: a request without the flag clears it and a request with the flag sets it (https://github.com/chromium/chromium/blob/b58e1c55fc891d91f5ea7566a26c6cb4064a2e1b/net/http/http_network_transaction.cc#L471-L473, https://github.com/chromium/chromium/blob/b58e1c55fc891d91f5ea7566a26c6cb4064a2e1b/net/http/http_cache_transaction.cc#L1813-L1821 and #L2222). Yes says the last request that fetched or read the entry carried the prefetch load flag. It does not show that a prefetch first stored the entry, or that anyone saw it. Bit 15 is marked deprecated at that commit and nothing there sets it (https://github.com/chromium/chromium/blob/b58e1c55fc891d91f5ea7566a26c6cb4064a2e1b/net/http/http_response_info.cc#L83-L85 and #L451-L508), while Chrome 65 and 108 set it for a response fetched through an explicit proxy (https://github.com/chromium/chromium/blob/65.0.3325.181/net/http/http_response_info.cc#L300-L301, https://github.com/chromium/chromium/blob/108.0.5359.125/net/http/http_response_info.cc#L430-L431). Proxy Flag No therefore does not show that no proxy was used, and on any row Remote IP may be the address of a proxy; the proxy chain newer builds store later in the response info is not read. Remote IP and Remote Port are the socket host string and the uint16 port stored after the headers, found by reading the fields before them in the order HttpResponseInfo::InitFromPickle reads them: the certificate chain (bit 8), certificate status (bit 10), security bits (bit 9), SSL connection status (bit 16), signed certificate timestamps (bit 20) and vary data (bit 11) (https://github.com/chromium/chromium/blob/b58e1c55fc891d91f5ea7566a26c6cb4064a2e1b/net/http/http_response_info.cc#L211-L277). Both are blank when the stored host is empty and the port 0, which is what Chromium writes for an unset endpoint (https://github.com/chromium/chromium/blob/b58e1c55fc891d91f5ea7566a26c6cb4064a2e1b/net/http/http_response_info.cc#L540-L541). Chromium's header comment says this is the address the content originally came from, even if the response was later revalidated from another address (https://github.com/chromium/chromium/blob/b58e1c55fc891d91f5ea7566a26c6cb4064a2e1b/net/http/http_response_info.h#L143-L149), while a 304 or 206 update replaces the stored certificate (https://github.com/chromium/chromium/blob/b58e1c55fc891d91f5ea7566a26c6cb4064a2e1b/net/http/http_cache_transaction.cc#L2203-L2224), so the address and the certificate on one row can come from different connections. Vary data is read as HttpVaryData stores it: since chromium d6771aa2ab7ec664799434a8b84015039272d0bb an int hash type, 0 before a 16-byte MD5 digest and 1 before a 32-byte SHA-256 digest (https://github.com/chromium/chromium/blob/b58e1c55fc891d91f5ea7566a26c6cb4064a2e1b/net/http/http_vary_data.cc#L148-L175), and before that commit the 16-byte digest alone (https://github.com/chromium/chromium/blob/108.0.5359.125/net/http/http_vary_data.cc#L56-L69); a hash type other than 0 or 1 is read as the older layout, and the run log counts each layout (hash type values https://github.com/chromium/chromium/blob/b58e1c55fc891d91f5ea7566a26c6cb4064a2e1b/net/http/http_vary_data.h#L50-L52). An older digest's first four bytes can also read as 0 or 1, so for those values both layouts are tried and the one whose remaining fields, read as InitFromPickle reads them up to the proxy chain and stored body sizes (http_response_info.cc#L286-L414), end exactly at the end of the pickle is kept; when neither or both do, the newer layout is kept only if the older one cannot hold the address and port, and otherwise Remote IP and Remote Port are blank and the run log says so. No entry on the three images below reached that last case. An entry with signed certificate timestamps stored (bit 20), whose format is not read, keeps its flags, Original Response Time and certificate columns but has Remote IP and Remote Port blank, counted in the run log; the same holds for any field that cannot be read after a fully read leaf certificate; Chrome 65 stored them (https://github.com/chromium/chromium/blob/65.0.3325.181/net/http/http_response_info.cc#L308-L309), and no entry of the three images below had that bit. Certificate Subject, Certificate Issuer, Certificate Valid From and Certificate Valid To come from the first certificate of the stored chain, the one X509Certificate stores first (https://github.com/chromium/chromium/blob/b58e1c55fc891d91f5ea7566a26c6cb4064a2e1b/net/cert/x509_certificate.cc#L235-L251 and #L345-L354), decoded with the X.509 reader of the cryptography package, which DLEAPP installs as a requirement of pdfminer.six; subject and issuer are in RFC 4514 form. A certificate that does not decode leaves those four columns blank and keeps the address; without the cryptography package they are blank and the run log says so. These columns were run on three images. On windows11_arm_chromium_cache_known_20261103, Remote IP was set on 14 of 14 rows, Remote Port held 443 on all 14 rows, and a certificate was read on 14; samples.json names no server for that image, which loaded public URLs, so the address was not compared with known data. On that image HTTP Status held 200 and Key Prefix held 1/0/ on all 14 rows. On windows11_arm_opera_360_cache_known_20261120, Remote IP was set on 259 of 261 rows (the other 2 hold no response info) and a certificate on 245 (none on the 16 http rows, 14 of which hold a response info); the 14 local test page rows that hold a response info, of 16, hold the address and port the image's README gives for its test server, and the other 2 are Range_ child rows. On pc_mus_001_win11, Remote IP was set on 18,645 of 18,673 rows (the other 28 hold no response info), 18,643 with port 443 and 2 with port 80, and a certificate on 18,643 (none on the 2 http rows). On all three every stored host was an IP address. Truncated was Yes on 0, 0 and 3 rows, Unused Since Prefetch Yes on 0, 0 and 181, and Proxy Flag held No on every row with a response info on all three. On windows11_arm_opera_360_cache_known_20261120 Truncated, Unused Since Prefetch and Proxy Flag are identical on all 261 rows: No on 259 and blank on the 2 without a response info. The 3 truncated entries on pc_mus_001_win11 are 2 images, both shown in Cached Media, and 1 application entry, and each stored a body shorter than its Content-Length header. Original Response Time was set on all 14 rows of windows11_arm_chromium_cache_known_20261103 and 259 of windows11_arm_opera_360_cache_known_20261120, equal to Response Time on all but 1, and on no row of pc_mus_001_win11. Chromium 108.0.5359.125 writes no extra flags, and no Chrome 108 or Edge 108 entry there had the column set. The SHA-256 vary layout was read on 2 and 49 entries of the two known data images and the 16-byte layout on 11,274 entries of pc_mus_001_win11. Checked with separate scripts, not by the artifact, on every entry with a response info on the three images (14, 259 and 18,645): reading the fields after the port ended exactly at the end of the pickle; ccl_chromium_reader 0.4.0 returned the same leaf certificate bytes for every one, and the same host and port for all but the 51 entries with the SHA-256 vary layout, which it reads as a 16-byte digest; and on every row with a certificate the leaf certificate named the URL's host and its validity covered Response Time. The new columns were not run on the other images in the sample data. "
+                 "Not read: the signed "
+                 "certificate timestamps and the fields stored after the remote port in the response "
                  "info; the Media Cache and Application Cache folders of the older tested builds, which "
                  "Chromium Media Cache Records and Chromium Application Cache read; GPUCache and Code Cache; "
                  "No_Vary_Search; the simple cache format (one file per "
@@ -128,15 +132,15 @@ __artifacts_v2__ = {
         "output_types": "standard",
         "artifact_icon": "database",
         "sample_data": {
-            "windows11_arm_chromium_cache_known_20261103": "Windows 11 build 26200 (ARM64), Chrome 157.0.8103.39 and Edge 156.0.4314.58 | 14 rows",
+            "windows11_arm_chromium_cache_known_20261103": "Windows 11 build 26200 (ARM64), Chrome 157.0.8103.39 and Edge 156.0.4314.58 | 14 rows (Remote IP 14, certificate 14, Truncated Yes 0, Unused Since Prefetch Yes 0, Proxy Flag Yes 0)",
             "windows11_arm_operagx_360se_known_20261107": "Windows 11 build 26200 (ARM64), Opera GX 139.0.6053.42 and 360 Safe Browser 16.1.2000.64 | 0 rows (the zip holds no Cache folder)",
-            "windows11_arm_opera_360_cache_known_20261120": "Windows 11 build 26200 (ARM64), Opera 140.0.6074.36, Opera GX 139.0.6053.63 and 360 Safe Browser 16.1.2000.64 | 261 rows",
+            "windows11_arm_opera_360_cache_known_20261120": "Windows 11 build 26200 (ARM64), Opera 140.0.6074.36, Opera GX 139.0.6053.63 and 360 Safe Browser 16.1.2000.64 | 261 rows (Remote IP 259, certificate 245, Truncated Yes 0, Unused Since Prefetch Yes 0, Proxy Flag Yes 0)",
             "windows11_arm_chrome_media_k8_known_20261206": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, headless run that requested and cached one audio file | 4 rows",
             "cfreds_leakage_win7": "Windows 7 Ultimate SP1 build 7601 | 2345 rows",
             "hexordia_mvs2025_win11": "Windows 11 24H2 build 26100 | 5273 rows",
             "lonewolf_win10": "Windows 10 Education build 16299 | 12962 rows",
             "ou_ransomware_server2022": "Windows Server 2022 build 20348 | 2893 rows",
-            "pc_mus_001_win11": "Windows 11 22H2 build 22621 | 18673 rows",
+            "pc_mus_001_win11": "Windows 11 22H2 build 22621 | 18673 rows (Remote IP 18645, certificate 18643, Truncated Yes 3, Unused Since Prefetch Yes 181, Proxy Flag Yes 0)",
             "af_case2_win10": "Windows 10 1809 build 17763 | 0 rows (no member matches the declared paths)",
             "szechuan_win10": "Windows 10 2004 build 19041 | 0 rows (no member matches the declared paths)",
         },
@@ -150,11 +154,11 @@ __artifacts_v2__ = {
                        "from the pieces the cache stores it in when no piece is missing.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-11-08",
-        "last_update_date": "2026-12-06",
+        "last_update_date": "2026-12-09",
         "requirements": "none",
         "category": "Browsers",
         "platforms": ("Windows",),
-        "notes": "Reads the Media Cache folder of a Chromium-based browser profile on Windows with the same reader, and gives the same columns read the same way, as Chromium Cache Records, whose notes give the sources for each column. Chrome 65 keeps this folder as a separate HTTP disk cache for the profile's media requests (https://github.com/chromium/chromium/blob/65.0.3325.181/chrome/browser/profiles/profile_impl_io_data.cc#L494-L497 and #L637-L656, https://github.com/chromium/chromium/blob/65.0.3325.181/chrome/common/chrome_constants.cc#L155); Chromium's chrome_constants.cc at d5e871096c2c285b2f93f7922b69c2edce5b1de1 names no Media Cache folder. Most entries are the child entries Chromium writes for a sparse entry, whose key is Range_<parent key>:<signature>:<child number>, both numbers in hexadecimal, and each of which holds up to one MiB of the parent's data from offset child number times one MiB (https://github.com/chromium/chromium/blob/65.0.3325.181/net/disk_cache/blockfile/sparse_control.cc#L49-L59 and #L518-L521): 222 of 323 rows on lonewolf_win10 (children of 86 parent entries) and 6 of 8 on cfreds_leakage_win7 (children of 2), and on both every child's parent key is an entry of the same cache. A child row holds no response info, so its Response Time, Request Time, HTTP Status and Content Type are blank, Key Prefix holds Range_, URL holds the rest of the child key (the parent key, then its signature and child number) and Host the host of the parent's URL; its Body Size (bytes) is the size of its own data. The parent row carries the response info and a Body Size (bytes) of 0, since its data is in its children. For a picture, video or audio parent, Cached Media is its data put back together from its children as SparseControl reads them: only children whose own header carries the parent's signature and kIndexMagic, and in each only the 1 KiB blocks its bitmap marks and the part-filled block its header records (https://github.com/chromium/chromium/blob/65.0.3325.181/net/disk_cache/blockfile/sparse_control.cc#L476-L501, #L586-L619 and #L659-L665, https://github.com/chromium/chromium/blob/65.0.3325.181/net/disk_cache/blockfile/disk_format_base.h#L99-L126). It is shown only when those blocks hold every byte from 0 to the parent's stored Content-Length, which Chromium sets to the size of the whole resource when it stores the response and reads back as that size (https://github.com/chromium/chromium/blob/65.0.3325.181/net/http/http_cache_transaction.cc#L1871-L1873, https://github.com/chromium/chromium/blob/65.0.3325.181/net/http/partial_data.cc#L225-L229 and #L360-L363); Body Size (bytes) stays 0 as stored. 85 of the 87 picture, video or audio entries on lonewolf_win10 and both on cfreds_leakage_win7 are sparse parents, and the other two are redirects with no body. 63 of the 85 and both of the 2 were put back together; the children of the other 22 leave a gap (on two, the last child holds 91 and 781 bytes past the blocks its bitmap marks, which are not read; the other 20 are missing whole children). Each of the 65 decodes in ffmpeg with no error, and each of the 61 MP4 and WebM files among them ends exactly where its top-level boxes or its EBML Segment say it does. Reuse Count held 0 and Isolation Key no value on every row of both images, whose keys are not split by site; Host held one value on all 8 rows of cfreds_leakage_win7, and Browser, Profile and User one value on every row of both, which each hold one profile with a Media Cache. Tested: lonewolf_win10 (Chrome 65.0.3325.181, 323 rows) and cfreds_leakage_win7 (8 rows); no other Windows image in the corpus listings holds a Media Cache folder. Not read: the GPUCache folder, Chromium's shader cache (https://github.com/chromium/chromium/blob/65.0.3325.181/gpu/ipc/host/shader_disk_cache.cc#L562), whose entries are not keyed by URL, and the Application Cache, read by Chromium Application Cache. The Body File column was not run on a Media Cache folder.",
+        "notes": "Reads the Media Cache folder of a Chromium-based browser profile on Windows with the same reader, and gives the same columns read the same way, as Chromium Cache Records, whose notes give the sources for each column. Chrome 65 keeps this folder as a separate HTTP disk cache for the profile's media requests (https://github.com/chromium/chromium/blob/65.0.3325.181/chrome/browser/profiles/profile_impl_io_data.cc#L494-L497 and #L637-L656, https://github.com/chromium/chromium/blob/65.0.3325.181/chrome/common/chrome_constants.cc#L155); Chromium's chrome_constants.cc at d5e871096c2c285b2f93f7922b69c2edce5b1de1 names no Media Cache folder. Most entries are the child entries Chromium writes for a sparse entry, whose key is Range_<parent key>:<signature>:<child number>, both numbers in hexadecimal, and each of which holds up to one MiB of the parent's data from offset child number times one MiB (https://github.com/chromium/chromium/blob/65.0.3325.181/net/disk_cache/blockfile/sparse_control.cc#L49-L59 and #L518-L521): 222 of 323 rows on lonewolf_win10 (children of 86 parent entries) and 6 of 8 on cfreds_leakage_win7 (children of 2), and on both every child's parent key is an entry of the same cache. A child row holds no response info, so its Response Time, Request Time, HTTP Status and Content Type are blank, Key Prefix holds Range_, URL holds the rest of the child key (the parent key, then its signature and child number) and Host the host of the parent's URL; its Body Size (bytes) is the size of its own data. The parent row carries the response info and a Body Size (bytes) of 0, since its data is in its children. For a picture, video or audio parent, Cached Media is its data put back together from its children as SparseControl reads them: only children whose own header carries the parent's signature and kIndexMagic, and in each only the 1 KiB blocks its bitmap marks and the part-filled block its header records (https://github.com/chromium/chromium/blob/65.0.3325.181/net/disk_cache/blockfile/sparse_control.cc#L476-L501, #L586-L619 and #L659-L665, https://github.com/chromium/chromium/blob/65.0.3325.181/net/disk_cache/blockfile/disk_format_base.h#L99-L126). It is shown only when those blocks hold every byte from 0 to the parent's stored Content-Length, which Chromium sets to the size of the whole resource when it stores the response and reads back as that size (https://github.com/chromium/chromium/blob/65.0.3325.181/net/http/http_cache_transaction.cc#L1871-L1873, https://github.com/chromium/chromium/blob/65.0.3325.181/net/http/partial_data.cc#L225-L229 and #L360-L363); Body Size (bytes) stays 0 as stored. 85 of the 87 picture, video or audio entries on lonewolf_win10 and both on cfreds_leakage_win7 are sparse parents, and the other two are redirects with no body. 63 of the 85 and both of the 2 were put back together; the children of the other 22 leave a gap (on two, the last child holds 91 and 781 bytes past the blocks its bitmap marks, which are not read; the other 20 are missing whole children). Each of the 65 decodes in ffmpeg with no error, and each of the 61 MP4 and WebM files among them ends exactly where its top-level boxes or its EBML Segment say it does. Reuse Count held 0 and Isolation Key no value on every row of both images, whose keys are not split by site; Host held one value on all 8 rows of cfreds_leakage_win7, and Browser, Profile and User one value on every row of both, which each hold one profile with a Media Cache. Tested: lonewolf_win10 (Chrome 65.0.3325.181, 323 rows) and cfreds_leakage_win7 (8 rows); no other Windows image in the corpus listings holds a Media Cache folder. Not read: the GPUCache folder, Chromium's shader cache (https://github.com/chromium/chromium/blob/65.0.3325.181/gpu/ipc/host/shader_disk_cache.cc#L562), whose entries are not keyed by URL, and the Application Cache, read by Chromium Application Cache. The Body File column was not run on a Media Cache folder, and neither were Original Response Time, Remote IP, Remote Port, Truncated, the four certificate columns, Unused Since Prefetch and Proxy Flag; on Chrome 65, which stored signed certificate timestamps, Remote IP and Remote Port are blank on every entry that has them.",
         "paths": (
             '*/AppData/Local/Google/Chrome/User Data/*/Media Cache/*',
             '*/AppData/Local/Chromium/User Data/*/Media Cache/*',
@@ -265,6 +269,9 @@ __artifacts_v2__ = {
 }
 
 import os
+import struct
+from collections import Counter
+from datetime import timezone
 from urllib.parse import urlsplit
 
 from scripts.chromium import blockfile_cache
@@ -274,10 +281,252 @@ from scripts.chromium.simple_cache import base_time_to_datetime
 from scripts.chromium.web_storage import profile_folders
 from scripts.ilapfuncs import artifact_processor, check_in_embedded_media, logfunc
 
+try:
+    # Installed with pdfminer.six, which requires it; the certificate columns stay
+    # blank without it.
+    from cryptography import x509
+except ImportError:  # pragma: no cover
+    x509 = None
+
 # The cache folder inside a profile: Cache_Data inside Cache on the newer tested
 # builds, Cache itself on the older ones.
 _CACHE_FOLDERS = ('Cache/Cache_Data', 'Cache')
 _MEDIA_TYPES = ('image/', 'video/', 'audio/')
+
+# Flags of a pickled HttpResponseInfo, net/http/http_response_info.cc lines 47-161
+# at chromium b58e1c55fc891d91f5ea7566a26c6cb4064a2e1b.
+_HAS_CERT = 1 << 8
+_HAS_SECURITY_BITS = 1 << 9
+_HAS_CERT_STATUS = 1 << 10
+_HAS_VARY_DATA = 1 << 11
+_TRUNCATED = 1 << 12
+_WAS_PROXY = 1 << 15
+_HAS_SSL_CONNECTION_STATUS = 1 << 16
+_HAS_SIGNED_CERTIFICATE_TIMESTAMPS = 1 << 20
+_UNUSED_SINCE_PREFETCH = 1 << 21
+_HAS_EXTRA_FLAGS = 1 << 31
+_EXTRA_HAS_ORIGINAL_RESPONSE_TIME = 1 << 2
+# Fields InitFromPickle reads after the port, http_response_info.cc lines 286-414.
+_HAS_ALPN_NEGOTIATED_PROTOCOL = 1 << 17
+_HAS_CONNECTION_INFO = 1 << 18
+_HAS_KEY_EXCHANGE_GROUP = 1 << 22
+_HAS_STALENESS = 1 << 24
+_HAS_PEER_SIGNATURE_ALGORITHM = 1 << 25
+_HAS_DNS_ALIASES = 1 << 27
+_BROWSER_RUN_ID = 1 << 30
+_EXTRA_HAS_PROXY_CHAIN = 1 << 1
+_EXTRA_HAS_ENCODED_BODY_SIZE = 1 << 3
+_EXTRA_HAS_ZSTD_UNCOMPRESSED_BODY_SIZE = 1 << 4
+# HttpVaryData::HashType, net/http/http_vary_data.h at the same commit.
+_VARY_MD5, _VARY_SHA256 = 0, 1
+
+
+class _Skip(Exception):
+    """The fields after the headers cannot be read; the argument names why."""
+
+
+class _Pickle:
+    """Reads a base::Pickle as PickleIterator does: every read is padded to four bytes
+    and none may pass the end of the payload (base/pickle.cc lines 71-146 at the commit above)."""
+
+    def __init__(self, data):
+        if len(data) < 4:
+            raise _Skip('response info shorter than its pickle header')
+        payload_size, = struct.unpack_from('<I', data, 0)
+        self.data = data
+        self.offset = 4
+        self.end = 4 + payload_size
+        self.extra_flags = 0
+        self.leaf = None
+        if self.end > len(data):
+            raise _Skip('response info shorter than its pickle header states')
+
+    def bytes(self, count, reason):
+        if count < 0 or self.offset + count > self.end:
+            raise _Skip(reason)
+        value = self.data[self.offset:self.offset + count]
+        self.offset = min(self.offset + ((count + 3) & ~3), self.end)
+        return value
+
+    def int32(self, reason):
+        return struct.unpack('<i', self.bytes(4, reason))[0]
+
+    def uint32(self, reason):
+        return struct.unpack('<I', self.bytes(4, reason))[0]
+
+    def int64(self, reason):
+        return struct.unpack('<q', self.bytes(8, reason))[0]
+
+    def uint16(self, reason):
+        return struct.unpack('<H', self.bytes(2, reason))[0]
+
+    def string(self, reason):
+        length = self.int32(reason)
+        if length < 0:
+            raise _Skip(reason)
+        return self.bytes(length, reason)
+
+
+def _response_head(stream0):
+    """(flags, request time, response time, original response time, reader at the end of the
+    headers) of a response info.
+
+    Walks HttpResponseInfo::InitFromPickle (http_response_info.cc lines 172-214 at the
+    commit above) up to the end of the raw headers. Raises _Skip when the pickle does not
+    hold those fields.
+    """
+    reader = _Pickle(stream0)
+    flags = reader.uint32('no flags')
+    extra_flags = reader.uint32('no extra flags') if flags & _HAS_EXTRA_FLAGS else 0
+    if flags & 0xFF != 3:
+        raise _Skip('response info version is not 3')
+    request_time = reader.int64('no request time')
+    response_time = reader.int64('no response time')
+    original = None
+    if extra_flags & _EXTRA_HAS_ORIGINAL_RESPONSE_TIME:
+        original = reader.int64('no original response time')
+    reader.string('headers run past the payload')
+    reader.extra_flags = extra_flags
+    return flags, request_time, response_time, original, reader
+
+
+def _ends_at_payload_end(reader, flags, extra_flags):
+    """Whether the fields InitFromPickle reads after the port end exactly at the payload end.
+
+    http_response_info.cc lines 286-414 at the commit above; the proxy chain is read as
+    ProxyChain::InitFromPickle and ProxyServer::CreateFromPickle read it
+    (net/base/proxy_chain.cc and net/base/proxy_server.cc at the same commit).
+    """
+    try:
+        if flags & _HAS_ALPN_NEGOTIATED_PROTOCOL:
+            reader.string('')
+        for bit in (_HAS_CONNECTION_INFO, _HAS_KEY_EXCHANGE_GROUP):
+            if flags & bit:
+                reader.int32('')
+        if flags & _HAS_STALENESS:
+            reader.int64('')
+        if flags & _HAS_PEER_SIGNATURE_ALGORITHM:
+            reader.int32('')
+        if flags & _HAS_DNS_ALIASES:
+            for _ in range(max(reader.int32(''), 0)):
+                reader.string('')
+        if flags & _BROWSER_RUN_ID:
+            reader.int64('')
+        if extra_flags & _EXTRA_HAS_PROXY_CHAIN:
+            reader.int32('')
+            for _ in range(max(reader.int32(''), 0)):
+                reader.int32('')
+                reader.string('')
+        for bit in (_EXTRA_HAS_ENCODED_BODY_SIZE, _EXTRA_HAS_ZSTD_UNCOMPRESSED_BODY_SIZE):
+            if extra_flags & bit:
+                reader.int64('')
+    except _Skip:
+        return False
+    return reader.offset == reader.end
+
+
+def _endpoint_after_vary(reader, flags, layouts):
+    """Step over the vary data and read the host and port after it.
+
+    Since chromium d6771aa2ab7ec664799434a8b84015039272d0bb the writer stores an int
+    HashType, 0 before a 16-byte MD5 and 1 before a 32-byte SHA-256 digest
+    (http_vary_data.cc lines 148-188 at the commit above). Before it the writer stored the
+    16-byte digest alone (http_vary_data.cc lines 56-69 at 108.0.5359.125), whose first four
+    bytes can also read as 0 or 1. So when the first int is 0 or 1 both layouts are tried, and
+    the one whose remaining fields end exactly at the payload end is kept; when neither or
+    both do, the newer layout is kept only if the older one cannot even hold the host and
+    port. Any other first int is read as the older layout.
+    """
+    start = reader.offset
+    hash_type = reader.int32('vary data runs past the payload')
+    layouts_to_try = []
+    if hash_type in (_VARY_MD5, _VARY_SHA256):
+        layouts_to_try.append(('MD5 with hash type' if hash_type == _VARY_MD5 else 'SHA-256 with hash type',
+                               4 + (16 if hash_type == _VARY_MD5 else 32)))
+    layouts_to_try.append(('16-byte digest without hash type', 16))
+    readable = []
+    for name, size in layouts_to_try:
+        trial = _Pickle(reader.data)
+        trial.offset = start
+        try:
+            trial.bytes(size, '')
+            host = trial.string('').decode('latin-1')
+            port = trial.uint16('')
+        except _Skip:
+            continue
+        if not host and port:
+            # MakePickle writes an empty host only with port 0, for an unset endpoint
+            # (http_response_info.cc lines 540-541), so this layout is not the stored one.
+            continue
+        after = trial.offset
+        readable.append((name, host, port, after, _ends_at_payload_end(trial, flags, reader.extra_flags)))
+    exact = [item for item in readable if item[4]]
+    if len(exact) == 1:
+        chosen = exact[0]
+    elif len(readable) == 1:
+        chosen = readable[0]
+    elif not readable:
+        raise _Skip('remote address runs past the payload')
+    else:
+        raise _Skip('vary data layout could not be decided')
+    name, host, port, after, _exact = chosen
+    reader.offset = after
+    layouts[name] += 1
+    return host, port
+
+
+def _leaf_certificate(der):
+    """(subject, issuer, valid from, valid to) of a DER certificate, or None if it does not decode."""
+    if x509 is None:
+        return None
+    try:
+        cert = x509.load_der_x509_certificate(der)
+        subject = cert.subject.rfc4514_string()
+        issuer = cert.issuer.rfc4514_string()
+        if hasattr(cert, 'not_valid_before_utc'):
+            valid_from, valid_to = cert.not_valid_before_utc, cert.not_valid_after_utc
+        else:  # cryptography before 42 returns naive UTC datetimes
+            valid_from = cert.not_valid_before.replace(tzinfo=timezone.utc)
+            valid_to = cert.not_valid_after.replace(tzinfo=timezone.utc)
+    except (ValueError, TypeError):
+        return None
+    return subject, issuer, valid_from, valid_to
+
+
+def _response_tail(reader, flags, layouts):
+    """The server address and leaf certificate stored after the headers.
+
+    Follows HttpResponseInfo::InitFromPickle (http_response_info.cc lines 216-284 at the
+    commit above) field by field: certificate chain, certificate status, security bits, SSL
+    connection status, signed certificate timestamps, vary data, then the socket host string
+    and its uint16 port. Raises _Skip on a field it does not read.
+    """
+    leaf = None
+    if flags & _HAS_CERT:
+        # X509Certificate::Persist writes a count, then each certificate of the chain,
+        # leaf first, as a string (x509_certificate.cc lines 235-251 and 345-354).
+        count = reader.int32('certificate chain count unreadable')
+        if count < 0:
+            raise _Skip('certificate chain count unreadable')
+        for index in range(count):
+            der = reader.string('certificate chain runs past the payload')
+            if index == 0:
+                leaf = der
+                reader.leaf = der
+    if flags & _HAS_CERT_STATUS:
+        reader.uint32('certificate status runs past the payload')
+    if flags & _HAS_SECURITY_BITS:
+        reader.int32('security bits run past the payload')
+    if flags & _HAS_SSL_CONNECTION_STATUS:
+        reader.int32('SSL connection status runs past the payload')
+    if flags & _HAS_SIGNED_CERTIFICATE_TIMESTAMPS:
+        raise _Skip('signed certificate timestamps stored (not read)')
+    if flags & _HAS_VARY_DATA:
+        host, port = _endpoint_after_vary(reader, flags, layouts)
+    else:
+        host = reader.string('remote address runs past the payload').decode('latin-1')
+        port = reader.uint16('remote port runs past the payload')
+    return host, port, leaf
 
 
 def _host(url):
@@ -323,9 +572,56 @@ def _media(entry, folder, content_type, headers, extra_flags, status, children):
                                    force_type=content_type, force_extension=extension) or ''
 
 
+def _yes_no(flags, bit):
+    return 'Yes' if flags & bit else 'No'
+
+
+def _response_columns(parsed, stream0, skips, layouts, cert_failures):
+    """Original Response Time, the three flags, and the server and certificate columns.
+
+    All blank when the response info does not parse. The flags and the original response
+    time come before the headers, so they are kept when the fields after the headers are
+    skipped; only the server and certificate columns are blanked then.
+    """
+    blank = ('',) * 10
+    if parsed is None:
+        return blank
+    try:
+        flags, request_time, response_time, original, reader = _response_head(stream0)
+    except _Skip as reason:
+        skips[f'response info walk failed: {reason}'] += 1
+        return blank
+    if (request_time or None, response_time or None) != (parsed[0], parsed[1]):
+        skips['response info walk disagrees with the response info reader'] += 1
+        return blank
+    head = (base_time_to_datetime(original) if original is not None else '',
+            _yes_no(flags, _TRUNCATED), _yes_no(flags, _UNUSED_SINCE_PREFETCH), _yes_no(flags, _WAS_PROXY))
+    try:
+        host, port, leaf = _response_tail(reader, flags, layouts)
+    except _Skip as reason:
+        # The certificate chain is framed by its own count and lengths, so a leaf read
+        # before the failing field is kept.
+        skips[str(reason)] += 1
+        host, port, leaf = '', 0, reader.leaf
+    cert = ('',) * 4
+    if leaf is not None:
+        decoded = _leaf_certificate(leaf)
+        if decoded is None:
+            cert_failures['no X.509 reader' if x509 is None else 'leaf certificate did not decode'] += 1
+        else:
+            cert = decoded
+    # An empty host with port 0 is what MakePickle writes for an unset remote endpoint
+    # (http_response_info.cc lines 540-541).
+    address = (host, port) if host or port else ('', '')
+    return head + address + cert
+
+
 def _cache_records(context, folder_names, label):
     data_list = []
     sources = []
+    skips = Counter()
+    layouts = Counter()
+    cert_failures = Counter()
     for folder_name in folder_names:
         for store in profile_folders(context, folder_name, label):
             index = os.path.join(store.path, 'index')
@@ -346,24 +642,39 @@ def _cache_records(context, folder_names, label):
                 content_type = headers.get('content-type', '').split(';')[0].strip().lower()
                 pieces = status_line.split()
                 status = pieces[1] if len(pieces) > 1 and pieces[0].startswith('HTTP/') else ''
+                (original, truncated, prefetch, proxy, server_ip, server_port,
+                 subject, issuer, valid_from, valid_to) = _response_columns(
+                     parsed, entry.response_info, skips, layouts, cert_failures)
                 data_list.append((entry.last_used, entry.created, base_time_to_datetime(response_time),
-                                  base_time_to_datetime(request_time), url, _host(url), status,
+                                  base_time_to_datetime(request_time), original, url, _host(url),
+                                  server_ip, server_port, status,
                                   content_type, entry.body_size, os.path.basename(entry.body_source or '') if entry.body_size > 0 else '',
                                   _media(entry, store.path, content_type, headers, extra_flags, status, children),
-                                  entry.reuse_count,
-                                  isolation, prefix, store.browser, store.profile, store.user))
+                                  truncated, entry.reuse_count, subject, issuer, valid_from, valid_to,
+                                  prefetch, proxy, isolation, prefix, store.browser, store.profile, store.user))
                 rows += 1
             if rows:
                 sources.append(index)
             else:
                 logfunc(f'{label}: {store.relative} has no blockfile index with entries')
+    for reason, count in sorted(skips.items()):
+        logfunc(f'{label}: address columns left blank on {count} entries: {reason}')
+    for reason, count in sorted(cert_failures.items()):
+        logfunc(f'{label}: certificate columns left blank on {count} entries: {reason}'
+                + (' (install the cryptography package)' if reason == 'no X.509 reader' else ''))
+    if layouts:
+        logfunc(f'{label}: vary data read as ' + ', '.join(
+            f'{layout} on {count} entries' for layout, count in sorted(layouts.items())))
     return _HEADERS, data_list, '\n'.join(sources)
 
 
 _HEADERS = (('Last Used', 'datetime'), ('Created', 'datetime'), ('Response Time', 'datetime'),
-            ('Request Time', 'datetime'), 'URL', 'Host', 'HTTP Status', 'Content Type',
-            'Body Size (bytes)', 'Body File', ('Cached Media', 'media'), 'Reuse Count', 'Isolation Key',
-            'Key Prefix', 'Browser', 'Profile', 'User')
+            ('Request Time', 'datetime'), ('Original Response Time', 'datetime'), 'URL', 'Host',
+            'Remote IP', ('Remote Port', 'number'), 'HTTP Status', 'Content Type',
+            'Body Size (bytes)', 'Body File', ('Cached Media', 'media'), 'Truncated', 'Reuse Count',
+            'Certificate Subject', 'Certificate Issuer', ('Certificate Valid From', 'datetime'),
+            ('Certificate Valid To', 'datetime'), 'Unused Since Prefetch', 'Proxy Flag',
+            'Isolation Key', 'Key Prefix', 'Browser', 'Profile', 'User')
 
 
 @artifact_processor
