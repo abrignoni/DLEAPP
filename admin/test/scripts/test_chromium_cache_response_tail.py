@@ -153,6 +153,16 @@ class ResponseTailTest(unittest.TestCase):
         self.assertEqual(columns, ('', 'Yes', 'No', 'No', '', '', '', '', '', ''))
         self.assertEqual(skips, Counter({'signed certificate timestamps stored (not read)': 1}))
 
+    def test_signed_certificate_timestamps_keep_a_fully_read_leaf_certificate(self):
+        leaf = _certificate('leaf.example', 'issuer.example')
+        if leaf is None:
+            self.skipTest('the cryptography package is not installed')
+        stream0 = _response_info(1 << 20, chain=(leaf,), host=b'192.0.2.99')
+        columns, skips, _layouts, _failures = _columns(stream0)
+        self.assertEqual(columns, ('', 'No', 'No', 'No', '', '',
+                                   'CN=leaf.example', 'CN=issuer.example', VALID_FROM, VALID_TO))
+        self.assertEqual(skips, Counter({'signed certificate timestamps stored (not read)': 1}))
+
     def test_a_certificate_that_does_not_decode_keeps_the_address(self):
         stream0 = _response_info(0, chain=(b'\x30\x03\x02\x01\x00',))
         columns, skips, _layouts, failures = _columns(stream0)
