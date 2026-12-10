@@ -656,17 +656,21 @@ _MOMENTUM_KEYS = {'login:data': 'name', 'momentum-customization-1': 'displayname
 
 
 def _momentum_local_storage(store, label):
-    """[(key, [(seq, live, text)])] of the Momentum Local Storage keys read, versions in sequence order."""
+    """[(key, [(seq, live, text)])] of the Momentum Local Storage keys read, versions in sequence order.
+
+    Versions are grouped per origin and key, so a profile holding both the Chrome Web Store and the Edge
+    Add-ons install keeps each install's newest value apart.
+    """
     keys = {}
     try:
         for record in read_records(store.path):
             if record.origin not in _MOMENTUM_ORIGINS or record.key not in _MOMENTUM_KEYS:
                 continue
-            keys.setdefault(record.key, []).append((record.sequence, record.is_live, record.value))
+            keys.setdefault((record.origin, record.key), []).append((record.sequence, record.is_live, record.value))
     except Exception as ex:  # pylint: disable=broad-exception-caught
         logfunc(f'{label}: could not read {store.relative}: {type(ex).__name__}: {ex}')
         return None
-    return sorted(((key, sorted(set(v), key=lambda item: item[0])) for key, v in keys.items()),
+    return sorted(((key, sorted(set(v), key=lambda item: item[0])) for (_origin, key), v in keys.items()),
                   key=lambda item: item[1][0][0])
 
 
