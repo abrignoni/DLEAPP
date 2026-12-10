@@ -19,9 +19,9 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 
 | Used by | Name | Signature | First docstring line |
 | ---: | --- | --- | --- |
-| 437 | `artifact_processor` | `artifact_processor(func)` | (no docstring) |
-| 363 | `logfunc` | `logfunc(message='')` | (no docstring) |
-| 43 | `open_sqlite_db_readonly` | `open_sqlite_db_readonly(path)` | Opens a sqlite db in read-only mode, so original db (and -wal/journal are intact) |
+| 438 | `artifact_processor` | `artifact_processor(func)` | (no docstring) |
+| 364 | `logfunc` | `logfunc(message='')` | (no docstring) |
+| 44 | `open_sqlite_db_readonly` | `open_sqlite_db_readonly(path)` | Opens a sqlite db in read-only mode, so original db (and -wal/journal are intact) |
 | 34 | `get_sqlite_db_records` | `get_sqlite_db_records(path, query, attach_query=None)` | Run a query and return all its rows as a list, [] when it fails. |
 | 28 | `does_table_exist_in_db` | `does_table_exist_in_db(path, table_name)` | Checks if a table with specified name exists in an sqlite db |
 | 23 | `check_in_embedded_media` | `check_in_embedded_media(source_file, data, name='', force_type=None, force_extension=None, force_creation_date=None, force_modification_date=None)` | Check in embedded media. |
@@ -164,7 +164,7 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 
 | Used by | Name | Signature | First docstring line |
 | ---: | --- | --- | --- |
-| 19 | `row_tail` | `row_tail(store)` | The columns every Chromium row ends with: browser, profile, user and source file. |
+| 20 | `row_tail` | `row_tail(store)` | The columns every Chromium row ends with: browser, profile, user and source file. |
 | 18 | `webkit_time` | `webkit_time(value)` | A Chromium time, microseconds since 1601-01-01 UTC, as a datetime. |
 | 16 | `profile_stores` | `profile_stores(context, names, label='')` | The staged files that are one of `names` in a browser profile. |
 | 13 | `open_store` | `open_store(store, label)` | Open a SQLite store read only. Returns a connection, or None when it cannot be read. |
@@ -223,6 +223,21 @@ Imported as a module by 1 artifact module(s), whose uses of its names are not co
 | | `PowerLogDatabase.corrected` | `corrected(self, raw)` | (corrected UTC datetime, offset applied in seconds) for a stored time. |
 | 0 | `share_offsets` | `share_offsets(databases, log, describe)` | Give every database the offset entries of all the databases in its PowerLog folder. |
 
+## `scripts.chromium.web_storage`
+
+`scripts/chromium/web_storage.py`
+
+| Used by | Name | Signature | First docstring line |
+| ---: | --- | --- | --- |
+| 9 | `profile_folders` | `profile_folders(context, store_name, label='')` | The located Store of each `store_name` folder (LOCAL_STORAGE, SERVICE_WORKER) a browser profile holds. |
+| 3 | `is_deleted` | `is_deleted(state)` | (no docstring) |
+| 3 | `newest_versions` | `newest_versions(folder)` | (newest {key: (seq, state, value)}, earlier {key: [(seq, value)] of live puts}, records read). |
+| 3 | `split_storage_key` | `split_storage_key(serialized)` | (origin, top-level site, other attributes) of a serialized StorageKey. |
+| 2 | class `ProtoError` | | A value that does not decode as the message it is read as. |
+| 1 | `proto_fields` | `proto_fields(data)` | {field number: last value} of one encoded message: an int for a varint, bytes otherwise. |
+| 1 | `proto_items` | `proto_items(data)` | (field number, value) for every field of one encoded message, in order, repeated fields included. |
+| 1 | `signed64` | `signed64(value)` | An int64 field, written as a 64-bit varint, as a signed number. |
+
 ## `scripts.windows_messages`
 
 `scripts/windows_messages.py`
@@ -237,20 +252,16 @@ Imported as a module by 9 artifact module(s), whose uses of its names are not co
 | 0 | `read_event_value_maps` | `read_event_value_maps(path, provider_guid)` | parse_event_manifest for the WEVT_TEMPLATE resource of a PE file. |
 | 0 | `read_message_table` | `read_message_table(path)` | {message id: text} from every RT_MESSAGETABLE resource in a PE file. |
 
-## `scripts.chromium.web_storage`
+## `scripts.chromium.local_storage`
 
-`scripts/chromium/web_storage.py`
+`scripts/chromium/local_storage.py`
 
 | Used by | Name | Signature | First docstring line |
 | ---: | --- | --- | --- |
-| 8 | `profile_folders` | `profile_folders(context, store_name, label='')` | The located Store of each `store_name` folder (LOCAL_STORAGE, SERVICE_WORKER) a browser profile holds. |
-| 3 | `is_deleted` | `is_deleted(state)` | (no docstring) |
-| 3 | `newest_versions` | `newest_versions(folder)` | (newest {key: (seq, state, value)}, earlier {key: [(seq, value)] of live puts}, records read). |
-| 3 | `split_storage_key` | `split_storage_key(serialized)` | (origin, top-level site, other attributes) of a serialized StorageKey. |
-| 2 | class `ProtoError` | | A value that does not decode as the message it is read as. |
-| 1 | `proto_fields` | `proto_fields(data)` | {field number: last value} of one encoded message: an int for a varint, bytes otherwise. |
-| 1 | `proto_items` | `proto_items(data)` | (field number, value) for every field of one encoded message, in order, repeated fields included. |
-| 1 | `signed64` | `signed64(value)` | An int64 field, written as a 64-bit varint, as a signed number. |
+| 8 | `read_records` | `read_records(leveldb_folder)` | Yield every :class:`StorageRecord` in a Local Storage LevelDB folder. |
+| 7 | `leveldb_folders` | `leveldb_folders(files_found, folder_name='leveldb')` | Return the distinct LevelDB folders represented in a file list. |
+| 0 | class `StorageRecord` | `StorageRecord(origin, key, value, sequence, state, source)` | One version of one Local Storage key. |
+| | `StorageRecord.is_live` | property | True when this is not a deletion tombstone. |
 
 ## `scripts.chromium.discord_api`
 
@@ -276,17 +287,6 @@ Imported as a module by 7 artifact module(s), whose uses of its names are not co
 | 0 | `scan_cache` | `scan_cache(files_found, log=None)` | Parse every Discord response in the cache. |
 | 0 | `snowflake_to_datetime` | `snowflake_to_datetime(snowflake)` | Convert a Discord snowflake ID to its embedded creation time (UTC). |
 | 0 | `user_display` | `user_display(user)` | Best available human-readable name for a Discord user object. |
-
-## `scripts.chromium.local_storage`
-
-`scripts/chromium/local_storage.py`
-
-| Used by | Name | Signature | First docstring line |
-| ---: | --- | --- | --- |
-| 7 | `leveldb_folders` | `leveldb_folders(files_found, folder_name='leveldb')` | Return the distinct LevelDB folders represented in a file list. |
-| 7 | `read_records` | `read_records(leveldb_folder)` | Yield every :class:`StorageRecord` in a Local Storage LevelDB folder. |
-| 0 | class `StorageRecord` | `StorageRecord(origin, key, value, sequence, state, source)` | One version of one Local Storage key. |
-| | `StorageRecord.is_live` | property | True when this is not a deletion tombstone. |
 
 ## `scripts.ese_rows`
 
@@ -1310,11 +1310,12 @@ artifact modules importing any one name from it, or the module itself.
 | Used by | Module | Kind |
 | ---: | --- | --- |
 | 8 | `scripts.vendor.dpapiprobe` | vendored or generated |
+| 5 | `scripts.vendor.ccl.ccl_leveldb` | vendored or generated |
 | 5 | `scripts.vendor.impacket_ese` | vendored or generated |
 | 4 | `scripts.vendor.ccl.ccl_chromium_indexeddb` | vendored or generated |
-| 4 | `scripts.vendor.ccl.ccl_leveldb` | vendored or generated |
 | 3 | `scripts.ccl.indexeddb_to_json` | vendored or generated |
 | 2 | `scripts.ccl.wire_assets` | vendored or generated |
+| 1 | `scripts.artifacts.chromiumExtensionApps` | artifact module |
 | 1 | `scripts.artifacts.chromiumExtensionData` | artifact module |
 | 1 | `scripts.artifacts.macosSpotlightStore` | artifact module |
 | 1 | `scripts.artifacts.macosWebKitLocalStorage` | artifact module |
