@@ -136,6 +136,27 @@ class ExtensionActivityTest(unittest.TestCase):
         self.assertNotIn('decoy', source)
         self.assertEqual(len(source.split('\n')), 2)
 
+    def test_history_trends_edge_store_id(self):
+        # The Edge Add-ons install has its own id, so its origin differs from the Chrome Web Store one.
+        self._htu(EDGE, 'ogampaomnmakdknlakdpbimlbjmphpei', '001', [(5, 3, 'http://e.test/', '1796875200000')])
+        _headers, rows, source, _log = self._run('chromiumHistoryTrendsUnlimitedVisits')
+        self.assertEqual([(r[1], r[7], r[9]) for r in rows], [('http://e.test/', 5, 'Microsoft Edge')])
+        self.assertEqual(len(source.split('\n')), 1)
+
+    def test_momentum_edge_store_id(self):
+        edge_id = 'jdoanlopeanabgejgmdncljhkdplcfed'
+        folder = self.root / EDGE / 'IndexedDB' / f'chrome-extension_{edge_id}_0.indexeddb.leveldb'
+        folder.mkdir(parents=True)
+        (folder / 'CURRENT').write_bytes(b'MANIFEST-000001\n')
+        write_log(self.root / EDGE / 'Local Storage' / 'leveldb', [
+            (_local_storage_key(f'chrome-extension://{edge_id}', 'login:data'), b'\x01' + _j({'name': 'Tester'})),
+        ])
+        records = {'syncedDb:focus': ([(3, True, 'f1', {'focus': 'Focus text', 'forDate': '2026-12-09',
+                                                        'createdDate': 1796874950877, 'completed': False})], set()),
+                   'syncedDb:tasks': ([], set())}
+        _headers, rows, _source, _log = self._run('chromiumMomentumEntries', records)
+        self.assertEqual([r[2:4] for r in rows], [('Focus', 'Focus text'), ('Name', 'Tester')])
+
     def test_history_trends_deleted_child_and_missing_file(self):
         database = self._htu(CHROME, HTU, '000', [(1, 1, 'http://a.test/', '1796875000000')])
         write_log(self.root / CHROME / 'File System' / '000' / 't' / 'Paths', [
