@@ -158,6 +158,51 @@ class ExtensionActivityTest(unittest.TestCase):
         self.assertEqual(rows, [])
         self.assertTrue(any('not a plain relative path' in line for line in log))
 
+    def test_history_trends_refuses_a_drive_qualified_or_rooted_data_path(self):
+        self._htu(CHROME, HTU, '000', [(1, 1, 'http://a.test/', '1796875000000')])
+        for data_path in ('C:\\Windows\\x.db', '\\server\\x.db', 'C:x.db'):
+            write_log(self.root / CHROME / 'File System' / '000' / 't' / 'Paths', [
+                (b'CHILD_OF:0:htu.db', b'1'), (b'1', _file_info(0, data_path, 'htu.db'))])
+            _headers, rows, _source, log = self._run('chromiumHistoryTrendsUnlimitedVisits')
+            self.assertEqual(rows, [], data_path)
+            self.assertTrue(any('not a plain relative path' in line for line in log), data_path)
+
+    def test_history_trends_lists_a_database_it_cannot_query(self):
+        database = self._htu(CHROME, HTU, '000', [(1, 1, 'http://a.test/', '1796875000000')])
+        with contextlib.closing(sqlite3.connect(database)) as db:
+            db.execute('DROP TABLE visits')
+        _headers, rows, source, _log = self._run('chromiumHistoryTrendsUnlimitedVisits')
+        self.assertEqual(rows, [])
+        self.assertEqual(source, str(database))
+
+    def test_session_buddy_tabs_that_are_not_a_list(self):
+        folder = self.root / CHROME / 'IndexedDB' / f'chrome-extension_{SESSION_BUDDY}_0.indexeddb.leveldb'
+        folder.mkdir(parents=True)
+        (folder / 'CURRENT').write_bytes(b'MANIFEST-000001\n')
+        records = {'nxsCollections': ([(1, True, 'c1', {'title': 'T', 'folders': [{'id': 'f', 'links': 'x'}]})],
+                                      set())}
+        _headers, rows, _source, _log = self._run('chromiumSessionBuddySaved', records)
+        self.assertEqual([(r[4], r[6], r[9]) for r in rows], [('T', '', 'c1')])
+
+    def test_momentum_damaged_values_and_deleted_records(self):
+        folder = self.root / CHROME / 'IndexedDB' / f'chrome-extension_{MOMENTUM}_0.indexeddb.leveldb'
+        folder.mkdir(parents=True)
+        (folder / 'CURRENT').write_bytes(b'MANIFEST-000001\n')
+        origin = f'chrome-extension://{MOMENTUM}'
+        write_log(self.root / CHROME / 'Local Storage' / 'leveldb', [
+            (_local_storage_key(origin, 'login:data'), b'\x01{"name": "N", "token": "secret"'),
+            (_local_storage_key(origin, 'momentum-customization-1'), b'\x01["secret"]')])
+        records = {'syncedDb:focus': ([(3, True, 'f1', {'focus': 'F'}), (4, False, 'f1', None)], set())}
+        _headers, rows, _source, _log = self._run('chromiumMomentumEntries', records)
+        undecoded = 'Unknown (the value is not a JSON object; not shown)'
+        self.assertEqual([(r[3], r[8], r[10]) for r in rows], [
+            ('F', 'Earlier value', 'IndexedDB syncedDb:focus'),
+            ('', 'Deletion', 'IndexedDB syncedDb:focus'),
+            (undecoded, 'Current value', 'Local Storage'),
+            (undecoded, 'Current value', 'Local Storage'),
+        ])
+        self.assertNotIn('secret', repr(rows))
+
     def test_pickle_reader(self):
         self.assertEqual(act._pickle_strings(_file_info(0, '00\\00000001', 'htu.db-journal', 5)),  # pylint: disable=protected-access
                          (0, '00\\00000001', 'htu.db-journal'))

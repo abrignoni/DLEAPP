@@ -210,7 +210,7 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Browsers",
         "platforms": ("Windows", "macOS", "Linux"),
-        "notes": "Reads Momentum (id laookkfknpbbblfpciffpaejjkokdgca): its IndexedDB databases syncedDb:focus and syncedDb:tasks (object store data) with the vendored ccl_chromium_indexeddb reader, and three keys of its Local Storage (origin chrome-extension://laookkfknpbbblfpciffpaejjkokdgca) with the Local Storage reader in scripts/chromium: login:data (its name field), momentum-customization-1 (its displayname field) and siteBlockerSession:lastFocus (text). No published source was found for Momentum; the meanings are from the known data, where the name typed at Momentum's first screen was stored in login:data and momentum-customization-1, the main focus typed on the dashboard in syncedDb:focus (focus, forDate, createdDate) and in siteBlockerSession:lastFocus, and a task in syncedDb:tasks (title, dueDate, updateTime, completed, listId). Kind is Name, Focus or Task. Created is createdDate, milliseconds since 1970 UTC; on the known data it read 03:55:50, 24 seconds before the focus text was entered, so it is not the time the text was typed, and what sets it was not established; Updated is updateTime, an ISO time. For Date or Due Date is forDate or dueDate as stored. Task List ID names a list in syncedDb:tasksLists, which is not read (on the known data the list was Inbox). IndexedDB rows show each stored version and Local Storage rows every version still in the files: Current value, Earlier value or Deletion (or Unknown when a version of the key did not decode, not seen on the known data); Sequence is the LevelDB sequence number of the record. The deleted and archived flags of focus and task records are not shown; all were false on the known data. An Earlier value row with no Text is a version without the field or with an empty value. On the known data windows11_arm_chrome_ext_batch3_k1, k2 and k3_known_20261210 (Chrome 157.0.8103.51 on Windows 11, the extension installed from the Chrome Web Store, no account; k2 is k1 after Chrome's Delete browsing data with All time and the default boxes, k3 is k2 after the extension was removed through Manage Extensions): k1 gave 7 rows and k2 5; on k3 the IndexedDB folder was gone and the newest record of each Local Storage key was a deletion, while the earlier values were still in the same file, so the name and focus were readable after removal (6 rows); LevelDB compaction can remove such values, so they may not be present. Not read: weather:forecast (a forecast; where its location comes from was not traced), the token, user ids and queued requests (credentials and server traffic), and the other databases. Completed held false on every IndexedDB row. Created is filled only on rows of Kind Focus from IndexedDB. Created is blank on most rows. On k2 Record held Current value on every row. On k3 Created, Updated, For Date or Due Date, Completed and Task List ID had no value on any row and Store held Local Storage on every row, because only Local Storage values were left. Browser, Profile and User come from the path, as in the other Chromium artifacts. On the known data Browser, Profile and User each held one value on every row, since each capture holds one profile. Source File names the folder or file each row came from.",
+        "notes": "Reads Momentum (id laookkfknpbbblfpciffpaejjkokdgca): its IndexedDB databases syncedDb:focus and syncedDb:tasks (object store data) with the vendored ccl_chromium_indexeddb reader, and three keys of its Local Storage (origin chrome-extension://laookkfknpbbblfpciffpaejjkokdgca) with the Local Storage reader in scripts/chromium: login:data (its name field), momentum-customization-1 (its displayname field) and siteBlockerSession:lastFocus (text). A login:data or momentum-customization-1 value that is not a JSON object shows as Unknown (the value is not a JSON object; not shown), because such a value can hold other fields. No published source was found for Momentum; the meanings are from the known data, where the name typed at Momentum's first screen was stored in login:data and momentum-customization-1, the main focus typed on the dashboard in syncedDb:focus (focus, forDate, createdDate) and in siteBlockerSession:lastFocus, and a task in syncedDb:tasks (title, dueDate, updateTime, completed, listId). Kind is Name, Focus or Task. Created is createdDate, milliseconds since 1970 UTC; on the known data it read 03:55:50, 24 seconds before the focus text was entered, so it is not the time the text was typed, and what sets it was not established; Updated is updateTime, an ISO time. For Date or Due Date is forDate or dueDate as stored. Task List ID names a list in syncedDb:tasksLists, which is not read (on the known data the list was Inbox). IndexedDB rows show each stored version and Local Storage rows every version still in the files: Current value, Earlier value or Deletion (or Unknown when a version of the key did not decode, not seen on the known data); Sequence is the LevelDB sequence number of the record. The deleted and archived flags of focus and task records are not shown; all were false on the known data. An Earlier value row with no Text is a version without the field or with an empty value. On the known data windows11_arm_chrome_ext_batch3_k1, k2 and k3_known_20261210 (Chrome 157.0.8103.51 on Windows 11, the extension installed from the Chrome Web Store, no account; k2 is k1 after Chrome's Delete browsing data with All time and the default boxes, k3 is k2 after the extension was removed through Manage Extensions): k1 gave 7 rows and k2 5; on k3 the IndexedDB folder was gone and the newest record of each Local Storage key was a deletion, while the earlier values were still in the same file, so the name and focus were readable after removal (6 rows); LevelDB compaction can remove such values, so they may not be present. Not read: weather:forecast (a forecast; where its location comes from was not traced), the token, user ids and queued requests (credentials and server traffic), and the other databases. Completed held false on every IndexedDB row. Created is filled only on rows of Kind Focus from IndexedDB. Created is blank on most rows. On k2 Record held Current value on every row. On k3 Created, Updated, For Date or Due Date, Completed and Task List ID had no value on any row and Store held Local Storage on every row, because only Local Storage values were left. Browser, Profile and User come from the path, as in the other Chromium artifacts. On the known data Browser, Profile and User each held one value on every row, since each capture holds one profile. Source File names the folder or file each row came from.",
         "paths": (
             '*/AppData/Local/Google/Chrome/User Data/*/IndexedDB/chrome-extension_laookkfknpbbblfpciffpaejjkokdgca_0.indexeddb.leveldb/*',
             '*/Library/Application Support/Google/Chrome/*/IndexedDB/chrome-extension_laookkfknpbbblfpciffpaejjkokdgca_0.indexeddb.leveldb/*',
@@ -384,10 +384,13 @@ def _sandbox_file(origins_path, origin_identifier, name, label, relative):
             logfunc(f'{label}: {relative}: the {folder}/t/Paths record of {name} does not decode')
         return None
     parts = [part for part in info[1].replace('\\', '/').split('/') if part]
-    if not parts or any(part in ('.', '..') for part in parts):
+    if not parts or info[1][:1] in ('/', '\\') or any(part in ('.', '..') or ':' in part for part in parts):
         logfunc(f'{label}: {relative}: the data path of {name} is not a plain relative path')
         return None
     path = os.path.join(type_root, *parts)
+    if os.path.commonpath([os.path.realpath(type_root), os.path.realpath(path)]) != os.path.realpath(type_root):
+        logfunc(f'{label}: {relative}: the data path of {name} leaves the origin folder')
+        return None
     if not os.path.isfile(path):
         logfunc(f'{label}: {relative}: {name} is stored as {folder}/t/{"/".join(parts)}, which is not in the extraction')
         return None
@@ -412,6 +415,7 @@ def chromiumHistoryTrendsUnlimitedVisits(context):
             continue
         path, _stored_as = found
         relative = context.get_relative_path(path)
+        sources.append(path)
         db = open_sqlite_db_readonly(path)
         if db is None:
             logfunc(f'{label}: could not open {relative}')
@@ -426,7 +430,6 @@ def chromiumHistoryTrendsUnlimitedVisits(context):
             continue
         finally:
             db.close()
-        sources.append(path)
         for visit_time, url, title, host, transition, visit_date, hour, visit_id, url_id in rows:
             data_list.append((_float_ms(visit_time), _cell(url), _cell(title), _cell(host), _cell(transition),
                               _cell(visit_date), _cell(hour), _cell(visit_id), _cell(url_id))
@@ -512,7 +515,8 @@ def _tab_rows(windows):
     for window in windows if isinstance(windows, list) else ():
         if not isinstance(window, dict):
             continue
-        for tab in window.get('tabs') or window.get('links') or ():
+        tabs = window.get('tabs') or window.get('links')
+        for tab in tabs if isinstance(tabs, list) else ():
             if isinstance(tab, dict):
                 yield window, tab
 
@@ -566,6 +570,7 @@ def chromiumSessionBuddySaved(context):
     return data_headers, data_list, '\n'.join(sources)
 
 
+_UNDECODED = 'Unknown (the value is not a JSON object; not shown)'
 _MOMENTUM_ORIGIN = f'chrome-extension://{_MOMENTUM}'
 _MOMENTUM_KEYS = {'login:data': 'name', 'momentum-customization-1': 'displayname',
                   'siteBlockerSession:lastFocus': None}
@@ -604,7 +609,8 @@ def chromiumMomentumEntries(context):
                 newest_seq = versions[-1][0]
                 for seq, live, value in versions:
                     if not live:
-                        data_list.append(('', '', kind, '', '', '', '', _cell(key), 'Deletion', seq, '')
+                        data_list.append(('', '', kind, '', '', '', '', _cell(key), 'Deletion', seq,
+                                          f'IndexedDB {database}')
                                          + row_tail(store))
                         continue
                     if not isinstance(value, dict):
@@ -639,9 +645,9 @@ def chromiumMomentumEntries(context):
                 if field is not None:
                     try:
                         parsed = json.loads(text)
-                        shown = _cell(parsed.get(field)) if isinstance(parsed, dict) else text
+                        shown = _cell(parsed.get(field)) if isinstance(parsed, dict) else _UNDECODED
                     except ValueError:
-                        shown = text
+                        shown = _UNDECODED
                 data_list.append(('', '', kind, shown, '', '', '', key,
                                   'Current value' if seq == newest_seq else 'Earlier value', seq, 'Local Storage')
                                  + row_tail(store))
