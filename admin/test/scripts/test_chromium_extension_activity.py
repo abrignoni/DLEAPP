@@ -231,7 +231,7 @@ class ExtensionActivityTest(unittest.TestCase):
         self.assertEqual(len(rows), 300)
         self.assertEqual({r[4] for r in rows}, {'typed'})
         self.assertEqual(source.split('\n'), [str(database), str(journal)])
-        self.assertTrue(any('applied to a working copy' in line for line in log))
+        self.assertTrue(any('placed beside a working copy' in line for line in log))
         self.assertEqual((database.read_bytes(), journal.read_bytes()), before)
 
     def _live_journal_paths(self):
@@ -309,6 +309,14 @@ class ExtensionActivityTest(unittest.TestCase):
             _headers, rows, _source, log = self._run('chromiumHistoryTrendsUnlimitedVisits')
         self.assertEqual([r[1] for r in rows], ['http://b.test/'])
         self.assertTrue(any('could not read htu.db-journal' in line for line in log))
+
+    def test_history_trends_refuses_an_origin_folder_that_is_not_a_number(self):
+        for folder in ('C:', 'abc'):
+            write_log(self.root / CHROME / 'File System' / 'Origins', [
+                (b'ORIGIN:chrome-extension_' + HTU.encode() + b'_0', folder.encode())])
+            _headers, rows, _source, log = self._run('chromiumHistoryTrendsUnlimitedVisits')
+            self.assertEqual(rows, [], folder)
+            self.assertTrue(any('that is not a number' in line for line in log), folder)
 
     def test_browsec_stored_setting_that_is_not_an_object(self):
         write_log(self.root / CHROME / 'Local Extension Settings' / BROWSEC, [
