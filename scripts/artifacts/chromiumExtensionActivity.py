@@ -213,7 +213,7 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Browsers",
         "platforms": ("Windows", "macOS", "Linux"),
-        "notes": "Reads Momentum (id laookkfknpbbblfpciffpaejjkokdgca on the Chrome Web Store and jdoanlopeanabgejgmdncljhkdplcfed on the Microsoft Edge Add-ons store, the Edge id read from the Extensions folder of an Edge profile it was installed into from that store): its IndexedDB databases syncedDb:focus and syncedDb:tasks (object store data) with the vendored ccl_chromium_indexeddb reader, and three keys of its Local Storage (origin chrome-extension://laookkfknpbbblfpciffpaejjkokdgca, or chrome-extension://jdoanlopeanabgejgmdncljhkdplcfed for the Edge Add-ons install) with the Local Storage reader in scripts/chromium: login:data (its name field), momentum-customization-1 (its displayname field) and siteBlockerSession:lastFocus (text). A login:data or momentum-customization-1 value that is not a JSON object shows as Unknown (the value is not a JSON object; not shown), because such a value can hold other fields. No published source was found for Momentum; the meanings are from the known data, where the name typed at Momentum's first screen was stored in login:data and momentum-customization-1, the main focus typed on the dashboard in syncedDb:focus (focus, forDate, createdDate) and in siteBlockerSession:lastFocus, and a task in syncedDb:tasks (title, dueDate, updateTime, completed, listId). Kind is Name, Focus or Task. Created is createdDate, milliseconds since 1970 UTC; on the Chrome batch 3 known data it read 03:55:50, 24 seconds before the focus text was entered, and on the Edge known data about 21 seconds before, so it is not the time the text was typed, and what sets it was not established; Updated is updateTime, an ISO time. For Date or Due Date is forDate or dueDate as stored. Task List ID names a list in syncedDb:tasksLists, which is not read (on the known data the list was Inbox). IndexedDB rows show each stored version and Local Storage rows every version still in the files: Current value, Earlier value or Deletion (or Unknown when a version of the key did not decode or a version is not an object, not seen on the known data); Sequence is the LevelDB sequence number of the record. The deleted and archived flags of focus and task records are not shown; all were false on the known data. An Earlier value row with no Text is a version without the field or with an empty value. On the known data windows11_arm_chrome_ext_batch3_k1, k2 and k3_known_20261210 (Chrome 157.0.8103.51 on Windows 11, the extension installed from the Chrome Web Store, no account; k2 is k1 after Chrome's Delete browsing data with All time and the default boxes, k3 is k2 after the extension was removed through Manage Extensions): k1 gave 7 rows and k2 5; on k3 the IndexedDB folder was gone and the newest record of each Local Storage key was a deletion, while the earlier values were still in the same file, so the name and focus were readable after removal (6 rows); LevelDB compaction can remove such values, so they may not be present. Not read: weather:forecast (a forecast; where its location comes from was not traced), the token, user ids and queued requests (credentials and server traffic), and the other databases. Completed held false on every IndexedDB row that is not a Deletion. Created is filled only on rows of Kind Focus from IndexedDB. Created is blank on most rows. On the Chrome batch 3 k2, Record held Current value on every row. On k3 Created, Updated, For Date or Due Date, Completed and Task List ID had no value on any row and Store held Local Storage on every row, because only Local Storage values were left. Browser, Profile and User come from the path, as in the other Chromium artifacts. On the known data Browser, Profile and User each held one value on every row, since each capture holds one profile. Source File names the folder or file each row came from.",
+        "notes": "Reads Momentum (id laookkfknpbbblfpciffpaejjkokdgca on the Chrome Web Store and jdoanlopeanabgejgmdncljhkdplcfed on the Microsoft Edge Add-ons store, the Edge id read from the Extensions folder of an Edge profile it was installed into from that store): its IndexedDB databases syncedDb:focus and syncedDb:tasks (object store data) with the vendored ccl_chromium_indexeddb reader, and three keys of its Local Storage (origin chrome-extension://laookkfknpbbblfpciffpaejjkokdgca, or chrome-extension://jdoanlopeanabgejgmdncljhkdplcfed for the Edge Add-ons install) with the Local Storage reader in scripts/chromium: login:data (its name field), momentum-customization-1 (its displayname field) and siteBlockerSession:lastFocus (text). A login:data or momentum-customization-1 value that is not a JSON object shows as Unknown (the value is not a JSON object; not shown), because such a value can hold other fields. No published source was found for Momentum; the meanings are from the known data, where the name typed at Momentum's first screen was stored in login:data and momentum-customization-1, the main focus typed on the dashboard in syncedDb:focus (focus, forDate, createdDate) and in siteBlockerSession:lastFocus, and a task in syncedDb:tasks (title, dueDate, updateTime, completed, listId). Kind is Name, Focus or Task. Created is createdDate, milliseconds since 1970 UTC; on the Chrome batch 3 known data it read 03:55:50, 24 seconds before the focus text was entered, and on the Edge known data about 21 seconds before, so it is not the time the text was typed, and what sets it was not established; Updated is updateTime, an ISO time. For Date or Due Date is forDate or dueDate as stored. Task List ID names a list in syncedDb:tasksLists, which is not read (on the known data the list was Inbox). IndexedDB rows show each stored version and Local Storage rows every version still in the files: Current value, Earlier value or Deletion (or Unknown when a version of the key did not decode or a version is not an object, not seen on the known data); Sequence is the LevelDB sequence number of the record. The deleted and archived flags of focus and task records are not shown; all were false on the known data. An Earlier value row with no Text is a version without the field or with an empty value. On the known data windows11_arm_chrome_ext_batch3_k1, k2 and k3_known_20261210 (Chrome 157.0.8103.51 on Windows 11, the extension installed from the Chrome Web Store, no account; k2 is k1 after Chrome's Delete browsing data with All time and the default boxes, k3 is k2 after the extension was removed through Manage Extensions): k1 gave 7 rows and k2 5; on k3 the IndexedDB folder was gone and the newest record of each Local Storage key was a deletion, while the earlier values were still in the same file, so the name and focus were readable after removal (6 rows); LevelDB compaction can remove such values, so they may not be present. Not read: weather:forecast (a forecast; where its location comes from was not traced), the token, user ids and queued requests (credentials and server traffic), and the other databases. Completed held false on every IndexedDB row that is not a Deletion. Created is filled only on rows of Kind Focus from IndexedDB. Created is blank on most rows. On the Chrome batch 3 k2, Record held Current value on every row. On k3 Created, Updated, For Date or Due Date, Completed and Task List ID had no value on any row and Store held Local Storage on every row, because only Local Storage values were left. Extension ID is the id of the install a row came from (the IndexedDB folder's or the Local Storage origin's), which tells a Chrome Web Store install from an Edge Add-ons one when a profile holds both. Extension ID held one value on all rows of each known data capture, since none held both installs. Browser, Profile and User come from the path, as in the other Chromium artifacts. On the known data Browser, Profile and User each held one value on every row, since each capture holds one profile. Source File names the folder or file each row came from.",
         "paths": (
             '*/AppData/Local/Google/Chrome/User Data/*/IndexedDB/chrome-extension_laookkfknpbbblfpciffpaejjkokdgca_0.indexeddb.leveldb/*',
             '*/Library/Application Support/Google/Chrome/*/IndexedDB/chrome-extension_laookkfknpbbblfpciffpaejjkokdgca_0.indexeddb.leveldb/*',
@@ -656,7 +656,7 @@ _MOMENTUM_KEYS = {'login:data': 'name', 'momentum-customization-1': 'displayname
 
 
 def _momentum_local_storage(store, label):
-    """[(key, [(seq, live, text)])] of the Momentum Local Storage keys read, versions in sequence order.
+    """[(extension id, key, [(seq, live, text)])] of the Momentum Local Storage keys read, versions in sequence order.
 
     Versions are grouped per origin and key, so a profile holding both the Chrome Web Store and the Edge
     Add-ons install keeps each install's newest value apart.
@@ -670,8 +670,9 @@ def _momentum_local_storage(store, label):
     except Exception as ex:  # pylint: disable=broad-exception-caught
         logfunc(f'{label}: could not read {store.relative}: {type(ex).__name__}: {ex}')
         return None
-    return sorted(((key, sorted(set(v), key=lambda item: item[0])) for (_origin, key), v in keys.items()),
-                  key=lambda item: item[1][0][0])
+    return sorted(((origin[len('chrome-extension://'):], key, sorted(set(v), key=lambda item: item[0]))
+                   for (origin, key), v in keys.items()),
+                  key=lambda item: item[2][0][0])
 
 
 @artifact_processor
@@ -682,6 +683,7 @@ def chromiumMomentumEntries(context):
     folder = _indexeddb_folder((_MOMENTUM, _MOMENTUM_EDGE), 'Momentum IndexedDB')
     for store in profile_folders(context, folder, label):
         read_any = False
+        extension_id = store.name[len('IndexedDB/chrome-extension_'):-len('_0.indexeddb.leveldb')]
         for database, kind in (('syncedDb:focus', 'Focus'), ('syncedDb:tasks', 'Task')):
             read = _indexeddb_records(store, database, 'data', label)
             if read is None:
@@ -693,23 +695,23 @@ def chromiumMomentumEntries(context):
                 for seq, live, value in versions:
                     if not live:
                         data_list.append(('', '', kind, '', '', '', '', _cell(key), 'Deletion', seq,
-                                          f'IndexedDB {database}')
+                                          f'IndexedDB {database}', extension_id)
                                          + row_tail(store))
                         continue
                     if not isinstance(value, dict):
                         data_list.append(('', '', kind, '', '', '', '', _cell(key), _NOT_OBJECT, seq,
-                                          f'IndexedDB {database}') + row_tail(store))
+                                          f'IndexedDB {database}', extension_id) + row_tail(store))
                         continue
                     record = _record_label(seq, newest_seq, key in unsure)
                     if kind == 'Focus':
                         data_list.append((_ms_time(value.get('createdDate')), '', kind, _cell(value.get('focus')),
                                           _cell(value.get('forDate')), _cell(value.get('completed')), '',
-                                          _cell(key), record, seq, f'IndexedDB {database}') + row_tail(store))
+                                          _cell(key), record, seq, f'IndexedDB {database}', extension_id) + row_tail(store))
                     else:
                         data_list.append(('', _iso_time(value.get('updateTime')), kind, _cell(value.get('title')),
                                           _cell(value.get('dueDate')), _cell(value.get('completed')),
                                           _cell(value.get('listId')), _cell(key), record, seq,
-                                          f'IndexedDB {database}') + row_tail(store))
+                                          f'IndexedDB {database}', extension_id) + row_tail(store))
         if read_any:
             sources.append(store.path)
     for store in profile_folders(context, LOCAL_STORAGE, label):
@@ -717,13 +719,13 @@ def chromiumMomentumEntries(context):
         if not keys:
             continue
         sources.append(store.path)
-        for key, versions in keys:
+        for extension_id, key, versions in keys:
             newest_seq = versions[-1][0]
             field = _MOMENTUM_KEYS[key]
             kind = 'Focus' if field is None else 'Name'
             for seq, live, text in versions:
                 if not live:
-                    data_list.append(('', '', kind, '', '', '', '', key, 'Deletion', seq, 'Local Storage')
+                    data_list.append(('', '', kind, '', '', '', '', key, 'Deletion', seq, 'Local Storage', extension_id)
                                      + row_tail(store))
                     continue
                 shown = text
@@ -734,9 +736,9 @@ def chromiumMomentumEntries(context):
                     except ValueError:
                         shown = _UNDECODED
                 data_list.append(('', '', kind, shown, '', '', '', key,
-                                  'Current value' if seq == newest_seq else 'Earlier value', seq, 'Local Storage')
+                                  'Current value' if seq == newest_seq else 'Earlier value', seq, 'Local Storage', extension_id)
                                  + row_tail(store))
     data_headers = (('Created', 'datetime'), ('Updated', 'datetime'), 'Kind', 'Text', 'For Date or Due Date (as stored)',
-                    'Completed', 'Task List ID', 'Key', 'Record', ('Sequence', 'number'), 'Store', 'Browser',
-                    'Profile', 'User', 'Source File')
+                    'Completed', 'Task List ID', 'Key', 'Record', ('Sequence', 'number'), 'Store', 'Extension ID',
+                    'Browser', 'Profile', 'User', 'Source File')
     return data_headers, data_list, '\n'.join(sources)

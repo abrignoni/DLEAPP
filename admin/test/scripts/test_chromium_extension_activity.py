@@ -155,7 +155,8 @@ class ExtensionActivityTest(unittest.TestCase):
                                                         'createdDate': 1796874950877, 'completed': False})], set()),
                    'syncedDb:tasks': ([], set())}
         _headers, rows, _source, _log = self._run('chromiumMomentumEntries', records)
-        self.assertEqual([r[2:4] for r in rows], [('Focus', 'Focus text'), ('Name', 'Tester')])
+        self.assertEqual([r[2:4] + r[11:12] for r in rows],
+                         [('Focus', 'Focus text', edge_id), ('Name', 'Tester', edge_id)])
 
     def test_momentum_both_store_ids_keep_their_own_newest_value(self):
         chrome_origin = f'chrome-extension://{MOMENTUM}'
@@ -169,8 +170,10 @@ class ExtensionActivityTest(unittest.TestCase):
         (folder / 'CURRENT').write_bytes(b'MANIFEST-000001\n')
         records = {'syncedDb:focus': ([], set()), 'syncedDb:tasks': ([], set())}
         _headers, rows, _source, _log = self._run('chromiumMomentumEntries', records)
-        self.assertEqual(sorted((r[3], r[8]) for r in rows),
-                         [('Chrome store', 'Current value'), ('Edge store', 'Current value')])
+        self.assertEqual(_headers[11], 'Extension ID')
+        self.assertEqual(sorted((r[3], r[8], r[11]) for r in rows),
+                         [('Chrome store', 'Current value', MOMENTUM),
+                          ('Edge store', 'Current value', 'jdoanlopeanabgejgmdncljhkdplcfed')])
 
     def test_history_trends_deleted_child_and_missing_file(self):
         database = self._htu(CHROME, HTU, '000', [(1, 1, 'http://a.test/', '1796875000000')])
