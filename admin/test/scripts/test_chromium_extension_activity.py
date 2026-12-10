@@ -284,6 +284,32 @@ class ExtensionActivityTest(unittest.TestCase):
         short = struct.pack('<I', 12 + 4 + 12) + whole[4:]
         self.assertIsNone(act._pickle_strings(short))  # pylint: disable=protected-access
 
+    def test_history_trends_refuses_a_paths_record_for_another_file(self):
+        self._htu(CHROME, HTU, '000', [(1, 1, 'http://a.test/', '1796875000000')])
+        for parent, name in ((0, 'other.db'), (7, 'htu.db')):
+            write_log(self.root / CHROME / 'File System' / '000' / 't' / 'Paths', [
+                (b'CHILD_OF:0:htu.db', b'1'), (b'1', _file_info(parent, '00\\00000000', name))])
+            _headers, rows, _source, log = self._run('chromiumHistoryTrendsUnlimitedVisits')
+            self.assertEqual(rows, [], (parent, name))
+            self.assertTrue(any('describes another file' in line for line in log))
+
+    def test_history_trends_unreadable_journal_keeps_other_profiles(self):
+        self._htu(CHROME, HTU, '000', [(1, 1, 'http://a.test/', '1796875000000')])
+        self._htu(EDGE, HTU, '000', [(2, 1, 'http://b.test/', '1796875000000')])
+        journal = self.root / CHROME / 'File System' / '000' / 't' / '00' / '00000001'
+        journal.write_bytes(bytes.fromhex('d9d505f920a163d7') + b'\x00' * 504)
+        self._live_journal_paths()
+        real_open = open
+
+        def failing(file, *args, **kwargs):
+            if str(file) == str(journal):
+                raise PermissionError('denied')
+            return real_open(file, *args, **kwargs)
+        with mock.patch('builtins.open', failing):
+            _headers, rows, _source, log = self._run('chromiumHistoryTrendsUnlimitedVisits')
+        self.assertEqual([r[1] for r in rows], ['http://b.test/'])
+        self.assertTrue(any('could not read htu.db-journal' in line for line in log))
+
     def test_browsec_stored_setting_that_is_not_an_object(self):
         write_log(self.root / CHROME / 'Local Extension Settings' / BROWSEC, [
             (b'log', _j([])), (b'userPac', _j(['direct']))])

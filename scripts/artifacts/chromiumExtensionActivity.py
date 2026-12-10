@@ -389,6 +389,9 @@ def _sandbox_file(origins_path, origin_identifier, name, label, relative):
         if file_id:
             logfunc(f'{label}: {relative}: the {folder}/t/Paths record of {name} does not decode')
         return None
+    if info[0] != 0 or info[2] != name:
+        logfunc(f'{label}: {relative}: the {folder}/t/Paths record named for {name} describes another file')
+        return None
     parts = [part for part in info[1].replace('\\', '/').split('/') if part]
     if not parts or info[1][:1] in ('/', '\\') or any(part in ('.', '..') or ':' in part for part in parts):
         logfunc(f'{label}: {relative}: the data path of {name} is not a plain relative path')
@@ -470,8 +473,12 @@ def chromiumHistoryTrendsUnlimitedVisits(context):
             continue
         if journal is not None:
             sources.append(journal[0])
-            with open(journal[0], 'rb') as handle:
-                header = handle.read(28)
+            try:
+                with open(journal[0], 'rb') as handle:
+                    header = handle.read(28)
+            except OSError as ex:
+                logfunc(f'{label}: {relative}: could not read htu.db-journal: {type(ex).__name__}: {ex}')
+                continue
             if len(header) < 28 or header[:8] != _JOURNAL_MAGIC:
                 logfunc(f'{label}: {relative}: Paths names a live htu.db-journal without a journal header, so the '
                         'database was not read (its rows could include changes that were never committed)')
