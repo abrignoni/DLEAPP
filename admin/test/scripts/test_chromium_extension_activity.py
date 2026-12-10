@@ -203,6 +203,52 @@ class ExtensionActivityTest(unittest.TestCase):
         ])
         self.assertNotIn('secret', repr(rows))
 
+    def test_history_trends_applies_a_live_journal_to_a_working_copy(self):
+        database = self._htu(CHROME, HTU, '000', [(n, 1, 'http://a.test/', '1796875000000') for n in range(1, 301)])
+        journal = database.with_name('00000001')
+        snapshot = self.root / 'snapshot.db'
+        with contextlib.closing(sqlite3.connect(database, isolation_level=None)) as db:
+            db.execute('PRAGMA cache_size=1')
+            db.execute('BEGIN')
+            db.execute("UPDATE visits SET transition_type = 'uncommitted'")
+            for visit_id in range(301, 2000):
+                db.execute("INSERT INTO visits VALUES (?, 1, '1796875000000', '2026-12-09', 2026, 11, 9, 3, 22, ?)",
+                           (visit_id, 'y' * 100))
+            # Copy mid-transaction: the database file holds uncommitted pages, the journal the originals.
+            snapshot.write_bytes(database.read_bytes())
+            journal.write_bytes((database.parent / '00000000-journal').read_bytes())
+            db.execute('ROLLBACK')
+        database.write_bytes(snapshot.read_bytes())
+        snapshot.unlink()
+        with contextlib.closing(sqlite3.connect(f'file:{database}?immutable=1', uri=True)) as db:  # control
+            self.assertGreater(db.execute("SELECT count(*) FROM visits WHERE transition_type = 'uncommitted'")
+                               .fetchone()[0], 0)
+        write_log(self.root / CHROME / 'File System' / '000' / 't' / 'Paths', [
+            (b'CHILD_OF:0:htu.db', b'1'), (b'1', _file_info(0, '00\\00000000', 'htu.db')),
+            (b'CHILD_OF:0:htu.db-journal', b'2'), (b'2', _file_info(0, '00\\00000001', 'htu.db-journal'))])
+        before = (database.read_bytes(), journal.read_bytes())
+        _headers, rows, source, log = self._run('chromiumHistoryTrendsUnlimitedVisits')
+        self.assertEqual(len(rows), 300)
+        self.assertEqual({r[4] for r in rows}, {'typed'})
+        self.assertEqual(source.split('\n'), [str(database), str(journal)])
+        self.assertTrue(any('applied to a working copy' in line for line in log))
+        self.assertEqual((database.read_bytes(), journal.read_bytes()), before)
+
+    def test_versions_that_are_not_objects_show_as_unknown(self):
+        for extension_id in (SESSION_BUDDY, MOMENTUM):
+            folder = self.root / CHROME / 'IndexedDB' / f'chrome-extension_{extension_id}_0.indexeddb.leveldb'
+            folder.mkdir(parents=True)
+            (folder / 'CURRENT').write_bytes(b'MANIFEST-000001\n')
+        records = {'nxsCollections': ([(1, True, 'c1', {'title': 'T'}), (2, True, 'c1', 'text')], set()),
+                   'syncedDb:focus': ([(3, True, 'f1', {'focus': 'F'}), (4, True, 'f1', ['x'])], set())}
+        _headers, rows, _source, _log = self._run('chromiumSessionBuddySaved', records)
+        self.assertEqual([(r[9], r[10], r[11]) for r in rows],
+                         [('c1', 'Earlier value', 1), ('c1', 'Unknown (this version is not an object)', 2)])
+        _headers, rows, _source, _log = self._run('chromiumMomentumEntries', records)
+        self.assertEqual([(r[7], r[8], r[9], r[10]) for r in rows], [
+            ('f1', 'Earlier value', 3, 'IndexedDB syncedDb:focus'),
+            ('f1', 'Unknown (this version is not an object)', 4, 'IndexedDB syncedDb:focus')])
+
     def test_pickle_reader(self):
         self.assertEqual(act._pickle_strings(_file_info(0, '00\\00000001', 'htu.db-journal', 5)),  # pylint: disable=protected-access
                          (0, '00\\00000001', 'htu.db-journal'))
