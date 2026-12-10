@@ -248,7 +248,7 @@ class ExtensionActivityTest(unittest.TestCase):
 
     def test_history_trends_copy_failure_leaves_no_working_copy(self):
         database = self._htu(CHROME, HTU, '000', [(1, 1, 'http://a.test/', '1796875000000')])
-        database.with_name('00000001').write_bytes(b'')
+        database.with_name('00000001').write_bytes(bytes.fromhex('d9d505f920a163d7') + b'\x00' * 504)
         self._live_journal_paths()
         made = []
         real = tempfile.TemporaryDirectory
@@ -264,6 +264,25 @@ class ExtensionActivityTest(unittest.TestCase):
         self.assertTrue(any('disk full' in line for line in log))
         self.assertEqual(len(made), 1)
         self.assertFalse(pathlib.Path(made[0]).exists())
+
+    def test_history_trends_skips_a_live_journal_without_a_header(self):
+        database = self._htu(CHROME, HTU, '000', [(1, 1, 'http://a.test/', '1796875000000')])
+        for content in (b'', b'\x00' * 512):
+            database.with_name('00000001').write_bytes(content)
+            self._live_journal_paths()
+            _headers, rows, _source, log = self._run('chromiumHistoryTrendsUnlimitedVisits')
+            self.assertEqual(rows, [], content[:4])
+            self.assertTrue(any('without a journal header' in line for line in log))
+
+    def test_pickle_reader_requires_the_whole_record(self):
+        whole = _file_info(0, '00\\00000000', 'htu.db', 5)
+        self.assertEqual(act._pickle_strings(whole), (0, '00\\00000000', 'htu.db'))  # pylint: disable=protected-access
+        # Without its trailing time.
+        cut = struct.pack('<I', len(whole) - 12) + whole[4:-8]
+        self.assertIsNone(act._pickle_strings(cut))  # pylint: disable=protected-access
+        # A declared payload that ends before the name, with the name's bytes after it.
+        short = struct.pack('<I', 12 + 4 + 12) + whole[4:]
+        self.assertIsNone(act._pickle_strings(short))  # pylint: disable=protected-access
 
     def test_browsec_stored_setting_that_is_not_an_object(self):
         write_log(self.root / CHROME / 'Local Extension Settings' / BROWSEC, [
