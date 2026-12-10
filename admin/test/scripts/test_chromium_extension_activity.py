@@ -234,6 +234,44 @@ class ExtensionActivityTest(unittest.TestCase):
         self.assertTrue(any('applied to a working copy' in line for line in log))
         self.assertEqual((database.read_bytes(), journal.read_bytes()), before)
 
+    def _live_journal_paths(self):
+        write_log(self.root / CHROME / 'File System' / '000' / 't' / 'Paths', [
+            (b'CHILD_OF:0:htu.db', b'1'), (b'1', _file_info(0, '00\\00000000', 'htu.db')),
+            (b'CHILD_OF:0:htu.db-journal', b'2'), (b'2', _file_info(0, '00\\00000001', 'htu.db-journal'))])
+
+    def test_history_trends_skips_a_database_whose_live_journal_is_missing(self):
+        self._htu(CHROME, HTU, '000', [(1, 1, 'http://a.test/', '1796875000000')])
+        self._live_journal_paths()
+        _headers, rows, _source, log = self._run('chromiumHistoryTrendsUnlimitedVisits')
+        self.assertEqual(rows, [])
+        self.assertTrue(any('could not be read, so the database was not read' in line for line in log))
+
+    def test_history_trends_copy_failure_leaves_no_working_copy(self):
+        database = self._htu(CHROME, HTU, '000', [(1, 1, 'http://a.test/', '1796875000000')])
+        database.with_name('00000001').write_bytes(b'')
+        self._live_journal_paths()
+        made = []
+        real = tempfile.TemporaryDirectory
+
+        def tracked(*args, **kwargs):
+            folder = real(*args, **kwargs)
+            made.append(folder.name)
+            return folder
+        with mock.patch.object(act.tempfile, 'TemporaryDirectory', tracked), \
+                mock.patch.object(act.shutil, 'copyfile', side_effect=OSError('disk full')):
+            _headers, rows, _source, log = self._run('chromiumHistoryTrendsUnlimitedVisits')
+        self.assertEqual(rows, [])
+        self.assertTrue(any('disk full' in line for line in log))
+        self.assertEqual(len(made), 1)
+        self.assertFalse(pathlib.Path(made[0]).exists())
+
+    def test_browsec_stored_setting_that_is_not_an_object(self):
+        write_log(self.root / CHROME / 'Local Extension Settings' / BROWSEC, [
+            (b'log', _j([])), (b'userPac', _j(['direct']))])
+        _headers, rows, _source, _log = self._run('chromiumBrowsecVpnSettings')
+        self.assertEqual([r[1:4] + (r[8], r[9]) for r in rows],
+                         [('Stored setting (userPac)', '', '', 'Unknown (this version is not an object)', 2)])
+
     def test_versions_that_are_not_objects_show_as_unknown(self):
         for extension_id in (SESSION_BUDDY, MOMENTUM):
             folder = self.root / CHROME / 'IndexedDB' / f'chrome-extension_{extension_id}_0.indexeddb.leveldb'

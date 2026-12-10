@@ -8,7 +8,7 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Browsers",
         "platforms": ("Windows", "macOS", "Linux"),
-        "notes": "Reads htu.db, the SQLite database of History Trends Unlimited (id pnmchffiealhkdloeffcdnbgdnedheme). The 1.8.9 build opens it with SQLite's WebAssembly build on the vfs opfs (js/worker.js lines 36-40; the name is from js/utils.js line 534), and Chromium keeps that storage in the profile's File System folder. File System/Origins, a LevelDB, maps ORIGIN:chrome-extension_<id>_0 to a folder (https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/storage/browser/file_system/sandbox_origin_database.cc#L30-L57); that folder's t/Paths LevelDB maps CHILD_OF:0:htu.db to a file id, whose record is a pickle of the parent id, the data path, the name and a time (https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/storage/browser/file_system/sandbox_directory_database.cc#L37-L53, https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/storage/browser/file_system/sandbox_directory_database.cc#L72-L75), and the data path is joined to the folder t (https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/storage/browser/file_system/obfuscated_file_util.cc#L1278-L1285; t is the temporary type, https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/storage/browser/file_system/sandbox_file_system_backend_delegate.cc#L49-L50). Both LevelDB files are read with the reader in scripts/vendor/ccl and the database is opened read-only; Source File names the file as stored (on the known data File System/000/t/00/00000000). A journal is a separate Paths entry, htu.db-journal, stored as its own numbered file; on k1 and k2 its newest Paths record was a deletion and the folder held only the database file, and a journal left in place (a newest Paths record that is live) is applied to a working copy of the database, so the rows are the committed state; this was not exercised on the known data. One row per row of the visits table, with its row in urls. The 1.8.9 build copies visits newer than its last copy from chrome.history.search and getVisits (js/historyWorker.js lines 95-110), skipping a visit that follows the previous visit to the same URL within the extension's ignore setting (lines 105-106 and 124-131), and deletes visits only through its own commands (js/worker.js deleteVisits, deleteAllSearchResults and deleteDatabase, dispatched at lines 56-65); no file of that build registers a listener for the browser's history removal (onVisitRemoved). Visit Time is visit_time, the visitTime Chrome gave, milliseconds since 1970 UTC stored as text (js/worker.js lines 204-212). Visit Date and Hour are the date and hour in the local time of the computer the extension ran on, as stored (js/worker.js lines 204-212, js/utils.js lines 101-109); the stored year, month, month_day and week_day (JavaScript getMonth, 0 for January, and getDay, 0 for Sunday) and the urls column root_domain are not shown. Transition is the transition Chrome gave, as stored. On the known data windows11_arm_chrome_ext_batch3_k1, k2 and k3_known_20261210 (Chrome 157.0.8103.51 on Windows 11, the extension installed from the Chrome Web Store, no account; k2 is k1 after Chrome's Delete browsing data with All time and the default boxes, k3 is k2 after the extension was removed through Manage Extensions): k1 gave 38 rows, while the browser's own History held 55 visits, so the extension's copy is not a full copy; k2 gave 41 rows while the browser's own History held 0 urls and 0 visits (after the reopen the extension copied three more visits, two from before the browser was closed and the reopen visit, before the clear ran, and every k1 row was still there); k3 gave 0 rows: removal deleted the origin's folder, and the newest File System/Origins record for the origin was a deletion, with the earlier record naming the folder still in the log. The VM's clock ran about 50 minutes slow until the extensions were installed, so the first visits read 02:58 UTC; the extension stores the time Chrome gave. Host held the test sites, example.com, the Chrome Web Store, sites the extensions opened and the extensions' own ids. Visit Date held 2026-12-09 on every row. Not read: search_urls (a full-text index of url and title) and a database in a persistent (p) folder, which no capture held. Browser, Profile and User come from the path, as in the other Chromium artifacts. On the known data Browser, Profile and User each held one value on every row, since each capture holds one profile. Source File names the folder or file each row came from.",
+        "notes": "Reads htu.db, the SQLite database of History Trends Unlimited (id pnmchffiealhkdloeffcdnbgdnedheme). The 1.8.9 build opens it with SQLite's WebAssembly build on the vfs opfs (js/worker.js lines 36-40; the name is from js/utils.js line 534), and Chromium keeps that storage in the profile's File System folder. File System/Origins, a LevelDB, maps ORIGIN:chrome-extension_<id>_0 to a folder (https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/storage/browser/file_system/sandbox_origin_database.cc#L30-L57); that folder's t/Paths LevelDB maps CHILD_OF:0:htu.db to a file id, whose record is a pickle of the parent id, the data path, the name and a time (https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/storage/browser/file_system/sandbox_directory_database.cc#L37-L53, https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/storage/browser/file_system/sandbox_directory_database.cc#L72-L75), and the data path is joined to the folder t (https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/storage/browser/file_system/obfuscated_file_util.cc#L1278-L1285; t is the temporary type, https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/storage/browser/file_system/sandbox_file_system_backend_delegate.cc#L49-L50). Both LevelDB files are read with the reader in scripts/vendor/ccl and the database is opened read-only; Source File names the file as stored (on the known data File System/000/t/00/00000000). A journal is a separate Paths entry, htu.db-journal, stored as its own numbered file; on k1 and k2 its newest Paths record was a deletion and the folder held only the database file, and a journal left in place (a newest Paths record that is live) is applied to a working copy of the database, so the rows are the committed state; when a live journal entry cannot be read the database is not read and the log says so. Neither case was exercised on the known data. One row per row of the visits table, with its row in urls. The 1.8.9 build copies visits newer than its last copy from chrome.history.search and getVisits (js/historyWorker.js lines 95-110), skipping a visit that follows the previous visit to the same URL within the extension's ignore setting (lines 105-106 and 124-131), and deletes visits only through its own commands (js/worker.js deleteVisits, deleteAllSearchResults and deleteDatabase, dispatched at lines 56-65); no file of that build registers a listener for the browser's history removal (onVisitRemoved). Visit Time is visit_time, the visitTime Chrome gave, milliseconds since 1970 UTC stored as text (js/worker.js lines 204-212). Visit Date and Hour are the date and hour in the local time of the computer the extension ran on, as stored (js/worker.js lines 204-212, js/utils.js lines 101-109); the stored year, month, month_day and week_day (JavaScript getMonth, 0 for January, and getDay, 0 for Sunday) and the urls column root_domain are not shown. Transition is the transition Chrome gave, as stored. On the known data windows11_arm_chrome_ext_batch3_k1, k2 and k3_known_20261210 (Chrome 157.0.8103.51 on Windows 11, the extension installed from the Chrome Web Store, no account; k2 is k1 after Chrome's Delete browsing data with All time and the default boxes, k3 is k2 after the extension was removed through Manage Extensions): k1 gave 38 rows, while the browser's own History held 55 visits, so the extension's copy is not a full copy; k2 gave 41 rows while the browser's own History held 0 urls and 0 visits (after the reopen the extension copied three more visits, two from before the browser was closed and the reopen visit, before the clear ran, and every k1 row was still there); k3 gave 0 rows: removal deleted the origin's folder, and the newest File System/Origins record for the origin was a deletion, with the earlier record naming the folder still in the log. The VM's clock ran about 50 minutes slow until the extensions were installed, so the first visits read 02:58 UTC; the extension stores the time Chrome gave. Host held the test sites, example.com, the Chrome Web Store, sites the extensions opened and the extensions' own ids. Visit Date held 2026-12-09 on every row. Not read: search_urls (a full-text index of url and title) and a database in a persistent (p) folder, which no capture held. Browser, Profile and User come from the path, as in the other Chromium artifacts. On the known data Browser, Profile and User each held one value on every row, since each capture holds one profile. Source File names the folder or file each row came from.",
         "paths": (
             '*/AppData/Local/Google/Chrome/User Data/*/File System/Origins/*',
             '*/Library/Application Support/Google/Chrome/*/File System/Origins/*',
@@ -90,7 +90,7 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Browsers",
         "platforms": ("Windows", "macOS", "Linux"),
-        "notes": "Reads the Local Extension Settings folder of Browsec VPN (id omghfjlpggmjjaagoclmmobgdodcjboh) with the LevelDB reader in scripts/vendor/ccl. No published source was found for Browsec; the meanings are from background.js of the 4.1.2 build. Rows come from the newest value of two keys. log is the extension's own log, a list of entries with record (the logged values joined with ', ', objects as JSON) and timestamp (JavaScript getTime, milliseconds since 1970 UTC); the extension keeps at most 1,000 entries, drops the oldest past 4,000,000 bytes and writes the list to storage about once a minute, so the rows are the entries kept and the newest entries before an exit can be missing. Two kinds of entry are shown: '[User PAC: set] Store: PAC' and '[User PAC: update] Store: PAC', written when the settings object userPac is replaced or updated and carrying the whole object after the change (no update entry was on the known data), and '[connectionCheck] result', written after the extension requests a check URL with the proxy on; its domain is the first server listed for the active country (background.js). Mode is userPac.mode as stored, the recorded proxy or direct setting (switching the VPN on with a country writes proxy, switching it off writes direct); a row is any settings change, such as a site rule added, so a row is not always a switch, Country is userPac.country, and Site Rules lists each entry of userPac.filters as its value (a domain on the known data), with proxy or direct and its country. Checked Server and Check Success are the domain and success fields of a result entry. One more row per folder shows the newest stored value of userPac itself (Source Stored setting (userPac)), which has no time. Stored Text is the record field of a log entry as stored, or the userPac value written again as JSON with sorted keys, or Deletion when the key's newest record is a deletion. Sequence is the LevelDB sequence number of the record the row came from; every log row carries the one sequence of the log key. The other log entries (timings, analytics events, server lists, and the extension's own action entries for setCountry, siteFilters add and disable) are not shown, and the other keys are not read (among them server lists, counters, an analytics client id, an install fingerprint, userLocation and account). On the known data windows11_arm_chrome_ext_batch3_k1, k2 and k3_known_20261210 (Chrome 157.0.8103.51 on Windows 11, the extension installed from the Chrome Web Store, no account; k2 is k1 after Chrome's Delete browsing data with All time and the default boxes, k3 is k2 after the extension was removed through Manage Extensions), with the VPN switched on, its country changed, a rule added for example.com and the VPN switched off from the popup: k1 and k2 each gave 7 rows, Mode proxy with Country lt at 03:58:48 (the country the extension offered), nl at 03:59:02, the example.com rule (proxy, lt) at 03:59:37 and Mode direct at 03:59:43, within 10 seconds of the approximate click times in the run record, plus two connection results and the stored setting; k3 gave 0 rows, because removal deleted the folder. Browser, Profile and User come from the path, as in the other Chromium artifacts. On the known data Browser, Profile and User each held one value on every row, since each capture holds one profile. Source File names the folder or file each row came from.",
+        "notes": "Reads the Local Extension Settings folder of Browsec VPN (id omghfjlpggmjjaagoclmmobgdodcjboh) with the LevelDB reader in scripts/vendor/ccl. No published source was found for Browsec; the meanings are from background.js of the 4.1.2 build. Rows come from the newest value of two keys. log is the extension's own log, a list of entries with record (the logged values joined with ', ', objects as JSON) and timestamp (JavaScript getTime, milliseconds since 1970 UTC); the extension keeps at most 1,000 entries, drops the oldest past 4,000,000 bytes and writes the list to storage about once a minute, so the rows are the entries kept and the newest entries before an exit can be missing. Two kinds of entry are shown: '[User PAC: set] Store: PAC' and '[User PAC: update] Store: PAC', written when the settings object userPac is replaced or updated and carrying the whole object after the change (no update entry was on the known data), and '[connectionCheck] result', written after the extension requests a check URL with the proxy on; its domain is the first server listed for the active country (background.js). Mode is userPac.mode as stored, the recorded proxy or direct setting (switching the VPN on with a country writes proxy, switching it off writes direct); a row is any settings change, such as a site rule added, so a row is not always a switch, Country is userPac.country, and Site Rules lists each entry of userPac.filters as its value (a domain on the known data), with proxy or direct and its country. Checked Server and Check Success are the domain and success fields of a result entry. One more row per folder shows the newest stored value of userPac itself (Source Stored setting (userPac)), which has no time. Stored Text is the record field of a log entry as stored, or the userPac value written again as JSON with sorted keys, or Deletion when the key's newest record is a deletion, or Unknown (this version is not an object) when it is not a JSON object. Sequence is the LevelDB sequence number of the record the row came from; every log row carries the one sequence of the log key. The other log entries (timings, analytics events, server lists, and the extension's own action entries for setCountry, siteFilters add and disable) are not shown, and the other keys are not read (among them server lists, counters, an analytics client id, an install fingerprint, userLocation and account). On the known data windows11_arm_chrome_ext_batch3_k1, k2 and k3_known_20261210 (Chrome 157.0.8103.51 on Windows 11, the extension installed from the Chrome Web Store, no account; k2 is k1 after Chrome's Delete browsing data with All time and the default boxes, k3 is k2 after the extension was removed through Manage Extensions), with the VPN switched on, its country changed, a rule added for example.com and the VPN switched off from the popup: k1 and k2 each gave 7 rows, Mode proxy with Country lt at 03:58:48 (the country the extension offered), nl at 03:59:02, the example.com rule (proxy, lt) at 03:59:37 and Mode direct at 03:59:43, within 10 seconds of the approximate click times in the run record, plus two connection results and the stored setting; k3 gave 0 rows, because removal deleted the folder. Browser, Profile and User come from the path, as in the other Chromium artifacts. On the known data Browser, Profile and User each held one value on every row, since each capture holds one profile. Source File names the folder or file each row came from.",
         "paths": (
             '*/AppData/Local/Google/Chrome/User Data/*/Local Extension Settings/omghfjlpggmjjaagoclmmobgdodcjboh/*',
             '*/Library/Application Support/Google/Chrome/*/Local Extension Settings/omghfjlpggmjjaagoclmmobgdodcjboh/*',
@@ -406,6 +406,45 @@ def _float_ms(value):
         return ''
 
 
+_HTU_QUERY = ('SELECT v.visit_time, u.url, u.title, u.host, v.transition_type, v.visit_date, v.hour, '
+              'v.visitid, v.urlid FROM visits v LEFT JOIN urls u ON u.urlid = v.urlid '
+              'ORDER BY CAST(v.visit_time AS REAL), v.visitid')
+
+
+def _has_live_child(origins_path, origin_identifier, name):
+    """Whether the origin's temporary file system Paths has a live entry for `name` at its root."""
+    try:
+        folder = _newest_live(origins_path).get(b'ORIGIN:' + origin_identifier.encode())
+        if not folder:
+            return False
+        paths_db = os.path.join(os.path.dirname(origins_path), folder.decode('utf-8', 'replace'), 't', 'Paths')
+        return os.path.isdir(paths_db) and b'CHILD_OF:0:' + name.encode() in _newest_live(paths_db)
+    except Exception:  # pylint: disable=broad-exception-caught
+        return False
+
+
+def _htu_rows(path, journal):
+    """Visit rows of htu.db. The journal is a separate numbered file, so SQLite cannot find it beside the
+    database: with one, both are copied into a temporary folder, where opening rolls the journal back to
+    the last committed state."""
+    if journal is None:
+        db = open_sqlite_db_readonly(path)
+        if db is None:
+            raise sqlite3.OperationalError('could not open the database')
+        try:
+            return db.execute(_HTU_QUERY).fetchall()
+        finally:
+            db.close()
+    with tempfile.TemporaryDirectory(prefix='htu_') as work:
+        shutil.copyfile(path, os.path.join(work, 'htu.db'))
+        shutil.copyfile(journal, os.path.join(work, 'htu.db-journal'))
+        db = sqlite3.connect(os.path.join(work, 'htu.db'))
+        try:
+            return db.execute(_HTU_QUERY).fetchall()
+        finally:
+            db.close()
+
+
 @artifact_processor
 def chromiumHistoryTrendsUnlimitedVisits(context):
     label = 'History Trends Unlimited Visits'
@@ -418,40 +457,21 @@ def chromiumHistoryTrendsUnlimitedVisits(context):
         path, _stored_as = found
         relative = context.get_relative_path(path)
         sources.append(path)
-        journal = _sandbox_file(store.path, f'chrome-extension_{_HISTORY_TRENDS}_0', 'htu.db-journal', label,
-                                store.relative)
-        work = None
+        origin = f'chrome-extension_{_HISTORY_TRENDS}_0'
+        journal = _sandbox_file(store.path, origin, 'htu.db-journal', label, store.relative)
+        if journal is None and _has_live_child(store.path, origin, 'htu.db-journal'):
+            logfunc(f'{label}: {relative}: Paths names a live htu.db-journal that could not be read, so the database '
+                    'was not read (its rows could include changes that were never committed)')
+            continue
         if journal is not None:
-            # The journal is a separate numbered file, so SQLite cannot find it beside the database. Pair them
-            # in a working copy, where opening rolls the journal back to the last committed state.
             sources.append(journal[0])
-            work = tempfile.mkdtemp(prefix='htu_')
-            shutil.copyfile(path, os.path.join(work, 'htu.db'))
-            shutil.copyfile(journal[0], os.path.join(work, 'htu.db-journal'))
-            logfunc(f'{label}: {relative}: a live htu.db-journal was applied to a working copy')
-            try:
-                db = sqlite3.connect(os.path.join(work, 'htu.db'))
-            except sqlite3.Error:
-                db = None
-        else:
-            db = open_sqlite_db_readonly(path)
-        if db is None:
-            logfunc(f'{label}: could not open {relative}')
-            if work:
-                shutil.rmtree(work, ignore_errors=True)
-            continue
         try:
-            rows = db.execute(
-                'SELECT v.visit_time, u.url, u.title, u.host, v.transition_type, v.visit_date, v.hour, '
-                'v.visitid, v.urlid FROM visits v LEFT JOIN urls u ON u.urlid = v.urlid '
-                'ORDER BY CAST(v.visit_time AS REAL), v.visitid').fetchall()
-        except sqlite3.Error as ex:
-            logfunc(f'{label}: {relative}: {ex}')
+            rows = _htu_rows(path, journal[0] if journal else None)
+        except (sqlite3.Error, OSError) as ex:
+            logfunc(f'{label}: {relative}: {type(ex).__name__}: {ex}')
             continue
-        finally:
-            db.close()
-            if work:
-                shutil.rmtree(work, ignore_errors=True)
+        if journal is not None:
+            logfunc(f'{label}: {relative}: a live htu.db-journal was applied to a working copy')
         for visit_time, url, title, host, transition, visit_date, hour, visit_id, url_id in rows:
             data_list.append((_float_ms(visit_time), _cell(url), _cell(title), _cell(host), _cell(transition),
                               _cell(visit_date), _cell(hour), _cell(visit_id), _cell(url_id))
@@ -524,9 +544,9 @@ def chromiumBrowsecVpnSettings(context):
             if live and isinstance(pac, dict):
                 data_list.append(('', 'Stored setting (userPac)', '') + _pac_columns(pac)
                                  + ('', '', _same(pac), seq) + row_tail(store))
-            elif live is False:
-                data_list.append(('', 'Stored setting (userPac)', '', '', '', '', '', '', 'Deletion', seq)
-                                 + row_tail(store))
+            else:
+                data_list.append(('', 'Stored setting (userPac)', '', '', '', '', '', '',
+                                  'Deletion' if live is False else _NOT_OBJECT, seq) + row_tail(store))
     data_headers = (('Time', 'datetime'), 'Source', 'Log Message', 'Mode', 'Country', 'Site Rules',
                     'Checked Server', 'Check Success', 'Stored Text', ('Sequence', 'number'), 'Browser', 'Profile',
                     'User', 'Source File')
