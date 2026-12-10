@@ -124,7 +124,7 @@ class ExtensionActivityTest(unittest.TestCase):
                   [(9, 9, 'http://decoy.test/', '1796875300000')])
         headers, rows, source, _log = self._run('chromiumHistoryTrendsUnlimitedVisits')
         self.assertEqual(headers[:5], (('Visit Time', 'datetime'), 'URL', 'Title', 'Host', 'Transition'))
-        self.assertEqual([(r[0], r[1], r[7], r[9]) for r in rows], [
+        self.assertEqual([(r[0], r[1], r[7], r[10]) for r in rows], [
             (_when(2026, 12, 10, 3, 56, 40), 'http://a.test/', 2, 'Google Chrome'),
             (_when(2026, 12, 10, 3, 58, 12, 70088), 'http://a.test/', 1, 'Google Chrome'),
             (_when(2026, 12, 10, 3, 58, 20, 500), 'http://b.test/x', 3, 'Google Chrome'),
@@ -140,7 +140,9 @@ class ExtensionActivityTest(unittest.TestCase):
         # The Edge Add-ons install has its own id, so its origin differs from the Chrome Web Store one.
         self._htu(EDGE, 'ogampaomnmakdknlakdpbimlbjmphpei', '001', [(5, 3, 'http://e.test/', '1796875200000')])
         _headers, rows, source, _log = self._run('chromiumHistoryTrendsUnlimitedVisits')
-        self.assertEqual([(r[1], r[7], r[9]) for r in rows], [('http://e.test/', 5, 'Microsoft Edge')])
+        self.assertEqual(_headers[9], 'Extension ID')
+        self.assertEqual([(r[1], r[7], r[9], r[10]) for r in rows],
+                         [('http://e.test/', 5, 'ogampaomnmakdknlakdpbimlbjmphpei', 'Microsoft Edge')])
         self.assertEqual(len(source.split('\n')), 1)
 
     def test_momentum_edge_store_id(self):
