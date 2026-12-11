@@ -19,8 +19,8 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 
 | Used by | Name | Signature | First docstring line |
 | ---: | --- | --- | --- |
-| 439 | `artifact_processor` | `artifact_processor(func)` | (no docstring) |
-| 365 | `logfunc` | `logfunc(message='')` | (no docstring) |
+| 440 | `artifact_processor` | `artifact_processor(func)` | (no docstring) |
+| 366 | `logfunc` | `logfunc(message='')` | (no docstring) |
 | 44 | `open_sqlite_db_readonly` | `open_sqlite_db_readonly(path)` | Opens a sqlite db in read-only mode, so original db (and -wal/journal are intact) |
 | 34 | `get_sqlite_db_records` | `get_sqlite_db_records(path, query, attach_query=None)` | Run a query and return all its rows as a list, [] when it fails. |
 | 28 | `does_table_exist_in_db` | `does_table_exist_in_db(path, table_name)` | Checks if a table with specified name exists in an sqlite db |
@@ -124,15 +124,15 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | Used by | Name | Signature | First docstring line |
 | ---: | --- | --- | --- |
 | 62 | `read_event_records` | `read_event_records(context, file_name, label, event_ids=None, provider=None)` | Read every copy of one event log in files_found. |
-| 5 | class `FastRenderer` | `FastRenderer()` | Render records to the XML python-evtx's Record.xml() returns, rendering each template once per chunk. |
+| 6 | class `FastRenderer` | `FastRenderer()` | Render records to the XML python-evtx's Record.xml() returns, rendering each template once per chunk. |
 | | `FastRenderer.xml` | `xml(self, record)` | The XML Record.xml() returns for this record; raises when Record.xml() raises. |
 | | `FastRenderer.event_fields` | `event_fields(self, record)` | (Event ID, Provider name) as the parsed record would give them; None for either one not read. |
+| 5 | `classic_strings` | `classic_strings(values)` | Split classic insertion strings rendered as &lt;string&gt; pieces; keep others. |
 | 5 | `hex_status` | `hex_status(value)` | Render a stored unsigned status number as '0x........ (decimal)'. |
 | 5 | `log_records` | `log_records(log, label='', relative_source='', stale_header=True)` | Every record of an open python-evtx log, with the chunks a dirty header does not count. |
 | 5 | `utc_from_system_time` | `utc_from_system_time(value)` | Return an aware UTC datetime for an EVTX SystemTime rendering, or ''. |
-| 4 | `classic_strings` | `classic_strings(values)` | Split classic insertion strings rendered as &lt;string&gt; pieces; keep others. |
 | 2 | class `EventRecordStream` | `EventRecordStream(context, file_name, label, event_ids=None, provider=None, stale_header=True)` | Stream the parsed records of every copy of one event log, one at a time. |
-| 0 | class `EventRecord` | `EventRecord(root, source='')` | The System fields and the event data of one parsed record. |
+| 1 | class `EventRecord` | `EventRecord(root, source='')` | The System fields and the event data of one parsed record. |
 | | `EventRecord.get` | `get(self, name)` | The named event data field as stored, stripped; '' when absent. |
 
 ## `scripts.windows_registry`
