@@ -426,8 +426,8 @@ def _stored_file_value(path, file_ids, data, read_from):
     if not os.path.isfile(stored):
         raise NotDecoded('stored in a file that is not in the extraction')
     with open(stored, 'rb') as handle:
+        read_from.append(stored)
         raw = handle.read()
-    read_from.append(stored)
     if flags & 1:
         # kCompressedFlag: the file is a Snappy framed stream with Mozilla's CRC (SnappyCompressOutputStream).
         out = io.BytesIO()
