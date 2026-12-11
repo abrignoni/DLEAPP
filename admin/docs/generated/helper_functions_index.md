@@ -684,7 +684,7 @@ Imported as a module by 2 artifact module(s), whose uses of its names are not co
 | 0 | `decode_key` | `decode_key(blob)` | An encoded IndexedDB key as a JSON-ready value. |
 | 0 | class `NotDecoded` | | A value uses a part of the format this reader does not decode. |
 | 0 | `read_indexeddb` | `read_indexeddb(context, label, names=None)` | Rows from each profile's storage/default/&lt;origin&gt;/idb/&lt;name&gt;.sqlite. With names, a |
-| 0 | `read_store_records` | `read_store_records(path, relative, label)` | (database name, origin, [(object store, key, value, status)]) for one idb/&lt;name&gt;.sqlite, or None |
+| 0 | `read_store_records` | `read_store_records(path, relative, label, accept=None)` | (database name, origin, [(object store, key, value, status)], [stored files read]) for one |
 
 ## `scripts.libedit_history`
 
