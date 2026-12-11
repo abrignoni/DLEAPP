@@ -386,5 +386,22 @@ class ExtensionAppsTest(unittest.TestCase):
         self.assertEqual([(r[7], r[8]) for r in rows], [('Current value', 2)])
 
 
+
+class EdgeStoreIdTest(unittest.TestCase):
+    def test_folder_selectors_take_both_store_ids(self):
+        # pylint: disable=protected-access
+        onetab = apps._indexeddb_folder((apps._ONETAB, apps._ONETAB_EDGE), 'OneTab IndexedDB')
+        self.assertTrue(onetab(f'IndexedDB/chrome-extension_{apps._ONETAB}_0.indexeddb.leveldb'))
+        self.assertTrue(onetab('IndexedDB/chrome-extension_hoimpamkkoehapgenciaoajfkfkpgfop_0.indexeddb.leveldb'))
+        self.assertFalse(onetab('IndexedDB/chrome-extension_hoimpamkkoehapgenciaoajfkfkpgfo_0.indexeddb.leveldb'))
+        clipper = apps._settings_folder((apps._OBSIDIAN_CLIPPER, apps._OBSIDIAN_CLIPPER_EDGE), 'x')
+        self.assertTrue(clipper('Local Extension Settings/eigdjhmgnaaeaonimdklocfekkaanfme'))
+        self.assertTrue(clipper(f'Local Extension Settings/{apps._OBSIDIAN_CLIPPER}'))
+        self.assertFalse(clipper('Local Extension Settings/eigdjhmgnaaeaonimdklocfekkaanfm'))
+        single = apps._settings_folder(apps._CLIPBOARD_HISTORY, 'x')
+        self.assertTrue(single(f'Local Extension Settings/{apps._CLIPBOARD_HISTORY}'))
+        self.assertEqual(single.folder_label, 'x')
+
+
 if __name__ == '__main__':
     unittest.main()

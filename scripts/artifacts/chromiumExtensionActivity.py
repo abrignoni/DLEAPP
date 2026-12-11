@@ -8,7 +8,7 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Browsers",
         "platforms": ("Windows", "macOS", "Linux"),
-        "notes": "Reads htu.db, the SQLite database of History Trends Unlimited (id pnmchffiealhkdloeffcdnbgdnedheme). The 1.8.9 build opens it with SQLite's WebAssembly build on the vfs opfs (js/worker.js lines 36-40; the name is from js/utils.js line 534), and Chromium keeps that storage in the profile's File System folder. File System/Origins, a LevelDB, maps ORIGIN:chrome-extension_<id>_0 to a folder (https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/storage/browser/file_system/sandbox_origin_database.cc#L30-L57); that folder's t/Paths LevelDB maps CHILD_OF:0:htu.db to a file id, whose record is a pickle of the parent id, the data path, the name and a time (https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/storage/browser/file_system/sandbox_directory_database.cc#L37-L53, https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/storage/browser/file_system/sandbox_directory_database.cc#L72-L75), and the data path is joined to the folder t (https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/storage/browser/file_system/obfuscated_file_util.cc#L1278-L1285; t is the temporary type, https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/storage/browser/file_system/sandbox_file_system_backend_delegate.cc#L49-L50). Both LevelDB files are read with the reader in scripts/vendor/ccl and the database is opened read-only; Source File names the file as stored (on the known data File System/000/t/00/00000000). A journal is a separate Paths entry, htu.db-journal, stored as its own numbered file; on k1 and k2 its newest Paths record was a deletion and the folder held only the database file, and a journal left in place (a newest Paths record that is live) is placed beside a working copy of the database and SQLite's own rollback decides what is restored; when a live journal entry cannot be read or its file has no journal header, the database is not read and the log says so. Neither case was exercised on the known data. One row per row of the visits table, with its row in urls. The 1.8.9 build copies visits newer than its last copy from chrome.history.search and getVisits (js/historyWorker.js lines 95-110), skipping a visit that follows the previous visit to the same URL within the extension's ignore setting (lines 105-106 and 124-131), and deletes visits only through its own commands (js/worker.js deleteVisits, deleteAllSearchResults and deleteDatabase, dispatched at lines 56-65); no file of that build registers a listener for the browser's history removal (onVisitRemoved). Visit Time is visit_time, the visitTime Chrome gave, milliseconds since 1970 UTC stored as text (js/worker.js lines 204-212). Visit Date and Hour are the date and hour in the local time of the computer the extension ran on, as stored (js/worker.js lines 204-212, js/utils.js lines 101-109); the stored year, month, month_day and week_day (JavaScript getMonth, 0 for January, and getDay, 0 for Sunday) and the urls column root_domain are not shown. Transition is the transition Chrome gave, as stored. On the known data windows11_arm_chrome_ext_batch3_k1, k2 and k3_known_20261210 (Chrome 157.0.8103.51 on Windows 11, the extension installed from the Chrome Web Store, no account; k2 is k1 after Chrome's Delete browsing data with All time and the default boxes, k3 is k2 after the extension was removed through Manage Extensions): k1 gave 38 rows, while the browser's own History held 55 visits, so the extension's copy is not a full copy; k2 gave 41 rows while the browser's own History held 0 urls and 0 visits (after the reopen the extension copied three more visits, two from before the browser was closed and the reopen visit, before the clear ran, and every k1 row was still there); k3 gave 0 rows: removal deleted the origin's folder, and the newest File System/Origins record for the origin was a deletion, with the earlier record naming the folder still in the log. The VM's clock ran about 50 minutes slow until the extensions were installed, so the first visits read 02:58 UTC; the extension stores the time Chrome gave. Host held the test sites, example.com, the Chrome Web Store, sites the extensions opened and the extensions' own ids. Visit Date held 2026-12-09 on every row. Not read: search_urls (a full-text index of url and title) and a database in a persistent (p) folder, which no capture held. Browser, Profile and User come from the path, as in the other Chromium artifacts. On the known data Browser, Profile and User each held one value on every row, since each capture holds one profile. Source File names the folder or file each row came from.",
+        "notes": "Reads htu.db, the SQLite database of History Trends Unlimited (id pnmchffiealhkdloeffcdnbgdnedheme on the Chrome Web Store and ogampaomnmakdknlakdpbimlbjmphpei on the Microsoft Edge Add-ons store, the Edge id read from the Extensions folder of an Edge profile it was installed into from that store). The 1.8.9 build opens it with SQLite's WebAssembly build on the vfs opfs (js/worker.js lines 36-40; the name is from js/utils.js line 534), and Chromium keeps that storage in the profile's File System folder. File System/Origins, a LevelDB, maps ORIGIN:chrome-extension_<id>_0 to a folder (https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/storage/browser/file_system/sandbox_origin_database.cc#L30-L57); that folder's t/Paths LevelDB maps CHILD_OF:0:htu.db to a file id, whose record is a pickle of the parent id, the data path, the name and a time (https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/storage/browser/file_system/sandbox_directory_database.cc#L37-L53, https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/storage/browser/file_system/sandbox_directory_database.cc#L72-L75), and the data path is joined to the folder t (https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/storage/browser/file_system/obfuscated_file_util.cc#L1278-L1285; t is the temporary type, https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/storage/browser/file_system/sandbox_file_system_backend_delegate.cc#L49-L50). Both LevelDB files are read with the reader in scripts/vendor/ccl and the database is opened read-only; Source File names the file as stored (on the known data File System/000/t/00/00000000). A journal is a separate Paths entry, htu.db-journal, stored as its own numbered file; on k1 and k2 its newest Paths record was a deletion and the folder held only the database file, and a journal left in place (a newest Paths record that is live) is placed beside a working copy of the database and SQLite's own rollback decides what is restored; when a live journal entry cannot be read or its file has no journal header, the database is not read and the log says so. Neither case was exercised on the known data. One row per row of the visits table, with its row in urls. The 1.8.9 build copies visits newer than its last copy from chrome.history.search and getVisits (js/historyWorker.js lines 95-110), skipping a visit that follows the previous visit to the same URL within the extension's ignore setting (lines 105-106 and 124-131), and deletes visits only through its own commands (js/worker.js deleteVisits, deleteAllSearchResults and deleteDatabase, dispatched at lines 56-65); no file of that build registers a listener for the browser's history removal (onVisitRemoved). Visit Time is visit_time, the visitTime Chrome gave, milliseconds since 1970 UTC stored as text (js/worker.js lines 204-212). Visit Date and Hour are the date and hour in the local time of the computer the extension ran on, as stored (js/worker.js lines 204-212, js/utils.js lines 101-109); the stored year, month, month_day and week_day (JavaScript getMonth, 0 for January, and getDay, 0 for Sunday) and the urls column root_domain are not shown. Transition is the transition Chrome gave, as stored. On the known data windows11_arm_chrome_ext_batch3_k1, k2 and k3_known_20261210 (Chrome 157.0.8103.51 on Windows 11, the extension installed from the Chrome Web Store, no account; k2 is k1 after Chrome's Delete browsing data with All time and the default boxes, k3 is k2 after the extension was removed through Manage Extensions): k1 gave 38 rows, while the browser's own History held 55 visits, so the extension's copy is not a full copy; k2 gave 41 rows while the browser's own History held 0 urls and 0 visits (after the reopen the extension copied three more visits, two from before the browser was closed and the reopen visit, before the clear ran, and every k1 row was still there); k3 gave 0 rows: removal deleted the origin's folder, and the newest File System/Origins record for the origin was a deletion, with the earlier record naming the folder still in the log. On the Chrome batch 3 known data, the VM's clock ran about 50 minutes slow until the extensions were installed, so the first visits read 02:58 UTC; the extension stores the time Chrome gave. On the Chrome batch 3 known data, Host held the test sites, example.com, the Chrome Web Store, sites the extensions opened and the extensions' own ids. Extension ID is the id of the install whose origin named the database, which tells a Chrome Web Store install from an Edge Add-ons one when a profile holds both; Extension ID held one value on all rows of each known data capture, since none held both installs. On the Edge known data the rows include visits Edge imported from other browser data at its first start, which the extension copied like any other visit. On the Chrome batch 3 known data, Visit Date held 2026-12-09 on every row. Not read: search_urls (a full-text index of url and title) and a database in a persistent (p) folder, which no capture held. Browser, Profile and User come from the path, as in the other Chromium artifacts. On the known data Browser, Profile and User each held one value on every row, since each capture holds one profile. Source File names the folder or file each row came from.",
         "paths": (
             '*/AppData/Local/Google/Chrome/User Data/*/File System/Origins/*',
             '*/Library/Application Support/Google/Chrome/*/File System/Origins/*',
@@ -58,6 +58,9 @@ __artifacts_v2__ = {
         "output_types": ["html", "tsv", "lava"],
         "artifact_icon": "trending-up",
         "sample_data": {
+            "windows11_arm_edge_ext_k1_known_20261210": "Windows 11 build 26200 (ARM64), Microsoft Edge 158.0.4370.61, History Trends Unlimited 1.8.9 from the Edge Add-ons store | 28 rows",
+            "windows11_arm_edge_ext_k2_known_20261210": "Windows 11 build 26200 (ARM64), Microsoft Edge 158.0.4370.61, History Trends Unlimited 1.8.9 from the Edge Add-ons store | 30 rows",
+            "windows11_arm_edge_ext_k3_known_20261210": "Windows 11 build 26200 (ARM64), Microsoft Edge 158.0.4370.61, History Trends Unlimited 1.8.9 from the Edge Add-ons store removed | 0 rows (htu.db and its folder are gone; the newest File System/Origins record for the origin is a deletion)",
             "windows11_arm_chrome_ext_batch3_k1_known_20261210": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, History Trends Unlimited 1.8.9 | 38 rows",
             "windows11_arm_chrome_ext_batch3_k2_known_20261210": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, History Trends Unlimited 1.8.9 | 41 rows",
             "windows11_arm_chrome_ext_batch3_k3_known_20261210": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, History Trends Unlimited 1.8.9 removed | 0 rows (removed; htu.db and its folder are gone; the newest File System/Origins record for the origin is a deletion)",
@@ -210,7 +213,7 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Browsers",
         "platforms": ("Windows", "macOS", "Linux"),
-        "notes": "Reads Momentum (id laookkfknpbbblfpciffpaejjkokdgca): its IndexedDB databases syncedDb:focus and syncedDb:tasks (object store data) with the vendored ccl_chromium_indexeddb reader, and three keys of its Local Storage (origin chrome-extension://laookkfknpbbblfpciffpaejjkokdgca) with the Local Storage reader in scripts/chromium: login:data (its name field), momentum-customization-1 (its displayname field) and siteBlockerSession:lastFocus (text). A login:data or momentum-customization-1 value that is not a JSON object shows as Unknown (the value is not a JSON object; not shown), because such a value can hold other fields. No published source was found for Momentum; the meanings are from the known data, where the name typed at Momentum's first screen was stored in login:data and momentum-customization-1, the main focus typed on the dashboard in syncedDb:focus (focus, forDate, createdDate) and in siteBlockerSession:lastFocus, and a task in syncedDb:tasks (title, dueDate, updateTime, completed, listId). Kind is Name, Focus or Task. Created is createdDate, milliseconds since 1970 UTC; on the known data it read 03:55:50, 24 seconds before the focus text was entered, so it is not the time the text was typed, and what sets it was not established; Updated is updateTime, an ISO time. For Date or Due Date is forDate or dueDate as stored. Task List ID names a list in syncedDb:tasksLists, which is not read (on the known data the list was Inbox). IndexedDB rows show each stored version and Local Storage rows every version still in the files: Current value, Earlier value or Deletion (or Unknown when a version of the key did not decode or a version is not an object, not seen on the known data); Sequence is the LevelDB sequence number of the record. The deleted and archived flags of focus and task records are not shown; all were false on the known data. An Earlier value row with no Text is a version without the field or with an empty value. On the known data windows11_arm_chrome_ext_batch3_k1, k2 and k3_known_20261210 (Chrome 157.0.8103.51 on Windows 11, the extension installed from the Chrome Web Store, no account; k2 is k1 after Chrome's Delete browsing data with All time and the default boxes, k3 is k2 after the extension was removed through Manage Extensions): k1 gave 7 rows and k2 5; on k3 the IndexedDB folder was gone and the newest record of each Local Storage key was a deletion, while the earlier values were still in the same file, so the name and focus were readable after removal (6 rows); LevelDB compaction can remove such values, so they may not be present. Not read: weather:forecast (a forecast; where its location comes from was not traced), the token, user ids and queued requests (credentials and server traffic), and the other databases. Completed held false on every IndexedDB row. Created is filled only on rows of Kind Focus from IndexedDB. Created is blank on most rows. On k2 Record held Current value on every row. On k3 Created, Updated, For Date or Due Date, Completed and Task List ID had no value on any row and Store held Local Storage on every row, because only Local Storage values were left. Browser, Profile and User come from the path, as in the other Chromium artifacts. On the known data Browser, Profile and User each held one value on every row, since each capture holds one profile. Source File names the folder or file each row came from.",
+        "notes": "Reads Momentum (id laookkfknpbbblfpciffpaejjkokdgca on the Chrome Web Store and jdoanlopeanabgejgmdncljhkdplcfed on the Microsoft Edge Add-ons store, the Edge id read from the Extensions folder of an Edge profile it was installed into from that store): its IndexedDB databases syncedDb:focus and syncedDb:tasks (object store data) with the vendored ccl_chromium_indexeddb reader, and three keys of its Local Storage (origin chrome-extension://laookkfknpbbblfpciffpaejjkokdgca, or chrome-extension://jdoanlopeanabgejgmdncljhkdplcfed for the Edge Add-ons install) with the Local Storage reader in scripts/chromium: login:data (its name field), momentum-customization-1 (its displayname field) and siteBlockerSession:lastFocus (text). A login:data or momentum-customization-1 value that is not a JSON object shows as Unknown (the value is not a JSON object; not shown), because such a value can hold other fields. No published source was found for Momentum; the meanings are from the known data, where the name typed at Momentum's first screen was stored in login:data and momentum-customization-1, the main focus typed on the dashboard in syncedDb:focus (focus, forDate, createdDate) and in siteBlockerSession:lastFocus, and a task in syncedDb:tasks (title, dueDate, updateTime, completed, listId). Kind is Name, Focus or Task. Created is createdDate, milliseconds since 1970 UTC; on the Chrome batch 3 known data it read 03:55:50, 24 seconds before the focus text was entered, and on the Edge known data about 21 seconds before, so it is not the time the text was typed, and what sets it was not established; Updated is updateTime, an ISO time. For Date or Due Date is forDate or dueDate as stored. Task List ID names a list in syncedDb:tasksLists, which is not read (on the known data the list was Inbox). IndexedDB rows show each stored version and Local Storage rows every version still in the files: Current value, Earlier value or Deletion (or Unknown when a version of the key did not decode or a version is not an object, not seen on the known data); Sequence is the LevelDB sequence number of the record. The deleted and archived flags of focus and task records are not shown; all were false on the known data. An Earlier value row with no Text is a version without the field or with an empty value. On the known data windows11_arm_chrome_ext_batch3_k1, k2 and k3_known_20261210 (Chrome 157.0.8103.51 on Windows 11, the extension installed from the Chrome Web Store, no account; k2 is k1 after Chrome's Delete browsing data with All time and the default boxes, k3 is k2 after the extension was removed through Manage Extensions): k1 gave 7 rows and k2 5; on k3 the IndexedDB folder was gone and the newest record of each Local Storage key was a deletion, while the earlier values were still in the same file, so the name and focus were readable after removal (6 rows); LevelDB compaction can remove such values, so they may not be present. Not read: weather:forecast (a forecast; where its location comes from was not traced), the token, user ids and queued requests (credentials and server traffic), and the other databases. Completed held false on every IndexedDB row that is not a Deletion. Created is filled only on rows of Kind Focus from IndexedDB. Created is blank on most rows. On the Chrome batch 3 k2, Record held Current value on every row. On k3 Created, Updated, For Date or Due Date, Completed and Task List ID had no value on any row and Store held Local Storage on every row, because only Local Storage values were left. Extension ID is the id of the install a row came from (the IndexedDB folder's or the Local Storage origin's), which tells a Chrome Web Store install from an Edge Add-ons one when a profile holds both. Extension ID held one value on all rows of each known data capture, since none held both installs. Browser, Profile and User come from the path, as in the other Chromium artifacts. On the known data Browser, Profile and User each held one value on every row, since each capture holds one profile. Source File names the folder or file each row came from.",
         "paths": (
             '*/AppData/Local/Google/Chrome/User Data/*/IndexedDB/chrome-extension_laookkfknpbbblfpciffpaejjkokdgca_0.indexeddb.leveldb/*',
             '*/Library/Application Support/Google/Chrome/*/IndexedDB/chrome-extension_laookkfknpbbblfpciffpaejjkokdgca_0.indexeddb.leveldb/*',
@@ -221,8 +224,11 @@ __artifacts_v2__ = {
             '*/snap/chromium/common/chromium/*/IndexedDB/chrome-extension_laookkfknpbbblfpciffpaejjkokdgca_0.indexeddb.leveldb/*',
             '*/.var/app/org.chromium.Chromium/config/chromium/*/IndexedDB/chrome-extension_laookkfknpbbblfpciffpaejjkokdgca_0.indexeddb.leveldb/*',
             '*/AppData/Local/Microsoft/Edge/User Data/*/IndexedDB/chrome-extension_laookkfknpbbblfpciffpaejjkokdgca_0.indexeddb.leveldb/*',
+            '*/AppData/Local/Microsoft/Edge/User Data/*/IndexedDB/chrome-extension_jdoanlopeanabgejgmdncljhkdplcfed_0.indexeddb.leveldb/*',
             '*/Library/Application Support/Microsoft Edge/*/IndexedDB/chrome-extension_laookkfknpbbblfpciffpaejjkokdgca_0.indexeddb.leveldb/*',
+            '*/Library/Application Support/Microsoft Edge/*/IndexedDB/chrome-extension_jdoanlopeanabgejgmdncljhkdplcfed_0.indexeddb.leveldb/*',
             '*/.config/microsoft-edge/*/IndexedDB/chrome-extension_laookkfknpbbblfpciffpaejjkokdgca_0.indexeddb.leveldb/*',
+            '*/.config/microsoft-edge/*/IndexedDB/chrome-extension_jdoanlopeanabgejgmdncljhkdplcfed_0.indexeddb.leveldb/*',
             '*/AppData/Local/BraveSoftware/Brave-Browser/User Data/*/IndexedDB/chrome-extension_laookkfknpbbblfpciffpaejjkokdgca_0.indexeddb.leveldb/*',
             '*/Library/Application Support/BraveSoftware/Brave-Browser/*/IndexedDB/chrome-extension_laookkfknpbbblfpciffpaejjkokdgca_0.indexeddb.leveldb/*',
             '*/.config/BraveSoftware/Brave-Browser/*/IndexedDB/chrome-extension_laookkfknpbbblfpciffpaejjkokdgca_0.indexeddb.leveldb/*',
@@ -260,6 +266,9 @@ __artifacts_v2__ = {
         "output_types": ["html", "tsv", "lava"],
         "artifact_icon": "check-square",
         "sample_data": {
+            "windows11_arm_edge_ext_k1_known_20261210": "Windows 11 build 26200 (ARM64), Microsoft Edge 158.0.4370.61, Momentum 2.28.3 from the Edge Add-ons store | 10 rows",
+            "windows11_arm_edge_ext_k2_known_20261210": "Windows 11 build 26200 (ARM64), Microsoft Edge 158.0.4370.61, Momentum 2.28.3 from the Edge Add-ons store | 7 rows",
+            "windows11_arm_edge_ext_k3_known_20261210": "Windows 11 build 26200 (ARM64), Microsoft Edge 158.0.4370.61, Momentum 2.28.3 from the Edge Add-ons store removed | 6 rows (its IndexedDB folder is gone; earlier Local Storage values under deletion records)",
             "windows11_arm_chrome_ext_batch3_k1_known_20261210": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, Momentum 2.28.3 | 7 rows",
             "windows11_arm_chrome_ext_batch3_k2_known_20261210": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, Momentum 2.28.3 | 5 rows",
             "windows11_arm_chrome_ext_batch3_k3_known_20261210": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, Momentum 2.28.3 removed | 6 rows (its IndexedDB folder is gone; earlier Local Storage values under deletion records)",
@@ -305,6 +314,10 @@ _HISTORY_TRENDS = 'pnmchffiealhkdloeffcdnbgdnedheme'
 _BROWSEC = 'omghfjlpggmjjaagoclmmobgdodcjboh'
 _SESSION_BUDDY = 'edacconmaakjimmfgnblocblbcdcpbko'
 _MOMENTUM = 'laookkfknpbbblfpciffpaejjkokdgca'
+# Ids the same extensions have on the Microsoft Edge Add-ons store, read from the Extensions folder of an
+# Edge profile they were installed into from that store.
+_HISTORY_TRENDS_EDGE = 'ogampaomnmakdknlakdpbimlbjmphpei'
+_MOMENTUM_EDGE = 'jdoanlopeanabgejgmdncljhkdplcfed'
 
 
 def _origins_folder(name):
@@ -459,14 +472,15 @@ def chromiumHistoryTrendsUnlimitedVisits(context):
     label = 'History Trends Unlimited Visits'
     data_list = []
     sources = []
-    for store in profile_folders(context, _origins_folder, label):
-        found = _sandbox_file(store.path, f'chrome-extension_{_HISTORY_TRENDS}_0', 'htu.db', label, store.relative)
+    stores = profile_folders(context, _origins_folder, label)
+    for store, origin in ((store, f'chrome-extension_{one}_0') for store in stores
+                          for one in (_HISTORY_TRENDS, _HISTORY_TRENDS_EDGE)):
+        found = _sandbox_file(store.path, origin, 'htu.db', label, store.relative)
         if found is None:
             continue
         path, _stored_as = found
         relative = context.get_relative_path(path)
         sources.append(path)
-        origin = f'chrome-extension_{_HISTORY_TRENDS}_0'
         journal = _sandbox_file(store.path, origin, 'htu.db-journal', label, store.relative)
         if journal is None and _has_live_child(store.path, origin, 'htu.db-journal'):
             logfunc(f'{label}: {relative}: Paths names a live htu.db-journal that could not be read, so the database '
@@ -494,11 +508,12 @@ def chromiumHistoryTrendsUnlimitedVisits(context):
                     'SQLite\'s own rollback decided what was restored')
         for visit_time, url, title, host, transition, visit_date, hour, visit_id, url_id in rows:
             data_list.append((_float_ms(visit_time), _cell(url), _cell(title), _cell(host), _cell(transition),
-                              _cell(visit_date), _cell(hour), _cell(visit_id), _cell(url_id))
+                              _cell(visit_date), _cell(hour), _cell(visit_id), _cell(url_id),
+                              origin[len('chrome-extension_'):-len('_0')])
                              + row_tail(store)[:3] + (relative,))
     data_headers = (('Visit Time', 'datetime'), 'URL', 'Title', 'Host', 'Transition',
                     'Visit Date (local, as stored)', ('Hour (local, as stored)', 'number'), ('Visit ID', 'number'),
-                    ('URL ID', 'number'), 'Browser', 'Profile', 'User', 'Source File')
+                    ('URL ID', 'number'), 'Extension ID', 'Browser', 'Profile', 'User', 'Source File')
     return data_headers, data_list, '\n'.join(sources)
 
 
@@ -636,24 +651,29 @@ def chromiumSessionBuddySaved(context):
 
 _NOT_OBJECT = 'Unknown (this version is not an object)'
 _UNDECODED = 'Unknown (the value is not a JSON object; not shown)'
-_MOMENTUM_ORIGIN = f'chrome-extension://{_MOMENTUM}'
+_MOMENTUM_ORIGINS = {f'chrome-extension://{one}' for one in (_MOMENTUM, _MOMENTUM_EDGE)}
 _MOMENTUM_KEYS = {'login:data': 'name', 'momentum-customization-1': 'displayname',
                   'siteBlockerSession:lastFocus': None}
 
 
 def _momentum_local_storage(store, label):
-    """[(key, [(seq, live, text)])] of the Momentum Local Storage keys read, versions in sequence order."""
+    """[(extension id, key, [(seq, live, text)])] of the Momentum Local Storage keys read, versions in sequence order.
+
+    Versions are grouped per origin and key, so a profile holding both the Chrome Web Store and the Edge
+    Add-ons install keeps each install's newest value apart.
+    """
     keys = {}
     try:
         for record in read_records(store.path):
-            if record.origin != _MOMENTUM_ORIGIN or record.key not in _MOMENTUM_KEYS:
+            if record.origin not in _MOMENTUM_ORIGINS or record.key not in _MOMENTUM_KEYS:
                 continue
-            keys.setdefault(record.key, []).append((record.sequence, record.is_live, record.value))
+            keys.setdefault((record.origin, record.key), []).append((record.sequence, record.is_live, record.value))
     except Exception as ex:  # pylint: disable=broad-exception-caught
         logfunc(f'{label}: could not read {store.relative}: {type(ex).__name__}: {ex}')
         return None
-    return sorted(((key, sorted(set(v), key=lambda item: item[0])) for key, v in keys.items()),
-                  key=lambda item: item[1][0][0])
+    return sorted(((origin[len('chrome-extension://'):], key, sorted(set(v), key=lambda item: item[0]))
+                   for (origin, key), v in keys.items()),
+                  key=lambda item: item[2][0][0])
 
 
 @artifact_processor
@@ -661,9 +681,10 @@ def chromiumMomentumEntries(context):
     label = 'Momentum Name, Focus and Tasks'
     data_list = []
     sources = []
-    folder = _indexeddb_folder(_MOMENTUM, 'Momentum IndexedDB')
+    folder = _indexeddb_folder((_MOMENTUM, _MOMENTUM_EDGE), 'Momentum IndexedDB')
     for store in profile_folders(context, folder, label):
         read_any = False
+        extension_id = store.name[len('IndexedDB/chrome-extension_'):-len('_0.indexeddb.leveldb')]
         for database, kind in (('syncedDb:focus', 'Focus'), ('syncedDb:tasks', 'Task')):
             read = _indexeddb_records(store, database, 'data', label)
             if read is None:
@@ -675,23 +696,23 @@ def chromiumMomentumEntries(context):
                 for seq, live, value in versions:
                     if not live:
                         data_list.append(('', '', kind, '', '', '', '', _cell(key), 'Deletion', seq,
-                                          f'IndexedDB {database}')
+                                          f'IndexedDB {database}', extension_id)
                                          + row_tail(store))
                         continue
                     if not isinstance(value, dict):
                         data_list.append(('', '', kind, '', '', '', '', _cell(key), _NOT_OBJECT, seq,
-                                          f'IndexedDB {database}') + row_tail(store))
+                                          f'IndexedDB {database}', extension_id) + row_tail(store))
                         continue
                     record = _record_label(seq, newest_seq, key in unsure)
                     if kind == 'Focus':
                         data_list.append((_ms_time(value.get('createdDate')), '', kind, _cell(value.get('focus')),
                                           _cell(value.get('forDate')), _cell(value.get('completed')), '',
-                                          _cell(key), record, seq, f'IndexedDB {database}') + row_tail(store))
+                                          _cell(key), record, seq, f'IndexedDB {database}', extension_id) + row_tail(store))
                     else:
                         data_list.append(('', _iso_time(value.get('updateTime')), kind, _cell(value.get('title')),
                                           _cell(value.get('dueDate')), _cell(value.get('completed')),
                                           _cell(value.get('listId')), _cell(key), record, seq,
-                                          f'IndexedDB {database}') + row_tail(store))
+                                          f'IndexedDB {database}', extension_id) + row_tail(store))
         if read_any:
             sources.append(store.path)
     for store in profile_folders(context, LOCAL_STORAGE, label):
@@ -699,13 +720,13 @@ def chromiumMomentumEntries(context):
         if not keys:
             continue
         sources.append(store.path)
-        for key, versions in keys:
+        for extension_id, key, versions in keys:
             newest_seq = versions[-1][0]
             field = _MOMENTUM_KEYS[key]
             kind = 'Focus' if field is None else 'Name'
             for seq, live, text in versions:
                 if not live:
-                    data_list.append(('', '', kind, '', '', '', '', key, 'Deletion', seq, 'Local Storage')
+                    data_list.append(('', '', kind, '', '', '', '', key, 'Deletion', seq, 'Local Storage', extension_id)
                                      + row_tail(store))
                     continue
                 shown = text
@@ -716,9 +737,9 @@ def chromiumMomentumEntries(context):
                     except ValueError:
                         shown = _UNDECODED
                 data_list.append(('', '', kind, shown, '', '', '', key,
-                                  'Current value' if seq == newest_seq else 'Earlier value', seq, 'Local Storage')
+                                  'Current value' if seq == newest_seq else 'Earlier value', seq, 'Local Storage', extension_id)
                                  + row_tail(store))
     data_headers = (('Created', 'datetime'), ('Updated', 'datetime'), 'Kind', 'Text', 'For Date or Due Date (as stored)',
-                    'Completed', 'Task List ID', 'Key', 'Record', ('Sequence', 'number'), 'Store', 'Browser',
-                    'Profile', 'User', 'Source File')
+                    'Completed', 'Task List ID', 'Key', 'Record', ('Sequence', 'number'), 'Store', 'Extension ID',
+                    'Browser', 'Profile', 'User', 'Source File')
     return data_headers, data_list, '\n'.join(sources)
