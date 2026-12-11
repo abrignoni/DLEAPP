@@ -203,7 +203,7 @@ def extension_names(context):
                         locale = addon.get('defaultLocale')
                         names[addon['id']] = (locale.get('name') if isinstance(locale, dict) else '') or ''
                 entry['names'] = names
-        except (OSError, ValueError, TypeError, AttributeError):
+        except (OSError, ValueError, TypeError, AttributeError, RecursionError):
             logfunc(f'Firefox add-on names: could not read {name} in a profile')
 
     def resolve(store_path, origin):

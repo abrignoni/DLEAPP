@@ -134,6 +134,26 @@ class ExtensionNamesTest(unittest.TestCase):
             self.assertEqual(resolver.used, {str(one/'prefs.js'), str(one/'extensions.json'),
                                              str(two/'prefs.js'), str(two/'extensions.json')})
 
+    def test_deeply_nested_metadata_does_not_stop_the_reader(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            one = self._profile(root, 'aa11.default-release', {'a@example.test': UUID_A}, [])
+            (one/'extensions.json').write_text('[' * 100000 + ']' * 100000, encoding='utf-8')
+            store = self._store(one, f'moz-extension+++{UUID_A}', f'moz-extension://{UUID_A}')
+            files = [str(store), str(one/'prefs.js'), str(one/'extensions.json')]
+
+            class Context:
+                def get_files_found(self):
+                    return files
+
+                def get_relative_path(self, path):
+                    return str(pathlib.Path(path).relative_to(root))
+            context = Context()
+            with patch.object(idb, 'logfunc'), patch.object(firefox_settings, 'logfunc'):
+                rows, _ = idb.read_indexeddb(context, 'Firefox IndexedDB',
+                                             firefox_settings.extension_names(context))
+            self.assertEqual([(row[1], row[2]) for row in rows], [('a@example.test', '')])
+
     def test_without_names_rows_keep_their_shape(self):
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory)
