@@ -363,8 +363,9 @@ def _value(data):
     return _json(value), status
 
 
-def read_indexeddb(context, label):
-    """Rows from each profile's storage/default/<origin>/idb/<name>.sqlite."""
+def read_indexeddb(context, label, names=None):
+    """Rows from each profile's storage/default/<origin>/idb/<name>.sqlite. With names, a
+    function (store path, origin) -> (add-on ID, add-on name), those two follow Origin."""
     found = [str(p) for p in context.get_files_found()
              if PurePosixPath(str(p).replace('\\', '/')).suffix == '.sqlite'
              and PurePosixPath(str(p).replace('\\', '/')).parent.name == 'idb']
@@ -398,7 +399,8 @@ def read_indexeddb(context, label):
                 statuses['undecoded key'] = statuses.get('undecoded key', 0) + 1
             value_text, status = _value(data)
             statuses[status] = statuses.get(status, 0) + 1
-            output.append((database[1], database[0], stores.get(store_id, ''), key_text,
+            addon = tuple(names(path, database[1])) if names else ()
+            output.append((database[1],) + addon + (database[0], stores.get(store_id, ''), key_text,
                            value_text, status, file_ids or '', profile, user))
         sources.append(path)
     for status, count in sorted(statuses.items()):

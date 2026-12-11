@@ -303,8 +303,9 @@ def local_storage_value(value, conversion, compression):
     raise ValueError(f'unknown conversion type {conversion}')
 
 
-def read_local_storage(context, label):
-    """Rows from each profile's storage/default/<origin>/ls/data.sqlite."""
+def read_local_storage(context, label, names=None):
+    """Rows from each profile's storage/default/<origin>/ls/data.sqlite. With names, a
+    function (store path, origin) -> (add-on ID, add-on name), those two follow Origin."""
     found = [str(p) for p in context.get_files_found()
              if PurePosixPath(str(p).replace('\\', '/')).name == 'data.sqlite'
              and PurePosixPath(str(p).replace('\\', '/')).parent.name == 'ls']
@@ -342,7 +343,8 @@ def read_local_storage(context, label):
             except (ValueError, TypeError, UnicodeDecodeError):
                 text = ''
                 failed += 1
-            output.append((origin, key, text, utf16_length, conversion, compression,
+            addon = tuple(names(path, origin)) if names else ()
+            output.append((origin,) + addon + (key, text, utf16_length, conversion, compression,
                            len(value) if isinstance(value, (bytes, bytearray)) else '',
                            profile, user))
         sources.append(path)
