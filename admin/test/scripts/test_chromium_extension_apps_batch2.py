@@ -37,6 +37,9 @@ LEECHBLOCK = 'blaaajhemilngeeffpbfkdjjoefldkok'
 BADGER = 'pkehgijcmpdhfbdbbnkijodmdjhbjlgp'
 VIOLENTMONKEY = 'jinjaccalgkegednnccohejagnlnfdag'
 TAMPERMONKEY = 'dhdgffkkebhmkfjojejmpbldmpobfkfo'
+EDGE_IDS = {'dark_reader': 'ifoakfbpdcdoeenechcleahebpibofpc', 'ubo_lite': 'cimighlppcgcoapaliogpjjdehbnofhn',
+            'leechblock': 'hnncfhodpmpjchmmcnimoimkcojdmfhl', 'badger': 'mkejgcgkdlddbggjhhflekkondicpnop',
+            'violentmonkey': 'eeagobfjdenkkddmbclomhiblgggliao', 'tampermonkey': 'iikmkjmpaadaobahmlepeloendndfphd'}
 UTC = datetime.timezone.utc
 DELETED = "No (the key's newest record is a deletion)"
 UNKNOWN = "Unknown (the key's newest value does not decode)"
@@ -266,6 +269,43 @@ class ExtensionAppsBatch2Test(unittest.TestCase):
             ('', '', '2', 'Deletion', 6),
         ])
 
+
+    def test_edge_add_ons_ids_are_read(self):
+        self._folder(EDGE, 'Sync', EDGE_IDS['dark_reader'], [(b'disabledFor', _j(['e.test:8767']))])
+        self._folder(EDGE, 'Local', EDGE_IDS['ubo_lite'], [
+            (b'filteringModeDetails', _j({'none': ['e.test'], 'optimal': ['all-urls']}))])
+        self._folder(EDGE, 'Local', EDGE_IDS['leechblock'], [(b'setName1', _j('Edge set')), (b'sites1', _j('e.test'))])
+        script = {'config': {'enabled': 1}, 'meta': {'name': 'Vm edge'}, 'props': {'id': 1}}
+        self._folder(EDGE, 'Local', EDGE_IDS['violentmonkey'], [(b'scr:1', _j(script))])
+        meta = {'value': {'name': 'Tm edge'}}
+        self._folder(EDGE, 'Local', EDGE_IDS['tampermonkey'], [(b'!extdb.@meta#u-1', _j(meta))])
+        rows = self._run('chromiumDarkReaderSiteLists')[1]
+        self.assertEqual([(r[0], r[-1].split('/')[-1]) for r in rows], [('e.test:8767', EDGE_IDS['dark_reader'])])
+        rows = self._run('chromiumUBOLiteFilteringModes')[1]
+        self.assertEqual(sorted(r[0] for r in rows), ['all-urls', 'e.test'])
+        rows = self._run('chromiumLeechBlockBlockSets')[1]
+        self.assertEqual([r[5] for r in rows], ['Edge set'])
+        rows = self._run('chromiumUserscripts')[1]
+        self.assertEqual(sorted((r[3], r[4]) for r in rows), [('Tampermonkey', 'Tm edge'), ('Violentmonkey', 'Vm edge')])
+
+    def test_privacy_badger_seed_comes_from_the_same_extension_id(self):
+        seed = {'t.test': ['s1.test']}
+        operations = [(b'private_storage', _j({'badgerVersion': '2026.1.1'})),
+                      (b'snitch_map', _j({'t.test': ['s1.test', 's2.test']}))]
+        self._folder(EDGE, 'Local', EDGE_IDS['badger'], operations)
+        # A seed of the same version under the Chrome Web Store id in the same profile is not used.
+        chrome_seed = self.root / EDGE / 'Extensions' / BADGER / '2026.1.1_0' / 'data'
+        chrome_seed.mkdir(parents=True)
+        (chrome_seed / 'seed.json').write_text(json.dumps({'snitch_map': {}}))
+        _headers, rows, _source, log = self._run('chromiumPrivacyBadgerLearnedSites')
+        self.assertEqual(rows, [])
+        self.assertTrue(any('learned sites not separated' in line for line in log))
+        edge_seed = self.root / EDGE / 'Extensions' / EDGE_IDS['badger'] / '2026.1.1_0' / 'data'
+        edge_seed.mkdir(parents=True)
+        (edge_seed / 'seed.json').write_text(json.dumps({'snitch_map': seed}))
+        _headers, rows, source, _log = self._run('chromiumPrivacyBadgerLearnedSites')
+        self.assertEqual([r[:2] for r in rows], [('t.test', 's2.test')])
+        self.assertIn(f"{EDGE_IDS['badger']}/2026.1.1_0/data/seed.json", source)
 
 if __name__ == '__main__':
     unittest.main()

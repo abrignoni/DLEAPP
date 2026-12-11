@@ -4,11 +4,11 @@ __artifacts_v2__ = {
         "description": "Each stored version of the activeTab value the Grammarly extension keeps in its Local Extension Settings folder in Chromium-based browser profiles, with its stored url, id and windowId fields, in the order the browser wrote them.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-12-01",
-        "last_update_date": "2026-12-01",
+        "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Browsers",
         "platforms": ("Windows", "macOS", "Linux"),
-        "notes": "Reads the activeTab key of the Grammarly extension (id kbfnbcaeplbcioakkpcpgfkobkghlhen) in its Local Extension Settings folder, with the LevelDB reader in scripts/vendor/ccl; one row per record of the key still in the folder's .log and .ldb files. A write read twice, from a .log file and from an .ldb file, with the same sequence number, key and value, is counted once. The value is JSON holding id, url and windowId, shown as URL, id (as stored) and windowId (as stored). Grammarly's code was not read. The columns are named after the stored keys. On the known data, windows11_arm_chrome_extensions_k1, k2 and k3_known_20261201 (Chrome 157.0.8103.51, Grammarly 14.1352.0 installed from the Chrome Web Store, no Grammarly account), a new activeTab value holding the page's URL followed each logged navigation. Other values were written with no logged navigation: some when the id or windowId changed, and five on k3 with the same id and windowId and a new URL. That id and windowId are Chrome's tab and window ids was not checked against another record. On k3, url was blank on the first value written for three of the six id values; why is not established. Sequence is the LevelDB sequence number, which orders the writes in this folder and is not a time; no time is stored with the value, and times of neighbouring records are not used. Record is Current value for the key's newest record, Earlier value for the others and Deletion for a deletion; a value that is not a JSON object has (does not decode) added and no URL, id or windowId, and the run log names each except a value that is the JSON literal null; a url that is not a string or an id that is not an integer is left blank; the run log names each. On k1 the 12 values were, in order, a Web Store page, a blank URL, two Grammarly pages, a Web Store page, a blank URL, Video DownloadHelper's welcome page and the five logged pages. On k2, after Chrome's own Clear browsing data (All time) left History with no URL, the same values were still there, with 3 more for the new tab page and two settings pages. Earlier values survive only until LevelDB compaction removes them (https://github.com/google/leveldb/blob/068d5ee1a3ac40dabd00d211d5013af44be55bea/doc/impl.md#L104), so their survival in a larger or older store is not established by the known data. On the seven other images in sample_data no file matched the declared paths. Browser, Profile and User come from the path, as in the other Chromium artifacts. Source File names the folder each row came from. Only the user data folders of Google Chrome, Chromium, Microsoft Edge, Brave, Vivaldi, Opera, Opera GX and 360 Safe Browser are read, with each profile in its own folder; a store directly inside an Opera user data folder is not matched, and WebView2 and Electron app profiles and ChromeOS profiles (home/user/<hash>) are not read, so hexordia_mvs2025_chromeos gave no row. ",
+        "notes": "Reads the activeTab key of the Grammarly extension (id kbfnbcaeplbcioakkpcpgfkobkghlhen on the Chrome Web Store and cnlefmmeadmemmdciolhbnfeacpdfbkd on the Microsoft Edge Add-ons store, the Edge id read from the Extensions folder of an Edge profile it was installed into from that store, and looked for only in Microsoft Edge user data folders) in its Local Extension Settings folder, with the LevelDB reader in scripts/vendor/ccl; one row per record of the key still in the folder's .log and .ldb files. A write read twice, from a .log file and from an .ldb file, with the same sequence number, key and value, is counted once. The value is JSON holding id, url and windowId, shown as URL, id (as stored) and windowId (as stored). Grammarly's code was not read. The columns are named after the stored keys. On the known data, windows11_arm_chrome_extensions_k1, k2 and k3_known_20261201 (Chrome 157.0.8103.51, Grammarly 14.1352.0 installed from the Chrome Web Store, no Grammarly account), a new activeTab value holding the page's URL followed each logged navigation. Other values were written with no logged navigation: some when the id or windowId changed, and five on k3 with the same id and windowId and a new URL. That id and windowId are Chrome's tab and window ids was not checked against another record. On the Chrome k3, url was blank on the first value written for three of the six id values; why is not established. Sequence is the LevelDB sequence number, which orders the writes in this folder and is not a time; no time is stored with the value, and times of neighbouring records are not used. Record is Current value for the key's newest record, Earlier value for the others and Deletion for a deletion; a value that is not a JSON object has (does not decode) added and no URL, id or windowId, and the run log names each except a value that is the JSON literal null; a url that is not a string or an id that is not an integer is left blank; the run log names each. On the Chrome k1 the 12 values were, in order, a Web Store page, a blank URL, two Grammarly pages, a Web Store page, a blank URL, Video DownloadHelper's welcome page and the five logged pages. On the Chrome k2, after Chrome's own Clear browsing data (All time) left History with no URL, the same values were still there, with 3 more for the new tab page and two settings pages. Earlier values survive only until LevelDB compaction removes them (https://github.com/google/leveldb/blob/068d5ee1a3ac40dabd00d211d5013af44be55bea/doc/impl.md#L104), so their survival in a larger or older store is not established by the known data. On windows11_arm_edge_ext_batch2_k1_known_20261211 (Edge 158.0.4370.61, Grammarly 14.1174.0 from the Edge Add-ons store, no account) the 24 values held, besides the test pages, the store page, Grammarly's own pages, the userscript managers' install pages, edge://extensions pages, other extensions' options pages and LeechBlock's blocked page. Browser, Profile and User come from the path, as in the other Chromium artifacts. Source File names the folder each row came from. Only the user data folders of Google Chrome, Chromium, Microsoft Edge, Brave, Vivaldi, Opera, Opera GX and 360 Safe Browser are read, with each profile in its own folder; a store directly inside an Opera user data folder is not matched, and WebView2 and Electron app profiles and ChromeOS profiles (home/user/<hash>) are not read, so hexordia_mvs2025_chromeos gave no row. ",
         "paths": (
             '*/AppData/Local/Google/Chrome/User Data/*/Local Extension Settings/kbfnbcaeplbcioakkpcpgfkobkghlhen/*',
             '*/Library/Application Support/Google/Chrome/*/Local Extension Settings/kbfnbcaeplbcioakkpcpgfkobkghlhen/*',
@@ -19,8 +19,11 @@ __artifacts_v2__ = {
             '*/snap/chromium/common/chromium/*/Local Extension Settings/kbfnbcaeplbcioakkpcpgfkobkghlhen/*',
             '*/.var/app/org.chromium.Chromium/config/chromium/*/Local Extension Settings/kbfnbcaeplbcioakkpcpgfkobkghlhen/*',
             '*/AppData/Local/Microsoft/Edge/User Data/*/Local Extension Settings/kbfnbcaeplbcioakkpcpgfkobkghlhen/*',
+            '*/AppData/Local/Microsoft/Edge/User Data/*/Local Extension Settings/cnlefmmeadmemmdciolhbnfeacpdfbkd/*',
             '*/Library/Application Support/Microsoft Edge/*/Local Extension Settings/kbfnbcaeplbcioakkpcpgfkobkghlhen/*',
+            '*/Library/Application Support/Microsoft Edge/*/Local Extension Settings/cnlefmmeadmemmdciolhbnfeacpdfbkd/*',
             '*/.config/microsoft-edge/*/Local Extension Settings/kbfnbcaeplbcioakkpcpgfkobkghlhen/*',
+            '*/.config/microsoft-edge/*/Local Extension Settings/cnlefmmeadmemmdciolhbnfeacpdfbkd/*',
             '*/AppData/Local/BraveSoftware/Brave-Browser/User Data/*/Local Extension Settings/kbfnbcaeplbcioakkpcpgfkobkghlhen/*',
             '*/Library/Application Support/BraveSoftware/Brave-Browser/*/Local Extension Settings/kbfnbcaeplbcioakkpcpgfkobkghlhen/*',
             '*/.config/BraveSoftware/Brave-Browser/*/Local Extension Settings/kbfnbcaeplbcioakkpcpgfkobkghlhen/*',
@@ -36,6 +39,7 @@ __artifacts_v2__ = {
         "output_types": ["html", "tsv", "lava"],
         "artifact_icon": "link",
         "sample_data": {
+            "windows11_arm_edge_ext_batch2_k1_known_20261211": "Windows 11 build 26200 (ARM64), Microsoft Edge 158.0.4370.61, Grammarly 14.1174.0 from the Edge Add-ons store | 24 rows",
             "windows11_arm_chrome_extensions_k1_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 12 rows",
             "windows11_arm_chrome_extensions_k2_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 15 rows",
             "windows11_arm_chrome_extensions_k3_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 19 rows",
@@ -278,12 +282,15 @@ _SETTINGS_STORES = ('Local Extension Settings', 'Sync Extension Settings',
                     'Managed Extension Settings')
 _STATE_STORE = 'Extension State'
 _GRAMMARLY = 'kbfnbcaeplbcioakkpcpgfkobkghlhen'
+# The id Grammarly has on the Microsoft Edge Add-ons store, read from the Extensions folder of an Edge
+# profile it was installed into from that store.
+_GRAMMARLY_EDGE = 'cnlefmmeadmemmdciolhbnfeacpdfbkd'
 _SETTINGS_DICTIONARIES = ('settings', 'opsettings')
 _READ = ('files read',)
 
 
 def _grammarly_folder(name):
-    return name == f'Local Extension Settings/{_GRAMMARLY}'
+    return name in (f'Local Extension Settings/{_GRAMMARLY}', f'Local Extension Settings/{_GRAMMARLY_EDGE}')
 
 
 _grammarly_folder.folder_label = 'Grammarly Local Extension Settings'
