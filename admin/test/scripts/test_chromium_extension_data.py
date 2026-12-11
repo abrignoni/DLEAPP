@@ -129,6 +129,12 @@ class ExtensionDataTest(unittest.TestCase):
             (4, 'Current value', '', 7, 3),
         ])
 
+    def test_grammarly_edge_add_ons_id(self):
+        write_log(self.root / EDGE / 'Local Extension Settings' / 'cnlefmmeadmemmdciolhbnfeacpdfbkd', [
+            (b'activeTab', json.dumps({'id': 7, 'url': 'https://example.net/', 'windowId': 3}).encode())])
+        (_headers, rows, _source), _log = self._run('chromiumGrammarlyActiveTab')
+        self.assertEqual([row[:3] for row in rows], [(1, 'Current value', 'https://example.net/')])
+
     def test_data_without_install_record(self):
         self._extension_state(CHROME)                      # VDH keys only, newest a deletion
         self._grammarly(CHROME)
