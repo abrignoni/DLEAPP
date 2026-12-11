@@ -653,10 +653,24 @@ Imported as a module by 2 artifact module(s), whose uses of its names are not co
 | 0 | `local_storage_value` | `local_storage_value(value, conversion, compression)` | A LocalStorage value as text, following Mozilla's LSValue conversion and compression types. |
 | 0 | `optional` | `optional(db, table, names, alias='')` | (no docstring) |
 | 0 | `read_artifact` | `read_artifact(context, filename, reader, label)` | Read each profile independently, including WAL; the paths read go to the located-at list. |
-| 0 | `read_local_storage` | `read_local_storage(context, label)` | Rows from each profile's storage/default/&lt;origin&gt;/ls/data.sqlite. |
+| 0 | `read_local_storage` | `read_local_storage(context, label, names=None)` | Rows from each profile's storage/default/&lt;origin&gt;/ls/data.sqlite. With names, a |
 | 0 | `snappy_raw_uncompress` | `snappy_raw_uncompress(data)` | Raw Snappy (no framing), as google/snappy format_description.txt defines it. |
 | 0 | `timestamp` | `timestamp(value, units=1000000)` | Integer Unix timestamp; zero/NULL are left blank, preserving microseconds. |
 | 0 | `visits` | `visits(db)` | (no docstring) |
+
+## `scripts.firefox_settings`
+
+`scripts/firefox_settings.py`
+
+Imported as a module by 2 artifact module(s), whose uses of its names are not counted below.
+
+| Used by | Name | Signature | First docstring line |
+| ---: | --- | --- | --- |
+| 0 | `extension_names` | `extension_names(context)` | A function (store_path, origin) -&gt; (Add-on ID, Add-on Name) for a store under |
+| 0 | `extensions` | `extensions(document)` | Only extension records; do not infer execution or a manual installation. |
+| 0 | `permissions` | `permissions(db)` | Prefer the current store, even if empty, over a leftover migration table. |
+| 0 | `read_extensions` | `read_extensions(context)` | (no docstring) |
+| 0 | `string_prefs` | `string_prefs(text)` | {name: value} for every complete user_pref("name", "string value"); statement in a |
 
 ## `scripts.libedit_history`
 
@@ -939,7 +953,7 @@ Imported as a module by 1 artifact module(s), whose uses of its names are not co
 | 0 | `clone_value` | `clone_value(raw)` | (value, trailing byte count) for a decompressed structured-clone buffer. |
 | 0 | `decode_key` | `decode_key(blob)` | An encoded IndexedDB key as a JSON-ready value. |
 | 0 | class `NotDecoded` | | A value uses a part of the format this reader does not decode. |
-| 0 | `read_indexeddb` | `read_indexeddb(context, label)` | Rows from each profile's storage/default/&lt;origin&gt;/idb/&lt;name&gt;.sqlite. |
+| 0 | `read_indexeddb` | `read_indexeddb(context, label, names=None)` | Rows from each profile's storage/default/&lt;origin&gt;/idb/&lt;name&gt;.sqlite. With names, a |
 
 ## `scripts.firefox_logins`
 
@@ -980,18 +994,6 @@ Imported as a module by 1 artifact module(s), whose uses of its names are not co
 | 0 | `mozlz4_decompress` | `mozlz4_decompress(data)` | The contents of a file IOUtils wrote with compression on. |
 | 0 | `read_session_store` | `read_session_store(context, label)` | Rows from each profile's sessionstore file and sessionstore-backups copies. |
 | 0 | `session_rows` | `session_rows(state, prefix='')` | Row values, less the file columns, for every tab history entry a state holds. |
-
-## `scripts.firefox_settings`
-
-`scripts/firefox_settings.py`
-
-Imported as a module by 1 artifact module(s), whose uses of its names are not counted below.
-
-| Used by | Name | Signature | First docstring line |
-| ---: | --- | --- | --- |
-| 0 | `extensions` | `extensions(document)` | Only extension records; do not infer execution or a manual installation. |
-| 0 | `permissions` | `permissions(db)` | Prefer the current store, even if empty, over a leftover migration table. |
-| 0 | `read_extensions` | `read_extensions(context)` | (no docstring) |
 
 ## `scripts.java_serialization`
 
