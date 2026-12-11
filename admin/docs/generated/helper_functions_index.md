@@ -995,6 +995,19 @@ Imported as a module by 1 artifact module(s), whose uses of its names are not co
 | 0 | `read_session_store` | `read_session_store(context, label)` | Rows from each profile's sessionstore file and sessionstore-backups copies. |
 | 0 | `session_rows` | `session_rows(state, prefix='')` | Row values, less the file columns, for every tab history entry a state holds. |
 
+## `scripts.firefox_telemetry`
+
+`scripts/firefox_telemetry.py`
+
+Imported as a module by 1 artifact module(s), whose uses of its names are not counted below.
+
+| Used by | Name | Signature | First docstring line |
+| ---: | --- | --- | --- |
+| 0 | `read_addons` | `read_addons(context, label)` | One row per add-on per archived ping that lists it. |
+| 0 | `read_toolbar_changes` | `read_toolbar_changes(context, label)` | One row per browser.ui.customized_widgets key in each archived ping. |
+| 0 | `read_toolbar_layout` | `read_toolbar_layout(context, label)` | One row per add-on toolbar widget in each profile's browser.uiCustomization.state. |
+| 0 | `widget_id` | `widget_id(addon)` | The toolbar widget ID Firefox builds from an add-on ID (makeWidgetId + suffix). |
+
 ## `scripts.java_serialization`
 
 `scripts/java_serialization.py`
