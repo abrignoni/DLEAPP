@@ -24,8 +24,8 @@ V1 = [('VolumeGuid', GUID), ('VolumeNameLength', '2'), ('VolumeName', 'D:'), ('I
       ('AvailabeSpaceDeltaStr', '0.50 GB'), ('AvailableClustersMin', '393216'), ('AvailableClustersMax', '524288'),
       ('UnallocatedClustersMin', '393216'), ('UnallocatedClustersMax', '524288'), ('VolumeSizeInBytes', '8589934592'),
       ('ClusterSize', '4096')]
-V0 = [('VolumeGuid', GUID), ('VolumeNameLength', '2'), ('VolumeName', 'C:'), ('LowestFreeSpaceInBytes', '41999781888'),
-      ('HighestFreeSpaceInBytes', '43576713216'), ('IsBootVolume', 'True')]
+V0 = [('VolumeGuid', GUID), ('VolumeNameLength', '2'), ('VolumeName', 'C:'), ('LowestFreeSpaceInBytes', '41000000512'),
+      ('HighestFreeSpaceInBytes', '43000000512'), ('IsBootVolume', 'True')]
 
 
 def record(record_id, fields, event_id='142'):
@@ -55,7 +55,7 @@ class RowTest(unittest.TestCase):
 
     def test_the_older_layout_fills_the_byte_columns_only(self):
         self.assertEqual(free_space.free_space_row(record('3', V0)),
-                         (TIME, 'C:', GUID, 'True', '', '', '', '', '', '', '41999781888', '43576713216', '', '',
+                         (TIME, 'C:', GUID, 'True', '', '', '', '', '', '', '41000000512', '43000000512', '', '',
                           '3', 'LAB-PC'))
 
 
