@@ -516,20 +516,20 @@ class ExtensionActivityTest(unittest.TestCase):
         self._backup('notes.tsv', 'https://g.test/\tU1796690000000\t0\tNot a backup\r\n')
         headers, rows, source, log = self._run('chromiumHistoryTrendsUnlimitedBackups')
         self.assertEqual(headers, (('Visit Time', 'datetime'), 'URL', 'Title', 'Transition', 'Transition (as stored)',
-                                   'Backup Kind', 'Date in File Name (local)', ('Line', 'number'), 'Source File'))
+                                   'Backup Kind', 'Date or Time in File Name (local)', ('Line', 'number'), 'Source File'))
         auto = 'Users/kd/Downloads/htu_autobackup_20261207_incremental.tsv'
         manual = 'Users/kd/Downloads/htu_backup_20261207_101112.tsv'
         self.assertEqual(rows, [
             (_when(2026, 12, 8, 0, 33, 20, 123500), 'https://a.test/', 'A title', 'typed', '1',
-             'Automatic (incremental)', '20261207', 1, auto),
+             'Auto backup (incremental)', '20261207', 1, auto),
             (_when(2025, 12, 12, 8, 0), 'https://b.test/', '', 'typed', '805306369',
-             'Automatic (incremental)', '20261207', 3, auto),
+             'Auto backup (incremental)', '20261207', 3, auto),
             (_when(2026, 12, 8, 0, 33, 20), 'https://c.test/', '', 'unknown', '11',
-             'Automatic (incremental)', '20261207', 4, auto),
+             'Auto backup (incremental)', '20261207', 4, auto),
             (_when(2026, 12, 8, 0, 33, 20), 'https://e.test/', 'Caf\u00e9', 'form_submit', 'form_submit',
-             'Automatic (incremental)', '20261207', 7, auto),
+             'Auto backup (incremental)', '20261207', 7, auto),
             (_when(2026, 12, 8, 0, 33, 20), 'https://f.test/', 'Manual', 'reload', '8',
-             'Manual (Backup History)', '20261207_101112', 1, manual),
+             'Export History', '20261207_101112', 1, manual),
         ])
         self.assertEqual(sorted(source.split('\n')), [str(self.root / auto), str(self.root / manual)])
         self.assertTrue(any('line 5 has 5 tab-separated fields' in line for line in log))
@@ -542,6 +542,14 @@ class ExtensionActivityTest(unittest.TestCase):
         self.assertEqual([(r[1], r[7]) for r in rows], [('https://a.test/', 1), ('https://b.test/', 2)])
         self.assertTrue(any('line 2, the last, has no line break' in line for line in log))
 
+    def test_history_trends_backup_split_and_suffixed_names(self):
+        self._backup('htu_autobackup_20261207_full_part2.tsv', 'https://a.test/\tU1796690000000\t0\tA\r\n')
+        self._backup('htu_autobackup_20261207_incremental (1).tsv', 'https://b.test/\tU1796690000000\t0\tB\r\n')
+        _headers, rows, _source, _log = self._run('chromiumHistoryTrendsUnlimitedBackups')
+        self.assertEqual(sorted((r[1], r[5], r[6]) for r in rows), [
+            ('https://a.test/', 'Auto backup (full)', '20261207'),
+            ('https://b.test/', 'Auto backup (incremental)', '20261207')])
+
     def test_history_trends_compressed_backup(self):
         path = self.root / 'Users' / 'kd' / 'Downloads' / 'htu_autobackup_20261207_full.zip'
         path.parent.mkdir(parents=True)
@@ -553,8 +561,8 @@ class ExtensionActivityTest(unittest.TestCase):
         _headers, rows, source, log = self._run('chromiumHistoryTrendsUnlimitedBackups')
         zip_path = 'Users/kd/Downloads/htu_autobackup_20261207_full.zip'
         self.assertEqual([(r[1], r[5], r[8]) for r in rows], [
-            ('https://a.test/', 'Automatic (full)', f'{zip_path} (member htu_autobackup_20261207_full_part1.tsv)'),
-            ('https://b.test/', 'Automatic (full)', f'{zip_path} (member htu_autobackup_20261207_full_part2.tsv)')])
+            ('https://a.test/', 'Auto backup (full)', f'{zip_path} (member htu_autobackup_20261207_full_part1.tsv)'),
+            ('https://b.test/', 'Auto backup (full)', f'{zip_path} (member htu_autobackup_20261207_full_part2.tsv)')])
         self.assertEqual(source, str(path))
         self.assertTrue(any('htu_autobackup_20261208_full.zip: BadZipFile' in line for line in log))
 
