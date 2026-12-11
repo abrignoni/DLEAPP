@@ -276,7 +276,8 @@ class FirefoxTest(unittest.TestCase):
             for prefix in ('root/Library/Application Support/Firefox/Profiles/p/',
                            'root/Users/A/AppData/Roaming/Mozilla/Firefox/Profiles/p/',
                            'root/home/a/.mozilla/firefox/p/'):
-                for suffix in ('', '-wal', '-shm'):
+                # SQLite sidecars only where the store pattern takes a suffix (prefs.js has none).
+                for suffix in ('', '-wal', '-shm') if artifact['paths'][0].endswith('*') else ('',):
                     self.assertEqual(sum(fnmatch.fnmatchcase(prefix+filename+suffix, pattern)
                                          for pattern in artifact['paths']), 1)
 
