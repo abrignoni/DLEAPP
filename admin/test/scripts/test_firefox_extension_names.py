@@ -205,6 +205,33 @@ class ExtensionNamesTest(unittest.TestCase):
                 (f'moz-extension://{UUID_A}/extra', '', ''),
                 ('moz-extension://not-a-uuid', '', '')]))
 
+    def test_ambiguous_uuid_and_lone_surrogates_get_blanks(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            one = self._profile(root, 'aa11.default-release',
+                                {'a@example.test': UUID_A, 'b@example.test': UUID_A,
+                                 'c@example.test': UUID_B, '\ud800': UUID_GONE},
+                                [{'id': 'c@example.test', 'defaultLocale': {'name': '\ud800'}}])
+            stores = [self._store(one, 'x1', f'moz-extension://{UUID_A}'),
+                      self._store(one, 'x2', f'moz-extension://{UUID_B}'),
+                      self._store(one, 'x3', f'moz-extension://{UUID_GONE}')]
+            files = [str(p) for p in stores] + [str(one/'prefs.js'), str(one/'extensions.json')]
+
+            class Context:
+                def get_files_found(self):
+                    return files
+
+                def get_relative_path(self, path):
+                    return str(pathlib.Path(path).relative_to(root))
+            context = Context()
+            with patch.object(idb, 'logfunc'):
+                rows, _ = idb.read_indexeddb(context, 'Firefox IndexedDB',
+                                             firefox_settings.extension_names(context))
+            self.assertEqual(sorted((row[0], row[1], row[2]) for row in rows), sorted([
+                (f'moz-extension://{UUID_A}', '', ''),
+                (f'moz-extension://{UUID_B}', 'c@example.test', ''),
+                (f'moz-extension://{UUID_GONE}', '', '')]))
+
     def test_without_names_rows_keep_their_shape(self):
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory)

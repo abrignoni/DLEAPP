@@ -180,6 +180,17 @@ _UUID = re.compile(r'[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}
 _EXTENSION_ORIGIN = re.compile(r'moz-extension://(' + _UUID.pattern + r')(?:\^[^/]*)?')
 
 
+def _text(value):
+    """True for a non-empty string that encodes as UTF-8 (a JSON lone surrogate does not)."""
+    if not isinstance(value, str) or not value:
+        return False
+    try:
+        value.encode('utf-8')
+    except UnicodeEncodeError:
+        return False
+    return True
+
+
 def extension_names(context):
     """A function (store_path, origin) -> (Add-on ID, Add-on Name) for a store under
     <profile>/storage/default/<origin>/<kind>/<file>. A moz-extension origin's host is the
@@ -204,17 +215,23 @@ def extension_names(context):
             if name == 'prefs.js':
                 mapping = json.loads(string_prefs(text).get('extensions.webextensions.uuids', '{}'))
                 if isinstance(mapping, dict):
-                    entry['uuids'] = {uuid.lower(): addon for addon, uuid in mapping.items()
-                                      if isinstance(addon, str) and addon and isinstance(uuid, str)
-                                      and _UUID.fullmatch(uuid)}
+                    uuids, claimed = {}, {}
+                    for addon, uuid in mapping.items():
+                        if _text(addon) and isinstance(uuid, str) and _UUID.fullmatch(uuid):
+                            claimed.setdefault(uuid.lower(), set()).add(addon)
+                    for uuid, addons in claimed.items():
+                        # A UUID claimed by two add-on IDs names neither.
+                        if len(addons) == 1:
+                            uuids[uuid] = next(iter(addons))
+                    entry['uuids'] = uuids
             else:
                 document = json.loads(text)
                 names = {}
                 for addon in document.get('addons', []) if isinstance(document, dict) else []:
-                    if isinstance(addon, dict) and isinstance(addon.get('id'), str) and addon['id']:
+                    if isinstance(addon, dict) and _text(addon.get('id')):
                         locale = addon.get('defaultLocale')
                         label = locale.get('name') if isinstance(locale, dict) else None
-                        names[addon['id']] = label if isinstance(label, str) else ''
+                        names[addon['id']] = label if _text(label) else ''
                 entry['names'] = names
         except (OSError, ValueError, TypeError, AttributeError, RecursionError):
             logfunc(f'Firefox add-on names: could not read {name} in a profile')
