@@ -75,6 +75,39 @@ class TreeTest(unittest.TestCase):
         return func.__wrapped__(FakeContext(self.paths, self.root))
 
 
+class ToolCallsTest(TreeTest):
+    def test_decision_denial_mode_and_unanswered_call(self):
+        def call(call_id, name, ts):
+            return assistant([{'type': 'tool_use', 'id': call_id, 'name': name, 'input': {'command': name}}], ts=ts)
+
+        def answer(call_id, text, **extra):
+            return user([{'type': 'tool_result', 'tool_use_id': call_id, 'content': text}], **extra)
+
+        self.add(f'u/.claude/projects/C--p/{SID}.jsonl', jsonl(
+            user('go', promptId='p1', permissionMode='default'),
+            call('t1', 'Bash', '2026-11-09T01:00:00.000Z'),
+            answer('t1', 'ran', promptId='p1', sandboxed=False,
+                   permissionDecision={'decision': 'accept', 'source': 'user_temporary'}),
+            {'type': 'api-request-blob', 'message': {'content': [
+                {'type': 'tool_use', 'id': 't9', 'name': 'Bash', 'input': {}}]}},
+            call('t2', 'Write', '2026-11-09T01:00:01.000Z'),
+            user([{'type': 'tool_result', 'tool_use_id': 't2', 'content': 'denied', 'is_error': True}],
+                 promptId='p1', toolDenialKind='user-rejected', userFeedback='no'),
+            call('t3', 'Read', '2026-11-09T01:00:02.000Z')))
+        headers, rows, _source = self.run_artifact(cs.claudeCodeToolCalls)
+        names = [h[0] if isinstance(h, tuple) else h for h in headers]
+        got = [dict(zip(names, row)) for row in rows]
+        self.assertEqual([r['Tool'] for r in got], ['Bash', 'Write', 'Read'])
+        self.assertEqual((got[0]['Decision'], got[0]['Decision Source'], got[0]['Sandboxed'],
+                          got[0]['Prompt Permission Mode'], got[0]['Result'], got[0]['Denial Kind']),
+                         ('accept', 'user_temporary', 'No', 'default', 'ran', ''))
+        self.assertEqual((got[1]['Denial Kind'], got[1]['Decision'], got[1]['User Feedback'], got[1]['Sandboxed']),
+                         ('user-rejected', '', 'no', ''))
+        self.assertEqual([r['Result Error'] for r in got], ['', 'Yes', ''])
+        self.assertEqual((got[2]['Result Time'], got[2]['Result'], got[2]['Decision'],
+                          got[2]['Prompt Permission Mode']), ('', '', '', ''))
+
+
 class MessagesTest(TreeTest):
     def test_rows_tools_media_and_skips(self):
         self.add(f'u/.claude/projects/C--p/{SID}.jsonl', jsonl(
