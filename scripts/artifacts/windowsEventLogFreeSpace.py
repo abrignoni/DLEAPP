@@ -44,7 +44,7 @@ __artifacts_v2__ = {
             "Read from the .evtx files in Windows/System32/winevt/Logs; the report's located-at line names the files that gave rows. "
             "An event log is divided into 64 KiB chunks. Each chunk header stores a free space offset, the offset to the free space in the chunk, which the same document says can instead point to the end of the chunk. Each record carries a signature, its size, its identifier (shown here as Record Number), the time it was written and a copy of its size (libevtx, 'Windows XML Event Log (EVTX) format', https://github.com/libyal/libevtx/blob/8947fb4974378dfe6e480100c280a7a3255dc226/documentation/Windows%20XML%20Event%20Log%20(EVTX).asciidoc). "
             "python-evtx, which the other event log artifacts read through, stops at that offset (https://github.com/williballenthin/python-evtx/blob/cab997af04b6caae68b306e5c2c40b3aa751454e/Evtx/Evtx.py#L436-L447) and computes the chunk's event records checksum only up to it (https://github.com/williballenthin/python-evtx/blob/cab997af04b6caae68b306e5c2c40b3aa751454e/Evtx/Evtx.py#L338-L344). "
-            "Each row is a run of bytes past that offset that is framed as a record: the signature, a size that fits the chunk and the same size repeated at its end. libevtx's recovery notes describe the same search, and say matching sizes do not by themselves show a record can be recovered. On the triage samples below, 93 such rows had a zero or out of range written time and were Not decoded. A record whose number and written time match a record in use in the same file is not listed, nor is a byte-for-byte repeat of a row already listed from the same file, or one whose number is above 2^63-1. The run log counts each. A record can appear in more than one version in a file. A record whose beginning or end was written over is not found. "
+            "Each row is a run of bytes past that offset that is framed as a record: the signature, a size that fits the chunk and the same size repeated at its end. libevtx's recovery notes describe the same search, and say matching sizes do not by themselves show a record can be recovered. On the triage samples below, 93 such rows had a zero or out of range written time and were Not decoded. A record whose number and written time match a record in use in the same file is not listed, nor is a byte-for-byte repeat of a row already listed from the same file (the copy that decoded best is the one listed), or one whose number is above 2^63-1. The run log counts each. A record can appear in more than one version in a file. A record whose beginning or end was written over is not found. "
             'The artifact does not establish why a record is there. In the known data below, clearing a log left such records. On three triage samples, 1,104 of 1,172 rows were in logs that no log-cleared record on the same image names. A row is not by itself a sign that a log was cleared, and no rows is not a sign that none was: see Event Logs Cleared. '
             "Written Time is the time in the record's own header, in UTC. It is blank when the header holds zero, and a row that is not a real record can show a time far outside the life of the log. Record Number is the header's number. In the known data numbering carried on after a clear. File Offset is the record's position in the log file. "
             "A record is decoded with the template it points to in its own chunk, and only when that template still carries the identifier the record names and the decoded record number equals the header's. Decode Status says Decoded, Partly decoded (a nested part, which can be the event data, could not be read, and what it held is blank) or Not decoded with the reason (the other event columns are then blank). Names and templates are shared across a chunk, so one written over since can make a decode differ from what was first logged. The checks above do not rule that out. "
@@ -211,6 +211,11 @@ def event_data(event):
                      for name, value in pairs for piece in classic_strings([value]))
 
 
+def _rank(status):
+    """0 for a full decode, 1 for a partial one, 2 for a record that was not decoded."""
+    return 0 if status == 'Decoded' else 1 if status.startswith('Partly') else 2
+
+
 def log_rows(data, counts):
     """One tuple per record found past the used part of a chunk, without the file column."""
     with_leftovers = []
@@ -221,7 +226,7 @@ def log_rows(data, counts):
         if past:
             with_leftovers.append(base)
     rows = []
-    seen = set()
+    seen = {}
     for base in with_leftovers:
         block = data[base:base + _CHUNK]
         header = evtx.ChunkHeader(data, base)
@@ -233,20 +238,24 @@ def log_rows(data, counts):
                 counts['records numbered above 2^63-1, not listed'] += 1
                 continue
             digest = hashlib.sha256(block[offset:offset + size]).digest()
-            if digest in seen:
-                counts['identical repeats, not listed'] += 1
-                continue
-            seen.add(digest)
             reason = template_problem(block, offset, size)
             if reason:
                 event, status = None, f'Not decoded: {reason}'
             else:
                 event, status = decode(data, header, base + offset, number)
-            rows.append((
+            row = (
                 filetime(written), number, status,
                 event.channel if event else '', event.provider if event else '',
                 event.event_id if event else '', event.computer if event else '',
-                event.user_sid if event else '', event_data(event) if event else '', base + offset))
+                event.user_sid if event else '', event_data(event) if event else '', base + offset)
+            if digest not in seen:
+                seen[digest] = len(rows)
+                rows.append(row)
+                continue
+            # The same bytes in another chunk: keep the copy that decoded best, with its own offset.
+            counts['identical repeats, not listed'] += 1
+            if _rank(row[2]) < _rank(rows[seen[digest]][2]):
+                rows[seen[digest]] = row
     return rows
 
 

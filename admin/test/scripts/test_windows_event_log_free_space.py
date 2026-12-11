@@ -132,6 +132,16 @@ class FreeSpaceRecordsTest(unittest.TestCase):
         self.assertEqual([row[1] for row in rows], [6])
         self.assertEqual(counts['records numbered above 2^63-1, not listed'], 1)
 
+    def test_the_best_decoded_copy_of_identical_bytes_is_the_one_listed(self):
+        damaged = chunk([filler(41)], [record(5, 0x300, 7)], template(0x300, 9))
+        intact = chunk([filler(42)], [record(5, 0x300, 7)], template(0x300, 7))
+        counts = Counter()
+        rows = module.log_rows(log(damaged + intact), counts)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0][2], 'Decoded')
+        self.assertEqual(rows[0][9], 0x1000 + 0x10000 + 0x200 + 0x800)
+        self.assertEqual(counts['identical repeats, not listed'], 1)
+
 
 if __name__ == '__main__':
     unittest.main()
