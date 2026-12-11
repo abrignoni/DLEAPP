@@ -412,10 +412,11 @@ def read_indexeddb(context, label, names=None):
     return output, '\n'.join(sources)
 
 
-def _stored_file_value(path, file_ids, data):
+def _stored_file_value(path, file_ids, data, read_from):
     """The structured-clone buffer of a value Firefox wrote to a file in <name>.files/ (ActorsParent.cpp,
     ObjectStoreAddOrPutRequestOp): data holds the flags in its upper 32 bits and, in its lower 32 bits,
-    the position in file_ids of the file's token, '.' and the file id for a structured clone."""
+    the position in file_ids of the file's token, '.' and the file id for a structured clone. The path
+    of a file that was opened is appended to read_from."""
     flags, index = (data >> 32) & 0xFFFFFFFF, data & 0xFFFFFFFF
     tokens = (file_ids or '').split(' ') if isinstance(file_ids, str) else []
     if index >= len(tokens) or not tokens[index].startswith('.') or not tokens[index][1:].isdigit():
@@ -426,6 +427,7 @@ def _stored_file_value(path, file_ids, data):
         raise NotDecoded('stored in a file that is not in the extraction')
     with open(stored, 'rb') as handle:
         raw = handle.read()
+    read_from.append(stored)
     if flags & 1:
         # kCompressedFlag: the file is a Snappy framed stream with Mozilla's CRC (SnappyCompressOutputStream).
         out = io.BytesIO()
@@ -437,15 +439,18 @@ def _stored_file_value(path, file_ids, data):
     return raw
 
 
-def read_store_records(path, relative, label):
-    """(database name, origin, [(object store, key, value, status)]) for one idb/<name>.sqlite, or None
-    when it cannot be read. value is None when status is not Decoded; key is None when it does not decode.
-    A value Firefox wrote to a file beside the database is read from that file."""
+def read_store_records(path, relative, label, accept=None):
+    """(database name, origin, [(object store, key, value, status)], [stored files read]) for one
+    idb/<name>.sqlite, or None when it cannot be read or accept(name, origin) is false, which is asked
+    before any value is read. value is None when status is not Decoded; key is None when it does not
+    decode. A value Firefox wrote to a file beside the database is read from that file."""
     db = open_sqlite_db_readonly(path)
     if db is None:
         return None
     try:
         database = db.execute('SELECT name, origin FROM database LIMIT 1').fetchone() or ('', '')
+        if accept is not None and not accept(database[0], database[1]):
+            return None
         stores = dict(db.execute('SELECT id, name FROM object_store').fetchall())
         rows = db.execute('SELECT object_store_id, key, file_ids, data FROM object_data '
                           'ORDER BY object_store_id, key').fetchall()
@@ -454,7 +459,7 @@ def read_store_records(path, relative, label):
         return None
     finally:
         db.close()
-    out = []
+    out, read_from = [], []
     for store_id, key, file_ids, data in rows:
         try:
             key_value = decode_key(key)
@@ -462,7 +467,7 @@ def read_store_records(path, relative, label):
             key_value = None
         try:
             if isinstance(data, int) and not isinstance(data, bool):
-                raw = _stored_file_value(path, file_ids, data)
+                raw = _stored_file_value(path, file_ids, data, read_from)
             elif isinstance(data, (bytes, bytearray, memoryview)):
                 raw = snappy_raw_uncompress(data)
             else:
@@ -474,4 +479,4 @@ def read_store_records(path, relative, label):
         except (ValueError, TypeError, struct.error, UnicodeDecodeError, OSError, IndexError) as exc:
             value, status = None, f'Not decoded: {exc}'
         out.append((stores.get(store_id, ''), key_value, value, status))
-    return database[0], database[1], out
+    return database[0], database[1], out, read_from

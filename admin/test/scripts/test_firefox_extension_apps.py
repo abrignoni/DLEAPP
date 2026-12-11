@@ -2,6 +2,7 @@
 database and value is built by hand for the test."""
 
 import json
+import os
 import pathlib
 import sqlite3
 import struct
@@ -156,6 +157,15 @@ class ExtensionAppsTest(unittest.TestCase):
         self.assertEqual(sum('onetab.sqlite' in line for line in sources.split('\n')), 2)
         self.assertTrue(any(line.endswith('prefs.js') for line in sources.split('\n')))
 
+    def test_only_the_matching_database_is_decoded(self):
+        profile = self.profile('a.default', {'extension@one-tab.com': ONETAB_UUID, 'decoy@kd.test': DECOY_UUID})
+        self.onetab(profile, ONETAB_UUID, ['one', 'two'])
+        self.onetab(profile, DECOY_UUID, ['decoy', 'decoy'])
+        with patch.object(firefox_indexeddb, 'clone_value', wraps=firefox_indexeddb.clone_value) as cloned:
+            _, rows, _, _ = self.run_artifact(apps.firefoxOneTabSavedTabs)
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(cloned.call_count, 3)
+
     def test_unmapped_origin_gives_no_rows(self):
         profile = self.profile('a.default', {})
         self.onetab(profile, ONETAB_UUID, ['one'])
@@ -171,13 +181,16 @@ class ExtensionAppsTest(unittest.TestCase):
         files = path.parent/f'{path.stem}.files'
         files.mkdir()
         (files/'7').write_bytes(framed(buffer(session)))
-        _, rows, _, _ = self.run_artifact(apps.firefoxTabSessionManagerSessions)
+        _, rows, sources, _ = self.run_artifact(apps.firefoxTabSessionManagerSessions)
         self.assertEqual(len(rows), 2)
         kept = [row for row in rows if row[7] == 's1'][0]
         self.assertEqual((kept[3], kept[5], kept[6], kept[8], kept[9], kept[10]),
                          ('kept', 'big', 'winClose', '1', 5, 'Decoded'))
         missing = [row for row in rows if row[7] == 's2'][0]
         self.assertEqual(missing[10], 'Not decoded: stored in a file that is not in the extraction')
+        lines = sources.split('\n')
+        self.assertTrue(any(line.endswith(os.path.join(f'{path.stem}.files', '7')) for line in lines))
+        self.assertFalse(any(line.endswith(os.path.join(f'{path.stem}.files', '8')) for line in lines))
 
     def test_obsidian_history_and_highlights_from_storage_local(self):
         profile = self.profile('a.default', {'clipper@obsidian.md': CLIPPER_UUID})
