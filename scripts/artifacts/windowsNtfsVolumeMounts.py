@@ -116,7 +116,7 @@ __artifacts_v2__ = {
                  "counted in the run log and not reported; every record of the tested logs rendered. A log marked "
                  "dirty is read past the chunks its header counts, and the run log says how many records came from "
                  "there. Reading needs the python-evtx package (pip install python-evtx). Not read: the log's other "
-                 "events, such as disk space summaries (142), deletions from known folders (151) and a USN journal "
+                 "events, such as disk space summaries (142, read by NTFS Volume Free Space), deletions from known folders (151) and a USN journal "
                  "created or deleted (500, 501).",
         "sample_data": {
             "af_case2_win10": "Windows 10 1809 build 17763 | 68 rows",
