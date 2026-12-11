@@ -5,6 +5,7 @@ Author: @AlexisBrignoni, Codex. Public tests use independently authored data onl
 
 import json
 import os
+import re
 from pathlib import PurePosixPath
 
 from scripts.firefox import columns, optional, timestamp
@@ -174,6 +175,11 @@ def string_prefs(text):
     return prefs
 
 
+_UUID = re.compile(r'[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}')
+# moz-extension://<UUID>, optionally followed by ^ and origin attributes, and nothing else.
+_EXTENSION_ORIGIN = re.compile(r'moz-extension://(' + _UUID.pattern + r')(?:\^[^/]*)?')
+
+
 def extension_names(context):
     """A function (store_path, origin) -> (Add-on ID, Add-on Name) for a store under
     <profile>/storage/default/<origin>/<kind>/<file>. A moz-extension origin's host is the
@@ -198,22 +204,26 @@ def extension_names(context):
             if name == 'prefs.js':
                 mapping = json.loads(string_prefs(text).get('extensions.webextensions.uuids', '{}'))
                 if isinstance(mapping, dict):
-                    entry['uuids'] = {str(uuid).lower(): addon for addon, uuid in mapping.items()}
+                    entry['uuids'] = {uuid.lower(): addon for addon, uuid in mapping.items()
+                                      if isinstance(addon, str) and addon and isinstance(uuid, str)
+                                      and _UUID.fullmatch(uuid)}
             else:
                 document = json.loads(text)
                 names = {}
                 for addon in document.get('addons', []) if isinstance(document, dict) else []:
                     if isinstance(addon, dict) and isinstance(addon.get('id'), str) and addon['id']:
                         locale = addon.get('defaultLocale')
-                        names[addon['id']] = (locale.get('name') if isinstance(locale, dict) else '') or ''
+                        label = locale.get('name') if isinstance(locale, dict) else None
+                        names[addon['id']] = label if isinstance(label, str) else ''
                 entry['names'] = names
         except (OSError, ValueError, TypeError, AttributeError, RecursionError):
             logfunc(f'Firefox add-on names: could not read {name} in a profile')
 
     def resolve(store_path, origin):
-        if not isinstance(origin, str) or not origin.startswith('moz-extension://'):
+        match = _EXTENSION_ORIGIN.fullmatch(origin) if isinstance(origin, str) else None
+        if not match:
             return '', ''
-        uuid = origin[len('moz-extension://'):].split('^')[0].split('/')[0].lower()
+        uuid = match.group(1).lower()
         profile = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(store_path)))))
         entry = by_profile.get(os.path.normpath(profile)) or {}
         addon = (entry.get('uuids') or {}).get(uuid)
