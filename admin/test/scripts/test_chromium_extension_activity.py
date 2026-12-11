@@ -16,6 +16,9 @@ import struct
 import sys
 import tempfile
 import unittest
+import warnings
+import zipfile
+import zlib
 from types import SimpleNamespace
 from unittest import mock
 
@@ -495,6 +498,124 @@ class ExtensionActivityTest(unittest.TestCase):
         self.assertNotIn('secret', repr(rows))
         self.assertEqual(len(source.split('\n')), 2)
 
+
+    def _backup(self, name, text):
+        path = self.root / 'Users' / 'kd' / 'Downloads' / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(text.encode('utf-8'))
+        return path
+
+    def test_history_trends_backup_files(self):
+        self._backup('htu_autobackup_20261207_incremental.tsv',
+                     'https://a.test/\tU1796690000123.5\t1\tA title\r\n'
+                     '\r\n'
+                     'https://b.test/\t13410000000000000\t805306369\t\r\n'
+                     'https://c.test/\tU1796690000000\t11\r\n'
+                     'https://d.test/\tU1796690000000\t0\tTab\there\r\n'
+                     '\tU1796690000000\t0\tNo URL\r\n'
+                     'https://e.test/\tU1796690000000\tform_submit\tCaf\u00e9\r\n')
+        self._backup('htu_backup_20261207_101112.tsv', 'https://f.test/\tU1796690000000\t8\tManual\r\n')
+        self._backup('notes.tsv', 'https://g.test/\tU1796690000000\t0\tNot a backup\r\n')
+        headers, rows, source, log = self._run('chromiumHistoryTrendsUnlimitedBackups')
+        self.assertEqual(headers, (('Visit Time', 'datetime'), 'URL', 'Title', 'Transition', 'Transition (as stored)',
+                                   'Backup Kind', 'Date or Time in File Name (local)', ('Line', 'number'), 'Source File'))
+        auto = 'Users/kd/Downloads/htu_autobackup_20261207_incremental.tsv'
+        manual = 'Users/kd/Downloads/htu_backup_20261207_101112.tsv'
+        self.assertEqual(rows, [
+            (_when(2026, 12, 8, 0, 33, 20, 123500), 'https://a.test/', 'A title', 'typed', '1',
+             'Auto backup (incremental)', '20261207', 1, auto),
+            (_when(2025, 12, 12, 8, 0), 'https://b.test/', '', 'typed', '805306369',
+             'Auto backup (incremental)', '20261207', 3, auto),
+            (_when(2026, 12, 8, 0, 33, 20), 'https://c.test/', '', 'unknown', '11',
+             'Auto backup (incremental)', '20261207', 4, auto),
+            (_when(2026, 12, 8, 0, 33, 20), 'https://e.test/', 'Caf\u00e9', 'form_submit', 'form_submit',
+             'Auto backup (incremental)', '20261207', 7, auto),
+            (_when(2026, 12, 8, 0, 33, 20), 'https://f.test/', 'Manual', 'reload', '8',
+             'Export History', '20261207_101112', 1, manual),
+        ])
+        self.assertEqual(sorted(source.split('\n')), [str(self.root / auto), str(self.root / manual)])
+        self.assertTrue(any('line 5 has 5 tab-separated fields' in line for line in log))
+        self.assertTrue(any('line 6 has a field' in line for line in log))
+        self.assertTrue(any('2 line(s) not read' in line for line in log))
+
+    def test_history_trends_backup_cut_short(self):
+        self._backup('htu_autobackup_20261207_full.tsv', 'https://a.test/\tU1796690000000\t0\tOne\r\nhttps://b.test/\tU1796690000000\t0')
+        _headers, rows, _source, log = self._run('chromiumHistoryTrendsUnlimitedBackups')
+        self.assertEqual([(r[1], r[7]) for r in rows], [('https://a.test/', 1), ('https://b.test/', 2)])
+        self.assertTrue(any('line 2, the last, has no line break' in line for line in log))
+
+    def test_history_trends_backup_split_and_suffixed_names(self):
+        self._backup('htu_autobackup_20261207_full_part2.tsv', 'https://a.test/\tU1796690000000\t0\tA\r\n')
+        self._backup('htu_autobackup_20261207_incremental (1).tsv', 'https://b.test/\tU1796690000000\t0\tB\r\n')
+        _headers, rows, _source, _log = self._run('chromiumHistoryTrendsUnlimitedBackups')
+        self.assertEqual(sorted((r[1], r[5], r[6]) for r in rows), [
+            ('https://a.test/', 'Auto backup (full)', '20261207'),
+            ('https://b.test/', 'Auto backup (incremental)', '20261207')])
+
+    def test_history_trends_backup_legacy_time_is_exact_and_bounded(self):
+        self._backup('htu_autobackup_20261207_full.tsv', 'https://a.test/\t13410000000000001\t0\tA\r\n'
+                                                       'https://b.test/\t' + '9' * 400 + '\t0\tB\r\n')
+        _headers, rows, _source, _log = self._run('chromiumHistoryTrendsUnlimitedBackups')
+        self.assertEqual([(r[0], r[1]) for r in rows], [(_when(2025, 12, 12, 8, 0, 0, 1), 'https://a.test/'),
+                                                       ('', 'https://b.test/')])
+
+    def test_history_trends_compressed_backup_repeated_and_unreadable_members(self):
+        path = self.root / 'Users' / 'kd' / 'Downloads' / 'htu_autobackup_20261207_full.zip'
+        path.parent.mkdir(parents=True)
+        with warnings.catch_warnings():
+            warnings.simplefilter('ignore')
+            with zipfile.ZipFile(path, 'w') as archive:
+                archive.writestr('p.tsv', 'https://a.test/\tU1796690000000\t0\tFirst\r\n')
+                archive.writestr('p.tsv', 'https://b.test/\tU1796690000000\t0\tSecond\r\n')
+                archive.writestr('q.tsv', 'https://c.test/\tU1796690000000\t0\tThird\r\n')
+        real_open = zipfile.ZipFile.open
+
+        def fake_open(archive, entry, *args, **kwargs):
+            if getattr(entry, 'filename', entry) == 'q.tsv':
+                raise RuntimeError('encrypted')
+            return real_open(archive, entry, *args, **kwargs)
+        with mock.patch.object(zipfile.ZipFile, 'open', fake_open):
+            _headers, rows, _source, log = self._run('chromiumHistoryTrendsUnlimitedBackups')
+        zip_path = 'Users/kd/Downloads/htu_autobackup_20261207_full.zip'
+        self.assertEqual([(r[1], r[8]) for r in rows], [
+            ('https://a.test/', f'{zip_path} (member p.tsv, entry 1 of 2 with that name)'),
+            ('https://b.test/', f'{zip_path} (member p.tsv, entry 2 of 2 with that name)')])
+        self.assertTrue(any('member q.tsv: RuntimeError' in line for line in log))
+
+    def test_history_trends_backup_transition_too_long_and_damaged_stream(self):
+        self._backup('htu_autobackup_20261207_full.tsv', 'https://a.test/\tU1796690000000\t' + '1' * 5000 + '\tA\r\n')
+        path = self.root / 'Users' / 'kd' / 'Downloads' / 'htu_autobackup_20261208_full.zip'
+        with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr('p.tsv', 'https://b.test/\tU1796690000000\t0\tB\r\n' * 50)
+        real_open = zipfile.ZipFile.open
+
+        def damaged_open(archive, entry, *args, **kwargs):
+            handle = real_open(archive, entry, *args, **kwargs)
+            handle.read = mock.Mock(side_effect=zlib.error('invalid stored block lengths'))
+            handle.read1 = handle.read
+            handle.readinto = mock.Mock(side_effect=zlib.error('invalid stored block lengths'))
+            return handle
+        with mock.patch.object(zipfile.ZipFile, 'open', damaged_open):
+            _headers, rows, source, log = self._run('chromiumHistoryTrendsUnlimitedBackups')
+        self.assertEqual([(r[1], r[3]) for r in rows], [('https://a.test/', 'unknown')])
+        self.assertEqual(len(source.split('\n')), 2)
+        self.assertTrue(any('member p.tsv: error' in line for line in log))
+
+    def test_history_trends_compressed_backup(self):
+        path = self.root / 'Users' / 'kd' / 'Downloads' / 'htu_autobackup_20261207_full.zip'
+        path.parent.mkdir(parents=True)
+        with zipfile.ZipFile(path, 'w') as archive:
+            archive.writestr('htu_autobackup_20261207_full_part2.tsv', 'https://b.test/\tU1796690000000\t0\tTwo\r\n')
+            archive.writestr('htu_autobackup_20261207_full_part1.tsv', 'https://a.test/\tU1796690000000\t1\tOne\r\n')
+            archive.writestr('readme.txt', 'not a part')
+        self._backup('htu_autobackup_20261208_full.zip', 'not a zip')
+        _headers, rows, source, log = self._run('chromiumHistoryTrendsUnlimitedBackups')
+        zip_path = 'Users/kd/Downloads/htu_autobackup_20261207_full.zip'
+        self.assertEqual([(r[1], r[5], r[8]) for r in rows], [
+            ('https://a.test/', 'Auto backup (full)', f'{zip_path} (member htu_autobackup_20261207_full_part1.tsv)'),
+            ('https://b.test/', 'Auto backup (full)', f'{zip_path} (member htu_autobackup_20261207_full_part2.tsv)')])
+        self.assertEqual(source.split('\n'), [str(path), str(path.with_name('htu_autobackup_20261208_full.zip'))])
+        self.assertTrue(any('htu_autobackup_20261208_full.zip: BadZipFile' in line for line in log))
 
 if __name__ == '__main__':
     unittest.main()

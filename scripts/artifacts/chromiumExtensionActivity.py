@@ -84,6 +84,45 @@ __artifacts_v2__ = {
             "windows11_arm_opera_360_cache_known_20261120": "Windows 11 build 26200 (ARM64), Opera 140.0.6074.36, Opera GX 139.0.6053.63 and 360 Safe Browser 16.1.2000.64 | 0 rows (no member matches the declared paths)",
         },
     },
+    "chromiumHistoryTrendsUnlimitedBackups": {
+        "name": "History Trends Unlimited Backup Files",
+        "description": "Visits in the backup files the History Trends Unlimited extension saves as downloads, in the browser's download folder, so they can outlast the browser's history, the extension's database and the extension itself: each visit's time, URL, title and transition, with the file it came from.",
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-12-11",
+        "last_update_date": "2026-12-11",
+        "requirements": "none",
+        "category": "Browsers",
+        "platforms": ("Windows", "macOS", "Linux"),
+        "paths": (
+            '*/htu_autobackup_*.tsv',
+            '*/htu_autobackup_*.zip',
+            '*/htu_backup_*.tsv',
+        ),
+        "output_types": ["html", "tsv", "lava"],
+        "artifact_icon": "trending-up",
+        "sample_data": {
+            "windows11_arm_htu_autobackup_known_20261210": "Windows 11 build 26200 (ARM64), History Trends Unlimited 1.8.9 auto backups from Google Chrome 157.0.8103.51 and Microsoft Edge 158.0.4370.61 | 71 rows",
+            "windows11_arm_edge_ext_k1_known_20261210": "Windows 11 build 26200 (ARM64), Microsoft Edge 158.0.4370.61, History Trends Unlimited 1.8.9 from the Edge Add-ons store | 0 rows (no member matches the declared paths)",
+            "windows11_arm_edge_ext_k2_known_20261210": "Windows 11 build 26200 (ARM64), Microsoft Edge 158.0.4370.61, History Trends Unlimited 1.8.9 from the Edge Add-ons store | 0 rows (no member matches the declared paths)",
+            "windows11_arm_edge_ext_k3_known_20261210": "Windows 11 build 26200 (ARM64), Microsoft Edge 158.0.4370.61, History Trends Unlimited 1.8.9 from the Edge Add-ons store removed | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_ext_batch3_k1_known_20261210": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, History Trends Unlimited 1.8.9 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_ext_batch3_k2_known_20261210": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, History Trends Unlimited 1.8.9 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_ext_batch3_k3_known_20261210": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51, History Trends Unlimited 1.8.9 removed | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_ext_batch2_k1_known_20261208": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_ext_batch2_k2_known_20261208": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_ext_batch2_k3_known_20261208": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_ext_batch1_k1_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_ext_batch1_k2_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_ext_batch1_k3_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_extensions_k1_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_extensions_k2_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_chrome_extensions_k3_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 0 rows (no member matches the declared paths)",
+            "mvs2026_macbookpro_macos15": "macOS 15.4, Google Chrome 142.0.7444.176 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_operagx_360se_known_20261107": "Windows 11 build 26200 (ARM64), Opera GX 139.0.6053.42 and 360 Safe Browser 16.1.2000.64 | 0 rows (no member matches the declared paths)",
+            "windows11_arm_opera_360_cache_known_20261120": "Windows 11 build 26200 (ARM64), Opera 140.0.6074.36, Opera GX 139.0.6053.63 and 360 Safe Browser 16.1.2000.64 | 0 rows (no member matches the declared paths)",
+        },
+        "notes": "Reads the backup files of the History Trends Unlimited extension (id pnmchffiealhkdloeffcdnbgdnedheme on the Chrome Web Store and ogampaomnmakdknlakdpbimlbjmphpei on the Microsoft Edge Add-ons store). The 1.8.9 build's code was read from its Extensions folder on the known data. It saves its visits through FileSaver's saveAs (js/offscreen.js lines 25-26), so a backup is an ordinary download, kept in the folder the browser downloads to, not in the extension's own storage. Automatic backup is on unless its setting is off (js/preferences.js lines 189-192); it runs at browser start when at least the set number of days, 7 by default (lines 202-204), has passed since the last backup, or when none is recorded (js/background.js lines 23-54, js/utils.js lines 482-495). It is incremental by default (lines 214-216) and uncompressed unless its compression setting is on (lines 259-262). An automatic backup is named htu_autobackup_<date>_<incremental or full>.tsv, the date YYYYMMDD in the local time of the computer it ran on (js/worker.js line 379, js/utils.js lines 101-109), with _part<n> added when one export is split (js/utils.js lines 627-632) and a .zip holding the .tsv parts when compressed (js/worker.js lines 520-536). Backup Now on the options page saves the same name (js/options.js lines 233-241), so the name does not show whether a backup was scheduled or clicked. Export History on the options page saves htu_backup_<YYYYMMDD_HHMMSS>.tsv, also local time (js/worker.js lines 405-410, js/utils.js lines 124-135). An incremental backup holds the visits newer than the last backup time the extension recorded, and one with no recorded time holds every visit (js/worker.js lines 376-386). Each line is the URL, U and the visit time, the transition as a number and the title, ending in CR LF (js/worker.js lines 464-470); the lines are in the extension's order (root domain, host, URL, time; js/worker.js line 498), and Line is the line number in the file. The reader applies the checks of the extension's own import (js/import-worker.js lines 239-317) for 3 and 4 field lines: lines end at CR or LF, fields are split at tabs, and only lines with 3 or 4 fields, a URL, a time and a transition are read; a line that fails those checks, for example a title holding a tab, is not read, and the run log gives its line number. The import also reads the 8 field analysis export, which is not saved under these names and is not read here, and it rejects a title holding a Unicode line or paragraph separator, which is read here. A last line with no line break, which the import rejects, is read and the log says the file may be cut short. Visit Time is the time after U as milliseconds since 1970 UTC, or a time without U as microseconds since 1601 UTC (js/utils.js lines 276-278). Transition is the name the extension's import gives the stored number (the low byte, from its list in js/utils.js lines 229-250, unknown past its end); a field that is already text is shown as written. Transition (as stored) is the field as written. Backup Kind and Date or Time in File Name (local) come from the file name; Backup Kind is Auto backup for an htu_autobackup_ name and Export History for an htu_backup_ name. Source File names the file, and the zip member for a compressed one; it is kept because the folder shows where the browser saved the backup, which the file name does not. A file is found by its name anywhere in the image, so a renamed file is not read; a name with a suffix added before the extension, such as (1), still matches (not on the known data). On the known data windows11_arm_htu_autobackup_known_20261210, the two auto backups History Trends Unlimited 1.8.9 saved on the Windows 11 lab VM, one from Chrome 157.0.8103.51 (htu_autobackup_20261209_incremental.tsv, 41 lines) and one from Microsoft Edge 158.0.4370.61 (htu_autobackup_20261210_incremental.tsv, 30 lines), placed under Users/kd/Downloads (the VM's Downloads folder was the host's shared folder, so the browser saved them there and they were copied into the zip): 71 rows. The 41 rows of the first file have the same Visit Time, URL, Title and Transition as the 41 rows History Trends Unlimited Visits gives for windows11_arm_chrome_ext_batch3_k2_known_20261210, and the 30 of the second the same as its 30 for windows11_arm_edge_ext_k2_known_20261210. In both runs the backup was saved when the browser was reopened, before Delete browsing data (All time) and the extension's removal, and both files were still in the Downloads folder afterwards, while the extension's database was gone after the removal (k3 of both runs) and, on the Chrome run, the browser's History held no visits after the clear. Backup Kind held Auto backup (incremental) on all 71 rows; no compressed, split or Export History file was on the known data, so those names and the .zip reading are covered by unit tests only.",
+    },
     "chromiumBrowsecVpnSettings": {
         "name": "Browsec VPN Settings",
         "description": "Settings changes logged by the Browsec VPN extension, each with its time: the recorded mode (proxy or direct), the country and the per-site rules after the change, and the server named in a connection test result.",
@@ -294,12 +333,17 @@ __artifacts_v2__ = {
     },
 }
 
+import decimal
+import io
 import json
 import os
+import re
 import shutil
 import sqlite3
 import struct
 import tempfile
+import zipfile
+import zlib
 
 from scripts.artifacts.chromiumExtensionApps import (_cell, _indexeddb_folder, _indexeddb_records, _iso_time,
                                                      _json_versions, _ms_time, _record_label, _same, _settings_folder, _versions,
@@ -514,6 +558,114 @@ def chromiumHistoryTrendsUnlimitedVisits(context):
     data_headers = (('Visit Time', 'datetime'), 'URL', 'Title', 'Host', 'Transition',
                     'Visit Date (local, as stored)', ('Hour (local, as stored)', 'number'), ('Visit ID', 'number'),
                     ('URL ID', 'number'), 'Extension ID', 'Browser', 'Profile', 'User', 'Source File')
+    return data_headers, data_list, '\n'.join(sources)
+
+
+# Transition names in the order of the extension's own list (js/utils.js lines 229-250 of the 1.8.9 build).
+_HTU_TRANSITIONS = ('link', 'typed', 'auto_bookmark', 'auto_subframe', 'manual_subframe', 'generated',
+                    'auto_toplevel', 'form_submit', 'reload', 'keyword', 'keyword_generated')
+_HTU_TIME = re.compile(r'U?\d+\.?\d*')
+_HTU_TRANSITION = re.compile(r'-?\d+|[a-z_]+', re.IGNORECASE)
+_HTU_BACKUP_NAME = re.compile(r'htu_(?:auto)?backup_(\d{8}(?:_\d{6})?)(?:_(incremental|full))?')
+_WINDOWS_EPOCH_US = 11644473600000000
+
+
+def _htu_backup_kind(name):
+    """The kind of backup and the local date or time in a backup file's name, as the extension names them."""
+    match = _HTU_BACKUP_NAME.match(name)
+    if match is None:
+        return '', ''
+    if name.startswith('htu_autobackup_'):
+        return f'Auto backup ({match.group(2) or "type not in the name"})', match.group(1)
+    return 'Export History', match.group(1)
+
+
+def _htu_transition(value):
+    if re.fullmatch(r'-?\d+', value):
+        try:
+            number = int(value) & 0xFF
+        except ValueError:
+            return 'unknown'
+        return _HTU_TRANSITIONS[number] if number < len(_HTU_TRANSITIONS) else 'unknown'
+    return value
+
+
+def _htu_backup_lines(handle, label, where):
+    """Visits of one backup file, read the way the extension's own import reads it."""
+    rows = []
+    skipped = 0
+    text = io.TextIOWrapper(handle, encoding='utf-8', errors='replace', newline=None)
+    for number, line in enumerate(text, 1):
+        if not line.endswith('\n'):
+            logfunc(f'{label}: {where}: line {number}, the last, has no line break; the file may be cut short')
+        line = line.rstrip('\n')
+        if not line:
+            continue
+        columns = line.split('\t')
+        if len(columns) not in (3, 4):
+            skipped += 1
+            logfunc(f'{label}: {where}: line {number} has {len(columns)} tab-separated fields, not 3 or 4; not read')
+            continue
+        url, visit_time, transition = columns[:3]
+        title = columns[3] if len(columns) == 4 else ''
+        if not url or not _HTU_TIME.fullmatch(visit_time) or not _HTU_TRANSITION.fullmatch(transition):
+            skipped += 1
+            logfunc(f'{label}: {where}: line {number} has a field the extension\'s import rejects; not read')
+            continue
+        if visit_time.startswith('U'):
+            when = _float_ms(visit_time[1:])
+        else:
+            when = _float_ms((decimal.Decimal(visit_time) - _WINDOWS_EPOCH_US) / 1000)
+        rows.append((when, url, title, _htu_transition(transition), transition, number))
+    if skipped:
+        logfunc(f'{label}: {where}: {skipped} line(s) not read')
+    return rows
+
+
+@artifact_processor
+def chromiumHistoryTrendsUnlimitedBackups(context):
+    label = 'History Trends Unlimited Backup Files'
+    data_list = []
+    sources = []
+    for path in sorted(set(context.get_files_found())):
+        if not os.path.isfile(path):
+            continue
+        name = os.path.basename(path)
+        kind, named = _htu_backup_kind(name)
+        if not kind:
+            continue
+        relative = context.get_relative_path(path)
+        sources.append(path)
+        parts = []
+        try:
+            if name.lower().endswith('.zip'):
+                with zipfile.ZipFile(path) as archive:
+                    entries = [entry for entry in archive.infolist() if entry.filename.lower().endswith('.tsv')]
+                    counts = {}
+                    for entry in entries:
+                        counts[entry.filename] = counts.get(entry.filename, 0) + 1
+                    seen = {}
+                    for entry in sorted(entries, key=lambda one: one.filename):
+                        seen[entry.filename] = seen.get(entry.filename, 0) + 1
+                        member = entry.filename
+                        if counts[member] > 1:
+                            member = f'{member}, entry {seen[member]} of {counts[member]} with that name'
+                        try:
+                            with archive.open(entry) as handle:
+                                parts.append((f'{relative} (member {member})',
+                                              _htu_backup_lines(handle, label, f'{relative} member {member}')))
+                        except (OSError, RuntimeError, NotImplementedError, zipfile.BadZipFile, EOFError, zlib.error) as ex:
+                            logfunc(f'{label}: {relative}: member {member}: {type(ex).__name__}: {ex}')
+            else:
+                with open(path, 'rb') as handle:
+                    parts.append((relative, _htu_backup_lines(handle, label, relative)))
+        except (OSError, zipfile.BadZipFile, EOFError, zlib.error) as ex:
+            logfunc(f'{label}: {relative}: {type(ex).__name__}: {ex}')
+        for where, rows in parts:
+            for when, url, title, transition, stored, number in rows:
+                data_list.append((when, url, title, transition, stored, kind, named, number, where))
+    data_headers = (('Visit Time', 'datetime'), 'URL', 'Title', 'Transition', 'Transition (as stored)',
+                    'Backup Kind', 'Date or Time in File Name (local)', ('Line', 'number'), 'Source File')
     return data_headers, data_list, '\n'.join(sources)
 
 
