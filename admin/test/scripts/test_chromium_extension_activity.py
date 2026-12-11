@@ -18,6 +18,7 @@ import tempfile
 import unittest
 import warnings
 import zipfile
+import zlib
 from types import SimpleNamespace
 from unittest import mock
 
@@ -581,6 +582,25 @@ class ExtensionActivityTest(unittest.TestCase):
             ('https://b.test/', f'{zip_path} (member p.tsv, entry 2 of 2 with that name)')])
         self.assertTrue(any('member q.tsv: RuntimeError' in line for line in log))
 
+    def test_history_trends_backup_transition_too_long_and_damaged_stream(self):
+        self._backup('htu_autobackup_20261207_full.tsv', 'https://a.test/\tU1796690000000\t' + '1' * 5000 + '\tA\r\n')
+        path = self.root / 'Users' / 'kd' / 'Downloads' / 'htu_autobackup_20261208_full.zip'
+        with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr('p.tsv', 'https://b.test/\tU1796690000000\t0\tB\r\n' * 50)
+        real_open = zipfile.ZipFile.open
+
+        def damaged_open(archive, entry, *args, **kwargs):
+            handle = real_open(archive, entry, *args, **kwargs)
+            handle.read = mock.Mock(side_effect=zlib.error('invalid stored block lengths'))
+            handle.read1 = handle.read
+            handle.readinto = mock.Mock(side_effect=zlib.error('invalid stored block lengths'))
+            return handle
+        with mock.patch.object(zipfile.ZipFile, 'open', damaged_open):
+            _headers, rows, source, log = self._run('chromiumHistoryTrendsUnlimitedBackups')
+        self.assertEqual([(r[1], r[3]) for r in rows], [('https://a.test/', 'unknown')])
+        self.assertEqual(len(source.split('\n')), 2)
+        self.assertTrue(any('member p.tsv: error' in line for line in log))
+
     def test_history_trends_compressed_backup(self):
         path = self.root / 'Users' / 'kd' / 'Downloads' / 'htu_autobackup_20261207_full.zip'
         path.parent.mkdir(parents=True)
@@ -594,7 +614,7 @@ class ExtensionActivityTest(unittest.TestCase):
         self.assertEqual([(r[1], r[5], r[8]) for r in rows], [
             ('https://a.test/', 'Auto backup (full)', f'{zip_path} (member htu_autobackup_20261207_full_part1.tsv)'),
             ('https://b.test/', 'Auto backup (full)', f'{zip_path} (member htu_autobackup_20261207_full_part2.tsv)')])
-        self.assertEqual(source, str(path))
+        self.assertEqual(source.split('\n'), [str(path), str(path.with_name('htu_autobackup_20261208_full.zip'))])
         self.assertTrue(any('htu_autobackup_20261208_full.zip: BadZipFile' in line for line in log))
 
 if __name__ == '__main__':

@@ -343,6 +343,7 @@ import sqlite3
 import struct
 import tempfile
 import zipfile
+import zlib
 
 from scripts.artifacts.chromiumExtensionApps import (_cell, _indexeddb_folder, _indexeddb_records, _iso_time,
                                                      _json_versions, _ms_time, _record_label, _same, _settings_folder, _versions,
@@ -581,7 +582,10 @@ def _htu_backup_kind(name):
 
 def _htu_transition(value):
     if re.fullmatch(r'-?\d+', value):
-        number = int(value) & 0xFF
+        try:
+            number = int(value) & 0xFF
+        except ValueError:
+            return 'unknown'
         return _HTU_TRANSITIONS[number] if number < len(_HTU_TRANSITIONS) else 'unknown'
     return value
 
@@ -631,11 +635,11 @@ def chromiumHistoryTrendsUnlimitedBackups(context):
         if not kind:
             continue
         relative = context.get_relative_path(path)
+        sources.append(path)
         parts = []
         try:
             if name.lower().endswith('.zip'):
                 with zipfile.ZipFile(path) as archive:
-                    sources.append(path)
                     entries = [entry for entry in archive.infolist() if entry.filename.lower().endswith('.tsv')]
                     counts = {}
                     for entry in entries:
@@ -650,13 +654,12 @@ def chromiumHistoryTrendsUnlimitedBackups(context):
                             with archive.open(entry) as handle:
                                 parts.append((f'{relative} (member {member})',
                                               _htu_backup_lines(handle, label, f'{relative} member {member}')))
-                        except (OSError, RuntimeError, NotImplementedError, zipfile.BadZipFile, EOFError) as ex:
+                        except (OSError, RuntimeError, NotImplementedError, zipfile.BadZipFile, EOFError, zlib.error) as ex:
                             logfunc(f'{label}: {relative}: member {member}: {type(ex).__name__}: {ex}')
             else:
                 with open(path, 'rb') as handle:
-                    sources.append(path)
                     parts.append((relative, _htu_backup_lines(handle, label, relative)))
-        except (OSError, zipfile.BadZipFile, EOFError) as ex:
+        except (OSError, zipfile.BadZipFile, EOFError, zlib.error) as ex:
             logfunc(f'{label}: {relative}: {type(ex).__name__}: {ex}')
         for where, rows in parts:
             for when, url, title, transition, stored, number in rows:
