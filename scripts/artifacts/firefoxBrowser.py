@@ -336,13 +336,85 @@ __artifacts_v2__ = {'firefoxVisits': {'name': 'Firefox Visits',
                                    '*/Desktop/*Firefox*/*/logins*.json'),
                          'output_types': 'standard',
                          'artifact_icon': 'key',
-                         'sample_data': {}}}
+                         'sample_data': {}},
+                  'firefoxTelemetryAddons': {'name': 'Firefox Telemetry Add-ons',
+                         'description': "Add-ons listed in the pings of a Firefox profile's local telemetry archive, one row per add-on per ping, with the ping's creation time, version and, from pings of older Firefox versions, name and install and update days.",
+                         'author': '@AlexisBrignoni, Claude',
+                         'creation_date': '2026-12-11',
+                         'last_update_date': '2026-12-11',
+                         'requirements': 'none',
+                         'category': 'Browsers',
+                         'platforms': ('Windows', 'macOS', 'Linux'),
+                         'notes': "One row per add-on per archived telemetry ping of a Firefox profile. Firefox keeps a copy of each telemetry ping it builds in datareporting/archived/<YYYY-MM>/<creation time in ms>.<ping ID>.<type>.jsonlz4 (.json in older versions) when toolkit.telemetry.archive.enabled is set, which it is by default, and removes archived pings older than 60 days or past 120 MB (https://github.com/mozilla-firefox/firefox/blob/c32abda0190531351e22da36334f18f9e994d474/toolkit/components/telemetry/app/TelemetryStorage.sys.mjs#L16; https://github.com/mozilla-firefox/firefox/blob/c32abda0190531351e22da36334f18f9e994d474/toolkit/components/telemetry/app/TelemetryStorage.sys.mjs#L35-L38; https://github.com/mozilla-firefox/firefox/blob/c32abda0190531351e22da36334f18f9e994d474/toolkit/components/telemetry/app/TelemetryStorage.sys.mjs#L680-L706; https://github.com/mozilla-firefox/firefox/blob/c32abda0190531351e22da36334f18f9e994d474/toolkit/components/telemetry/app/TelemetryStorage.sys.mjs#L1927; https://github.com/mozilla-firefox/firefox/blob/c32abda0190531351e22da36334f18f9e994d474/toolkit/components/telemetry/app/TelemetryStorage.sys.mjs#L2128-L2139; https://github.com/mozilla-firefox/firefox/blob/c32abda0190531351e22da36334f18f9e994d474/toolkit/components/telemetry/app/TelemetryArchive.sys.mjs#L61-L66; https://github.com/mozilla-firefox/firefox/blob/c32abda0190531351e22da36334f18f9e994d474/browser/app/profile/firefox.js#L2600). In known data (windows11_arm_firefox_ext_k1_known_20261210, windows11_arm_firefox_ext_k2_known_20261210 and windows11_arm_firefox_ext_k3_known_20261210) a deletion-request ping, which Firefox sends when data upload is turned off (https://github.com/mozilla-firefox/firefox/blob/c32abda0190531351e22da36334f18f9e994d474/toolkit/components/telemetry/app/TelemetryControllerParent.sys.mjs#L1020-L1023), was archived before the other pings, and later pings were still archived: turning upload off did not stop the local archive there. Ping Created is the ping's creationDate in UTC, the same instant the file name carries, which is used when creationDate is missing. Ping Type and Ping Reason are the ping's type and payload.info.reason. A first-shutdown ping is a copy of the shutdown main ping of a profile's first session (https://github.com/mozilla-firefox/firefox/blob/c32abda0190531351e22da36334f18f9e994d474/toolkit/components/telemetry/pings/TelemetrySession.sys.mjs#L1034-L1065), so its rows repeat that ping's. Two lists are read. payload.info.addons, in main pings, lists the enabled add-ons as ID:version pairs with each value percent-encoded (https://github.com/mozilla-firefox/firefox/blob/c32abda0190531351e22da36334f18f9e994d474/toolkit/components/telemetry/pings/TelemetrySession.sys.mjs#L606-L609; https://github.com/mozilla-firefox/firefox/blob/c32abda0190531351e22da36334f18f9e994d474/toolkit/components/telemetry/pings/TelemetrySession.sys.mjs#L1153-L1155; https://github.com/mozilla-firefox/firefox/blob/c32abda0190531351e22da36334f18f9e994d474/toolkit/mozapps/extensions/internal/XPIProvider.sys.mjs#L168-L179; https://github.com/mozilla-firefox/firefox/blob/c32abda0190531351e22da36334f18f9e994d474/toolkit/mozapps/extensions/internal/XPIProvider.sys.mjs#L644-L646; https://github.com/mozilla-firefox/firefox/blob/c32abda0190531351e22da36334f18f9e994d474/toolkit/mozapps/extensions/internal/XPIProvider.sys.mjs#L1819-L1827; https://github.com/mozilla-firefox/firefox/blob/c32abda0190531351e22da36334f18f9e994d474/toolkit/mozapps/extensions/internal/XPIProvider.sys.mjs#L3091-L3106); IDs and versions are decoded, and a value that does not decode as UTF-8 is reported as stored. Firefox refreshes that list when an add-on is loaded or unloaded after startup, and at startup in builds with the crash reporter (https://github.com/mozilla-firefox/firefox/blob/c32abda0190531351e22da36334f18f9e994d474/toolkit/mozapps/extensions/internal/XPIProvider.sys.mjs#L2116-L2128; https://github.com/mozilla-firefox/firefox/blob/c32abda0190531351e22da36334f18f9e994d474/toolkit/mozapps/extensions/internal/XPIProvider.sys.mjs#L2165-L2168; https://github.com/mozilla-firefox/firefox/blob/c32abda0190531351e22da36334f18f9e994d474/toolkit/mozapps/extensions/internal/XPIProvider.sys.mjs#L2793-L2806). Only enabled add-ons are listed, so an add-on missing from a later ping was disabled or removed; a row does not say when an add-on was installed. environment.addons.activeAddons and environment.addons.theme, which pings carried until the fields were removed from the Firefox source on 2026-08-24 (https://github.com/mozilla-firefox/firefox/commit/c7f5b0e32802ae9a3f7dfe5d9af528a8031bda15), give Name, Install Day, Update Day, Type, System (as stored) and Foreign Install (as stored), from the add-on's name, installDay, updateDay, type, isSystem and foreignInstall (https://github.com/mozilla-firefox/firefox/blob/8be22887605524377b2efdb9c23b893d6d5f5803/toolkit/mozapps/extensions/AddonManager.sys.mjs#L5199-L5285; https://github.com/mozilla-firefox/firefox/blob/8be22887605524377b2efdb9c23b893d6d5f5803/toolkit/components/telemetry/docs/data/environment.md#L251-L288). Install Day and Update Day are whole days since 1970 counted in UTC (https://github.com/mozilla-firefox/firefox/blob/c32abda0190531351e22da36334f18f9e994d474/toolkit/components/telemetry/app/TelemetryUtils.sys.mjs#L123-L125), blank where Firefox wrote 0, which it does when an add-on has no valid date, as built-in add-ons do; Firefox cuts Name and Version to 100 characters (https://github.com/mozilla-firefox/firefox/blob/8be22887605524377b2efdb9c23b893d6d5f5803/toolkit/mozapps/extensions/AddonManager.sys.mjs#L195). Version lists every version the ping gives for the add-on, separated by '; '. Listed In names the lists that hold the add-on: info.addons, environment, or environment theme for the active theme. Known data: on k3, the IDs and versions of the three test add-ons are in the main and first-shutdown pings made before they were removed and absent from the main ping made after, and extensions.json no longer lists them. Name, Install Day, Update Day, Type, System (as stored) and Foreign Install (as stored) were blank on every k1, k2 and k3 row, because the Firefox 160 pings there carry no environment add-on list. On ubuntu2604_arm64_firefox_xdg_known_20261031 one Firefox 146 update ping gave 8 rows from environment only: 7 built-in add-ons, each with installDay and updateDay 0, so Install Day and Update Day were blank, and the default theme as environment theme, with Install Day and Update Day 2026-10-31, the day that data was made. Not read: pending pings in saved-telemetry-pings (on k1, k2 and k3 it held only the deletion-request ping), Glean's own store in datareporting/glean, and crashes/store.json.mozlz4 (no crashes recorded on k1, k2 and k3). Uniform columns in that known data: Profile and User held one value per image (one profile, with account kd on k1, k2 and k3 and ffxdg_upgraded on the Ubuntu data); Ping Reason held one value, shutdown, on k1, k2 and k3, and was empty on every Ubuntu row, whose update ping has no payload.info; Listed In held one value, info.addons, on k1, k2 and k3; Ping Created held one value on k1, whose two pings were made at the same instant, and on the Ubuntu data, which has one ping; on the Ubuntu rows Ping Type held one value, update, and Foreign Install (as stored) one value, False; and Install Day and Update Day were identical on every Ubuntu row. Profile is the profile folder; User is blank when paths do not identify an account. A copy under System/Volumes/Data that is byte-identical to the file at the same path outside it is not read again. The Windows and Linux .mozilla/firefox paths were exercised by known data; the other paths are synthetic.",
+                         'paths': ('*/Library/Application Support/Firefox/Profiles/*/datareporting/archived/*/*.json*',
+                                   '*/AppData/Roaming/Mozilla/Firefox/Profiles/*/datareporting/archived/*/*.json*',
+                                   '*/.mozilla/firefox/*/datareporting/archived/*/*.json*',
+                                   '*/.config/mozilla/firefox/*/datareporting/archived/*/*.json*',
+                                   '*/Desktop/*Firefox*/*/datareporting/archived/*/*.json*'),
+                         'output_types': 'standard',
+                         'artifact_icon': 'package',
+                         'sample_data': {
+                             'windows11_arm_firefox_ext_k1_known_20261210': 'Firefox 160 on Windows 11 (ARM64) | 20 rows',
+                             'windows11_arm_firefox_ext_k2_known_20261210': 'Firefox 160 on Windows 11 (ARM64) | 30 rows',
+                             'windows11_arm_firefox_ext_k3_known_20261210': 'Firefox 160 on Windows 11 (ARM64) | 37 rows',
+                             'ubuntu2604_arm64_firefox_xdg_known_20261031': 'Firefox 146.0 and 159.0 on Ubuntu 26.04 (aarch64) | 8 rows',
+                         }},
+                  'firefoxTelemetryToolbarChanges': {'name': 'Firefox Telemetry Toolbar Changes',
+                         'description': "Toolbar widget changes counted in the pings of a Firefox profile's local telemetry archive, including add-on buttons added or removed when an add-on was installed, disabled or removed, with the ping's creation time and subsession length.",
+                         'author': '@AlexisBrignoni, Claude',
+                         'creation_date': '2026-12-11',
+                         'last_update_date': '2026-12-11',
+                         'requirements': 'none',
+                         'category': 'Browsers',
+                         'platforms': ('Windows', 'macOS', 'Linux'),
+                         'notes': "One row per key of the browser.ui.customized_widgets keyed scalar in each archived telemetry ping (payload.processes.parent.keyedScalars), the copy Firefox keeps of the Glean metric of the same name (https://github.com/mozilla-firefox/firefox/blob/c32abda0190531351e22da36334f18f9e994d474/browser/modules/metrics.yaml#L838-L853; https://github.com/mozilla-firefox/firefox/blob/c32abda0190531351e22da36334f18f9e994d474/toolkit/components/telemetry/Scalars.yaml#L939-L955). Firefox keeps a copy of each telemetry ping it builds in datareporting/archived/<YYYY-MM>/<creation time in ms>.<ping ID>.<type>.jsonlz4 (.json in older versions) when toolkit.telemetry.archive.enabled is set, which it is by default, and removes archived pings older than 60 days or past 120 MB (https://github.com/mozilla-firefox/firefox/blob/c32abda0190531351e22da36334f18f9e994d474/toolkit/components/telemetry/app/TelemetryStorage.sys.mjs#L16; https://github.com/mozilla-firefox/firefox/blob/c32abda0190531351e22da36334f18f9e994d474/toolkit/components/telemetry/app/TelemetryStorage.sys.mjs#L35-L38; https://github.com/mozilla-firefox/firefox/blob/c32abda0190531351e22da36334f18f9e994d474/toolkit/components/telemetry/app/TelemetryStorage.sys.mjs#L680-L706; https://github.com/mozilla-firefox/firefox/blob/c32abda0190531351e22da36334f18f9e994d474/toolkit/components/telemetry/app/TelemetryStorage.sys.mjs#L1927; https://github.com/mozilla-firefox/firefox/blob/c32abda0190531351e22da36334f18f9e994d474/toolkit/components/telemetry/app/TelemetryStorage.sys.mjs#L2128-L2139; https://github.com/mozilla-firefox/firefox/blob/c32abda0190531351e22da36334f18f9e994d474/toolkit/components/telemetry/app/TelemetryArchive.sys.mjs#L61-L66; https://github.com/mozilla-firefox/firefox/blob/c32abda0190531351e22da36334f18f9e994d474/browser/app/profile/firefox.js#L2600). In known data (windows11_arm_firefox_ext_k1_known_20261210, windows11_arm_firefox_ext_k2_known_20261210 and windows11_arm_firefox_ext_k3_known_20261210) a deletion-request ping, which Firefox sends when data upload is turned off (https://github.com/mozilla-firefox/firefox/blob/c32abda0190531351e22da36334f18f9e994d474/toolkit/components/telemetry/app/TelemetryControllerParent.sys.mjs#L1020-L1023), was archived before the other pings, and later pings were still archived: turning upload off did not stop the local archive there. Ping Created is the ping's creationDate in UTC, the same instant the file name carries, which is used when creationDate is missing. Ping Type and Ping Reason are the ping's type and payload.info.reason. A first-shutdown ping is a copy of the shutdown main ping of a profile's first session (https://github.com/mozilla-firefox/firefox/blob/c32abda0190531351e22da36334f18f9e994d474/toolkit/components/telemetry/pings/TelemetrySession.sys.mjs#L1034-L1065), so its rows repeat that ping's. Firefox writes each key as widget_action_from area_to area_reason and counts how often it happened (https://github.com/mozilla-firefox/firefox/blob/c32abda0190531351e22da36334f18f9e994d474/browser/modules/BrowserUsageTelemetry.sys.mjs#L1198-L1250). Widget, Action, From Area, To Area, Reason and Count are those parts, split at the first four underscores: Firefox turns underscores in a widget ID into hyphens (https://github.com/mozilla-firefox/firefox/blob/c32abda0190531351e22da36334f18f9e994d474/browser/modules/BrowserUsageTelemetry.sys.mjs#L225-L270) and its area names have none (https://github.com/mozilla-firefox/firefox/blob/c32abda0190531351e22da36334f18f9e994d474/browser/modules/BrowserUsageTelemetry.sys.mjs#L119-L141). A key without five parts is reported whole in Widget. na means no area: an add has From Area na and a remove has To Area na. Reason addon is recorded for an add-on's toolbar button when the button is created other than at Firefox startup, and when the add-on is disabled, uninstalled, or updated to a version without a button (https://github.com/mozilla-firefox/firefox/blob/c32abda0190531351e22da36334f18f9e994d474/browser/components/extensions/parent/ext-browserAction.js#L153-L182; https://github.com/mozilla-firefox/firefox/blob/c32abda0190531351e22da36334f18f9e994d474/browser/components/extensions/parent/ext-browserAction.js#L473-L483). Widget for an add-on is built from the add-on ID: lowercased, characters other than letters, digits, underscore and hyphen replaced by underscores, then underscores by hyphens (https://github.com/mozilla-firefox/firefox/blob/c32abda0190531351e22da36334f18f9e994d474/toolkit/components/extensions/ExtensionCommon.sys.mjs#L201-L205; https://github.com/mozilla-firefox/firefox/blob/c32abda0190531351e22da36334f18f9e994d474/browser/modules/BrowserUsageTelemetry.sys.mjs#L225-L270), so it cannot be turned back into the add-on ID. The scalar is cleared each time a ping ends a subsession (https://github.com/mozilla-firefox/firefox/blob/c32abda0190531351e22da36334f18f9e994d474/toolkit/components/telemetry/pings/TelemetrySession.sys.mjs#L520-L530), so a key is in the ping for the subsession in which the change happened. Subsession Length (s) is payload.info.subsessionLength, the seconds from the start of that subsession to the ping (https://github.com/mozilla-firefox/firefox/blob/c32abda0190531351e22da36334f18f9e994d474/toolkit/components/telemetry/pings/TelemetrySession.sys.mjs#L597-L603), so the change happened at most that many seconds before Ping Created. Known data: on k3, the main ping made after the three test add-ons were removed holds remove keys from nav-bar-end with Reason addon for their three widgets, with Subsession Length 61, and the pings made after they were installed hold add keys into unified-extensions-area. On ubuntu2604_arm64_firefox_xdg_known_20261031 the only archived ping is an update ping, which carries no scalars, so there were no rows. Uniform columns in that known data: Profile and User held one value (one profile, account kd); Ping Reason, Reason and Count each held one value on every row, shutdown, addon and 1; and on k1 and k2 the only keys are the add keys of one ping, so on their rows Action, From Area, To Area, Ping Created and Subsession Length (s) each held one value: add, na, unified-extensions-area, one instant and 247. Profile is the profile folder; User is blank when paths do not identify an account. A copy under System/Volumes/Data that is byte-identical to the file at the same path outside it is not read again. The Windows and Linux .mozilla/firefox paths were exercised by known data; the other paths are synthetic.",
+                         'paths': ('*/Library/Application Support/Firefox/Profiles/*/datareporting/archived/*/*.json*',
+                                   '*/AppData/Roaming/Mozilla/Firefox/Profiles/*/datareporting/archived/*/*.json*',
+                                   '*/.mozilla/firefox/*/datareporting/archived/*/*.json*',
+                                   '*/.config/mozilla/firefox/*/datareporting/archived/*/*.json*',
+                                   '*/Desktop/*Firefox*/*/datareporting/archived/*/*.json*'),
+                         'output_types': 'standard',
+                         'artifact_icon': 'tool',
+                         'sample_data': {
+                             'windows11_arm_firefox_ext_k1_known_20261210': 'Firefox 160 on Windows 11 (ARM64) | 6 rows',
+                             'windows11_arm_firefox_ext_k2_known_20261210': 'Firefox 160 on Windows 11 (ARM64) | 6 rows',
+                             'windows11_arm_firefox_ext_k3_known_20261210': 'Firefox 160 on Windows 11 (ARM64) | 9 rows',
+                             'ubuntu2604_arm64_firefox_xdg_known_20261031': 'Firefox 146.0 and 159.0 on Ubuntu 26.04 (aarch64) | 0 rows',
+                         }},
+                  'firefoxToolbarLayout': {'name': 'Firefox Toolbar Layout',
+                         'description': "Add-on toolbar buttons recorded in a Firefox profile's saved toolbar layout (browser.uiCustomization.state in prefs.js), with whether an add-on in extensions.json produces each button's ID.",
+                         'author': '@AlexisBrignoni, Claude',
+                         'creation_date': '2026-12-11',
+                         'last_update_date': '2026-12-11',
+                         'requirements': 'none',
+                         'category': 'Browsers',
+                         'platforms': ('Windows', 'macOS', 'Linux'),
+                         'notes': "One row per add-on toolbar button in the browser.uiCustomization.state pref of a profile's prefs.js, the JSON in which Firefox saves its toolbar layout (https://github.com/mozilla-firefox/firefox/blob/c32abda0190531351e22da36334f18f9e994d474/browser/components/customizableui/CustomizableUI.sys.mjs#L33; https://github.com/mozilla-firefox/firefox/blob/c32abda0190531351e22da36334f18f9e994d474/browser/components/customizableui/CustomizableUI.sys.mjs#L3984-L3994). placements maps each toolbar area to its widget IDs in order, and seen lists widgets Firefox has already placed once, so that it does not put them back in their default place (https://github.com/mozilla-firefox/firefox/blob/c32abda0190531351e22da36334f18f9e994d474/browser/components/customizableui/CustomizableUI.sys.mjs#L136-L141). Only widget IDs ending in -browser-action, the suffix Firefox adds to an add-on's toolbar button (https://github.com/mozilla-firefox/firefox/blob/c32abda0190531351e22da36334f18f9e994d474/browser/components/extensions/parent/ext-browserAction.js#L44-L46), are reported. Area and Position are the area and the 1-based position in it; both are blank for a widget that is in seen but in no area. In Seen List is Yes when seen lists the widget. The widget ID is built from the add-on ID by lowercasing it and replacing characters other than letters, digits, underscore and hyphen with underscores, which Firefox notes can collide (https://github.com/mozilla-firefox/firefox/blob/c32abda0190531351e22da36334f18f9e994d474/toolkit/components/extensions/ExtensionCommon.sys.mjs#L201-L205). Add-on In extensions.json is Yes when exactly one add-on in the extensions.json beside prefs.js produces the widget ID, and Add-on ID then names it; No when none does; Several add-ons when more than one does; and Not read when extensions.json is absent or could not be read. prefs.js is read with the same reader as the add-on names in Firefox Local Storage and Firefox IndexedDB. The layout holds no times. Known data: on k1 and k2 the three test add-ons' widgets were in nav-bar and seen with Add-on In extensions.json Yes; on k3, after the add-ons were removed, the same three widgets were still in nav-bar and seen, with Add-on In extensions.json No. On ubuntu2604_arm64_firefox_xdg_known_20261031 no prefs.js held an add-on widget, so there were no rows. Uniform columns in that known data: Profile and User held one value (one profile, account kd); Area was nav-bar and In Seen List Yes on every row; Add-on In extensions.json was Yes on every k1 and k2 row and No on every k3 row, where Add-on ID was therefore empty on every row. Profile is the profile folder; User is blank when paths do not identify an account. A copy under System/Volumes/Data that is byte-identical to the file at the same path outside it is not read again. The Windows and Linux .mozilla/firefox paths were exercised by known data; the other paths are synthetic.",
+                         'paths': ('*/Library/Application Support/Firefox/Profiles/*/prefs.js',
+                                   '*/Library/Application Support/Firefox/Profiles/*/extensions.json',
+                                   '*/AppData/Roaming/Mozilla/Firefox/Profiles/*/prefs.js',
+                                   '*/AppData/Roaming/Mozilla/Firefox/Profiles/*/extensions.json',
+                                   '*/.mozilla/firefox/*/prefs.js',
+                                   '*/.mozilla/firefox/*/extensions.json',
+                                   '*/.config/mozilla/firefox/*/prefs.js',
+                                   '*/.config/mozilla/firefox/*/extensions.json',
+                                   '*/Desktop/*Firefox*/*/prefs.js',
+                                   '*/Desktop/*Firefox*/*/extensions.json'),
+                         'output_types': 'standard',
+                         'artifact_icon': 'tool',
+                         'sample_data': {
+                             'windows11_arm_firefox_ext_k1_known_20261210': 'Firefox 160 on Windows 11 (ARM64) | 3 rows',
+                             'windows11_arm_firefox_ext_k2_known_20261210': 'Firefox 160 on Windows 11 (ARM64) | 3 rows',
+                             'windows11_arm_firefox_ext_k3_known_20261210': 'Firefox 160 on Windows 11 (ARM64) | 3 rows',
+                             'ubuntu2604_arm64_firefox_xdg_known_20261031': 'Firefox 146.0 and 159.0 on Ubuntu 26.04 (aarch64) | 0 rows',
+                         }}}
 
 from scripts import firefox
 from scripts import firefox_indexeddb
 from scripts import firefox_logins
 from scripts import firefox_session
 from scripts import firefox_settings
+from scripts import firefox_telemetry
 from scripts.ilapfuncs import artifact_processor
 
 
@@ -580,4 +652,56 @@ def firefoxSavedLogins(context):
      'Profile',
      'User')
     data_list, source_path = firefox_logins.read_saved_logins(context, 'Firefox Saved Logins')
+    return data_headers, data_list, source_path
+
+
+@artifact_processor
+def firefoxTelemetryAddons(context):
+    data_headers = (('Ping Created', 'datetime'),
+     'Ping Type',
+     'Ping Reason',
+     'Add-on ID',
+     'Version',
+     'Name',
+     ('Install Day', 'date'),
+     ('Update Day', 'date'),
+     'Type',
+     'System (as stored)',
+     'Foreign Install (as stored)',
+     'Listed In',
+     'Profile',
+     'User')
+    data_list, source_path = firefox_telemetry.read_addons(context, 'Firefox Telemetry Add-ons')
+    return data_headers, data_list, source_path
+
+
+@artifact_processor
+def firefoxTelemetryToolbarChanges(context):
+    data_headers = (('Ping Created', 'datetime'),
+     'Ping Type',
+     'Ping Reason',
+     'Subsession Length (s)',
+     'Widget',
+     'Action',
+     'From Area',
+     'To Area',
+     'Reason',
+     'Count',
+     'Profile',
+     'User')
+    data_list, source_path = firefox_telemetry.read_toolbar_changes(context, 'Firefox Telemetry Toolbar Changes')
+    return data_headers, data_list, source_path
+
+
+@artifact_processor
+def firefoxToolbarLayout(context):
+    data_headers = ('Widget ID',
+     'Area',
+     'Position',
+     'In Seen List',
+     'Add-on In extensions.json',
+     'Add-on ID',
+     'Profile',
+     'User')
+    data_list, source_path = firefox_telemetry.read_toolbar_layout(context, 'Firefox Toolbar Layout')
     return data_headers, data_list, source_path
