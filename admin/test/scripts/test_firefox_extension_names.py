@@ -42,9 +42,26 @@ class StringPrefsTest(unittest.TestCase):
                 'user_pref("p.bad", "\\x00");\nuser_pref("p.ok", "fine");\n')
         self.assertEqual(firefox_settings.string_prefs(text), {'p.ok': 'fine'})
 
+    def test_comments_and_unfinished_statements_are_ignored(self):
+        text = (pref_line('p.s', 'real')
+                + '// ' + pref_line('p.s', 'line comment')
+                + '# ' + pref_line('p.s', 'hash comment')
+                + '/* ' + pref_line('p.s', 'block comment') + ' */\n'
+                + 'user_pref("p.s", "no close";\n'
+                + 'user_pref("p.t", "no semicolon")\n')
+        self.assertEqual(firefox_settings.string_prefs(text), {'p.s': 'real'})
+
     def test_later_line_wins(self):
         text = pref_line('p.s', 'old') + pref_line('p.s', 'new')
         self.assertEqual(firefox_settings.string_prefs(text)['p.s'], 'new')
+
+
+def idb_origin(store):
+    db = sqlite3.connect(store)
+    try:
+        return db.execute('SELECT origin FROM database').fetchone()[0]
+    finally:
+        db.close()
 
 
 class ExtensionNamesTest(unittest.TestCase):
@@ -111,6 +128,11 @@ class ExtensionNamesTest(unittest.TestCase):
                 ('https://example.test', '', '', 'bb22.other'),
             ]))
             self.assertTrue(all(len(row) == 11 for row in rows))
+            resolver = firefox_settings.extension_names(context)
+            for store in stores:
+                resolver(str(store), idb_origin(store))
+            self.assertEqual(resolver.used, {str(one/'prefs.js'), str(one/'extensions.json'),
+                                             str(two/'prefs.js'), str(two/'extensions.json')})
 
     def test_without_names_rows_keep_their_shape(self):
         with tempfile.TemporaryDirectory() as directory:

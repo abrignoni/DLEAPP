@@ -9,7 +9,7 @@ from pathlib import PurePosixPath
 
 from scripts.firefox import columns, optional, timestamp
 from scripts.ilapfuncs import logfunc
-from scripts.macos_plists import canonical_relative, unique_sources, user_from_path
+from scripts.macos_plists import unique_sources, user_from_path
 
 
 def permissions(db):
@@ -116,40 +116,58 @@ def _pref_string(text, start):
     return None, i
 
 
+def _pref_tokens(text):
+    """Tokens of a prefs.js text as Firefox's pref parser splits it (lib.rs, get_token):
+    // and # comments run to the end of the line and /* */ comments are skipped, so a
+    commented-out line yields nothing. Each token is (kind, value): 'word', 'string',
+    'char' or 'error'."""
+    i, n = 0, len(text)
+    while i < n:
+        c = text[i]
+        if c in ' \t\r\n':
+            i += 1
+        elif c == '#' or text.startswith('//', i):
+            end = text.find('\n', i)
+            i = n if end < 0 else end + 1
+        elif text.startswith('/*', i):
+            end = text.find('*/', i + 2)
+            if end < 0:
+                yield 'error', ''
+                return
+            i = end + 2
+        elif c in '"\'':
+            value, i = _pref_string(text, i)
+            yield ('string', value) if value is not None else ('error', '')
+        elif c in '(),;':
+            yield 'char', c
+            i += 1
+        elif c.isalnum() or c in '_-+.':
+            start = i
+            while i < n and (text[i].isalnum() or text[i] in '_-+.'):
+                i += 1
+            yield 'word', text[start:i]
+        else:
+            yield 'error', c
+            i += 1
+
+
 def string_prefs(text):
-    """{name: value} for every user_pref("name", "string value"); line in a prefs.js text,
-    the form Firefox writes (Preferences.cpp, StrEscape and the user_pref line). Prefs with a
-    number or boolean value are left out. A later line for the same name wins."""
-    prefs, i = {}, 0
-    marker = 'user_pref('
-    while True:
-        i = text.find(marker, i)
-        if i < 0:
-            return prefs
-        j = i + len(marker)
-        while j < len(text) and text[j] in ' \t\r\n':
-            j += 1
-        if j >= len(text) or text[j] not in '"\'':
-            i = j
+    """{name: value} for every complete user_pref("name", "string value"); statement in a
+    prefs.js text, the form Firefox writes (Preferences.cpp, StrEscape and the user_pref
+    line). Comments are skipped, a statement is kept only when it ends with ); and prefs with
+    a number or boolean value are left out. A later statement for the same name wins."""
+    prefs, statement = {}, []
+    for token in _pref_tokens(text):
+        statement.append(token)
+        if token != ('char', ';'):
             continue
-        name, j = _pref_string(text, j)
-        while j < len(text) and text[j] in ' \t\r\n':
-            j += 1
-        if name is None or text[j:j + 1] != ',':
-            i = j
-            continue
-        j += 1
-        while j < len(text) and text[j] in ' \t\r\n':
-            j += 1
-        if j < len(text) and text[j] in '"\'':
-            value, j = _pref_string(text, j)
-            if value is not None:
-                prefs[name] = value
-        i = j
-
-
-def _profile_key(context, folder):
-    return canonical_relative(str(context.get_relative_path(folder)).replace('\\', '/'))
+        if (len(statement) == 7 and statement[0] == ('word', 'user_pref')
+                and statement[1] == ('char', '(') and statement[2][0] == 'string'
+                and statement[3] == ('char', ',') and statement[4][0] == 'string'
+                and statement[5] == ('char', ')')):
+            prefs[statement[2][1]] = statement[4][1]
+        statement = []
+    return prefs
 
 
 def extension_names(context):
@@ -158,15 +176,18 @@ def extension_names(context):
     UUID Firefox gave the add-on, kept in the extensions.webextensions.uuids pref as a JSON
     object of add-on ID to UUID (Extension.sys.mjs, UUIDMap); the name is the add-on's
     defaultLocale name in the same profile's extensions.json. Other origins, and UUIDs the
-    profile's prefs.js does not map, get blanks."""
+    profile's prefs.js does not map, get blanks. A store is matched only with the files in its
+    own staged profile folder, and the function's used set collects the prefs.js and
+    extensions.json paths that named a returned add-on."""
     found = [str(p) for p in context.get_files_found()]
     by_profile = {}
     for path in found:
         name = PurePosixPath(path.replace('\\', '/')).name
         if name not in ('prefs.js', 'extensions.json') or not os.path.isfile(path):
             continue
-        key = _profile_key(context, os.path.dirname(path))
-        entry = by_profile.setdefault(key, {'uuids': None, 'names': None})
+        key = os.path.normpath(os.path.dirname(path))
+        entry = by_profile.setdefault(key, {'uuids': None, 'names': None, 'files': {}})
+        entry['files'][name] = path
         try:
             with open(path, encoding='utf-8', errors='replace') as handle:
                 text = handle.read()
@@ -190,9 +211,14 @@ def extension_names(context):
             return '', ''
         uuid = origin[len('moz-extension://'):].split('^')[0].split('/')[0].lower()
         profile = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(store_path)))))
-        entry = by_profile.get(_profile_key(context, profile)) or {}
+        entry = by_profile.get(os.path.normpath(profile)) or {}
         addon = (entry.get('uuids') or {}).get(uuid)
         if not addon:
             return '', ''
-        return addon, (entry.get('names') or {}).get(addon, '')
+        resolve.used.add(entry['files']['prefs.js'])
+        name = (entry.get('names') or {}).get(addon, '')
+        if name:
+            resolve.used.add(entry['files']['extensions.json'])
+        return addon, name
+    resolve.used = set()
     return resolve
