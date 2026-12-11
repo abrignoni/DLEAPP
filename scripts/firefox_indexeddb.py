@@ -8,8 +8,10 @@ dom/indexedDB/Key.cpp, dom/indexedDB/DBSchema.cpp and dom/indexedDB/ActorsParent
 The artifact notes cite the lines.
 """
 
+import io
 import json
 import math
+import os
 import sqlite3
 import struct
 from datetime import datetime, timedelta, timezone
@@ -18,6 +20,7 @@ from pathlib import PurePosixPath
 from scripts.firefox import snappy_raw_uncompress
 from scripts.ilapfuncs import logfunc, open_sqlite_db_readonly
 from scripts.macos_plists import unique_sources, user_from_path
+from scripts.vendor.ccl import ccl_simplesnappy
 
 _FLOAT_MAX = 0xFFF00000
 _HEADER = 0xFFF10000
@@ -407,3 +410,68 @@ def read_indexeddb(context, label, names=None):
         if status != 'Decoded':
             logfunc(f'{label}: {count} value(s): {status}')
     return output, '\n'.join(sources)
+
+
+def _stored_file_value(path, file_ids, data):
+    """The structured-clone buffer of a value Firefox wrote to a file in <name>.files/ (ActorsParent.cpp,
+    ObjectStoreAddOrPutRequestOp): data holds the flags in its upper 32 bits and, in its lower 32 bits,
+    the position in file_ids of the file's token, '.' and the file id for a structured clone."""
+    flags, index = (data >> 32) & 0xFFFFFFFF, data & 0xFFFFFFFF
+    tokens = (file_ids or '').split(' ') if isinstance(file_ids, str) else []
+    if index >= len(tokens) or not tokens[index].startswith('.') or not tokens[index][1:].isdigit():
+        raise NotDecoded('stored in a file that file_ids does not name')
+    stem = os.path.splitext(os.path.basename(path))[0]
+    stored = os.path.join(os.path.dirname(path), f'{stem}.files', tokens[index][1:])
+    if not os.path.isfile(stored):
+        raise NotDecoded('stored in a file that is not in the extraction')
+    with open(stored, 'rb') as handle:
+        raw = handle.read()
+    if flags & 1:
+        # kCompressedFlag: the file is a Snappy framed stream with Mozilla's CRC (SnappyCompressOutputStream).
+        out = io.BytesIO()
+        try:
+            ccl_simplesnappy.decompress_framed(io.BytesIO(raw), out, mozilla_mode=True)
+        except ccl_simplesnappy.NoMoreData as exc:
+            raise NotDecoded('stored file is empty or cut short') from exc
+        raw = out.getvalue()
+    return raw
+
+
+def read_store_records(path, relative, label):
+    """(database name, origin, [(object store, key, value, status)]) for one idb/<name>.sqlite, or None
+    when it cannot be read. value is None when status is not Decoded; key is None when it does not decode.
+    A value Firefox wrote to a file beside the database is read from that file."""
+    db = open_sqlite_db_readonly(path)
+    if db is None:
+        return None
+    try:
+        database = db.execute('SELECT name, origin FROM database LIMIT 1').fetchone() or ('', '')
+        stores = dict(db.execute('SELECT id, name FROM object_store').fetchall())
+        rows = db.execute('SELECT object_store_id, key, file_ids, data FROM object_data '
+                          'ORDER BY object_store_id, key').fetchall()
+    except sqlite3.Error as exc:
+        logfunc(f'{label}: could not read {relative}: {exc}')
+        return None
+    finally:
+        db.close()
+    out = []
+    for store_id, key, file_ids, data in rows:
+        try:
+            key_value = decode_key(key)
+        except (ValueError, TypeError, struct.error, UnicodeDecodeError):
+            key_value = None
+        try:
+            if isinstance(data, int) and not isinstance(data, bool):
+                raw = _stored_file_value(path, file_ids, data)
+            elif isinstance(data, (bytes, bytearray, memoryview)):
+                raw = snappy_raw_uncompress(data)
+            else:
+                raise NotDecoded('not a blob')
+            value, trailing = clone_value(raw)
+            status = 'Decoded' if not trailing else f'Decoded, {trailing} trailing bytes'
+        except NotDecoded as exc:
+            value, status = None, f'Not decoded: {exc}'
+        except (ValueError, TypeError, struct.error, UnicodeDecodeError, OSError, IndexError) as exc:
+            value, status = None, f'Not decoded: {exc}'
+        out.append((stores.get(store_id, ''), key_value, value, status))
+    return database[0], database[1], out
