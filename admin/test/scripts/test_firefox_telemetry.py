@@ -110,7 +110,10 @@ class TelemetryTest(unittest.TestCase):
         elsewhere = self.profile / 'saved-telemetry-pings' / good.name
         elsewhere.parent.mkdir()
         elsewhere.write_bytes(good.read_bytes())
-        rows, _, log = self.read(telemetry.read_addons, [good, bad, elsewhere])
+        empty = self.ping(1796946541665, 'event', {'type': 'event'},
+                          ping_id='33333333-2222-4333-8444-555555555555')
+        rows, source, log = self.read(telemetry.read_addons, [good, bad, elsewhere, empty])
+        self.assertEqual(source.split('\n'), [str(good), str(empty)])
         self.assertEqual([(r[0], r[1], r[3]) for r in rows], [
             (datetime.datetime(2026, 12, 10, 23, 49, 1, 663000, tzinfo=UTC), 'main', 'x@y')])
         self.assertEqual(log.call_count, 1)
@@ -152,7 +155,20 @@ class TelemetryTest(unittest.TestCase):
             ('x_y_z-browser-action', 'unified-extensions-area', 1, 'No', 'Several add-ons', ''),
             ('seen-only-browser-action', '', '', 'Yes', 'No', '')])
         self.assertEqual(rows[0][6:], ('ab12.default-release', 'kd'))
-        self.assertEqual(source.split('\n'), [str(inventory), str(prefs)])
+        self.assertEqual(source.split('\n'), [str(prefs), str(inventory)])
+
+    def test_inventory_without_an_addons_list_is_not_read(self):
+        prefs = self.profile / 'prefs.js'
+        prefs.write_text(pref_line('browser.uiCustomization.state', json.dumps(
+            {'placements': {'nav-bar': ['a_b-browser-action']}})), encoding='utf-8')
+        inventory = self.profile / 'extensions.json'
+        for document in ({}, [], {'addons': {}}):
+            inventory.write_text(json.dumps(document), encoding='utf-8')
+            rows, _, _ = self.read(telemetry.read_toolbar_layout, [prefs, inventory])
+            self.assertEqual([row[4] for row in rows], ['Not read'])
+        inventory.write_text('{"addons": []}', encoding='utf-8')
+        rows, _, _ = self.read(telemetry.read_toolbar_layout, [prefs, inventory])
+        self.assertEqual([row[4] for row in rows], ['No'])
 
     def test_toolbar_layout_without_a_readable_inventory(self):
         prefs = self.profile / 'prefs.js'

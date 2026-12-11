@@ -139,6 +139,7 @@ def read_addons(context, label):
                        if _text(addon) and isinstance(details, dict)}
         theme = _dict(block.get('theme'))
         themes = {theme['id']: theme} if _text(theme.get('id')) and theme['id'] not in environment else {}
+        sources.add(path)
         for addon in sorted(set(listed) | set(environment) | set(themes)):
             details = environment.get(addon) or themes.get(addon) or {}
             versions = set(listed.get(addon, ()))
@@ -152,7 +153,6 @@ def read_addons(context, label):
                          _day(details.get('installDay')), _day(details.get('updateDay')),
                          _text(details.get('type')), _flag(details.get('isSystem')),
                          _flag(details.get('foreignInstall')), where, profile, user))
-            sources.add(path)
     return rows, '\n'.join(sorted(sources))
 
 
@@ -166,6 +166,7 @@ def read_toolbar_changes(context, label):
         changes = _dict(_dict(parent.get('keyedScalars')).get('browser.ui.customized_widgets'))
         length = info.get('subsessionLength')
         length = length if isinstance(length, int) and not isinstance(length, bool) else ''
+        sources.add(path)
         for key in sorted(k for k in changes if _text(k)):
             count = changes[key]
             parts = key.split('_', 4)
@@ -174,7 +175,6 @@ def read_toolbar_changes(context, label):
                          widget, action, old, new, reason,
                          count if isinstance(count, int) and not isinstance(count, bool) else '',
                          profile, user))
-            sources.add(path)
     return rows, '\n'.join(sorted(sources))
 
 
@@ -189,7 +189,9 @@ def _installed(path, label, relative):
     try:
         with open(path, encoding='utf-8') as handle:
             document = json.loads(handle.read())
-        for addon in document.get('addons', []) if isinstance(document, dict) else []:
+        if not isinstance(document, dict) or not isinstance(document.get('addons'), list):
+            raise ValueError('no addons list')
+        for addon in document['addons']:
             if isinstance(addon, dict) and _text(addon.get('id')):
                 claims.setdefault(widget_id(addon['id']), set()).add(addon['id'])
     except (*_ERRORS, UnicodeDecodeError) as exc:
@@ -231,6 +233,7 @@ def read_toolbar_layout(context, label):
                            if _text(w) and w.endswith(_ACTION_SUFFIX)]
         seen = state.get('seen')
         seen = {w for w in seen if _text(w) and w.endswith(_ACTION_SUFFIX)} if isinstance(seen, list) else set()
+        sources.append(path)
         if not placed and not seen:
             continue
         inventory = os.path.join(os.path.dirname(path), 'extensions.json')
@@ -244,5 +247,4 @@ def read_toolbar_layout(context, label):
             addon, status = _match(installed, widget)
             rows.append((widget, area, position, 'Yes' if widget in seen else 'No', status, addon,
                          parts[-2] if len(parts) >= 2 else '', user))
-        sources.append(path)
     return rows, '\n'.join(sources)
