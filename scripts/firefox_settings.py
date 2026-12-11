@@ -210,14 +210,18 @@ def extension_names(context):
         entry = by_profile.setdefault(key, {'uuids': None, 'names': None, 'files': {}})
         entry['files'][name] = path
         try:
-            with open(path, encoding='utf-8', errors='replace') as handle:
+            # extensions.json is read strictly: a name rebuilt from undecodable bytes is not
+            # reported. prefs.js is read leniently so a bad byte in an unrelated pref does
+            # not lose the map; an add-on ID holding a replacement character is skipped.
+            with open(path, encoding='utf-8', errors='replace' if name == 'prefs.js' else 'strict') as handle:
                 text = handle.read()
             if name == 'prefs.js':
                 mapping = json.loads(string_prefs(text).get('extensions.webextensions.uuids', '{}'))
                 if isinstance(mapping, dict):
                     uuids, claimed = {}, {}
                     for addon, uuid in mapping.items():
-                        if _text(addon) and isinstance(uuid, str) and _UUID.fullmatch(uuid):
+                        if (_text(addon) and '\ufffd' not in addon and isinstance(uuid, str)
+                                and _UUID.fullmatch(uuid)):
                             claimed.setdefault(uuid.lower(), set()).add(addon)
                     for uuid, addons in claimed.items():
                         # A UUID claimed by two add-on IDs names neither.
@@ -226,13 +230,16 @@ def extension_names(context):
                     entry['uuids'] = uuids
             else:
                 document = json.loads(text)
-                names = {}
+                labels = {}
                 for addon in document.get('addons', []) if isinstance(document, dict) else []:
                     if isinstance(addon, dict) and _text(addon.get('id')):
                         locale = addon.get('defaultLocale')
                         label = locale.get('name') if isinstance(locale, dict) else None
-                        names[addon['id']] = label if _text(label) else ''
-                entry['names'] = names
+                        labels.setdefault(addon['id'], set()).add(label if _text(label) else '')
+                # One ID can be listed once per install location (a built-in add-on and its
+                # profile update); entries that disagree on the name give no name.
+                entry['names'] = {addon: next(iter(found)) if len(found) == 1 else ''
+                                  for addon, found in labels.items()}
         except (OSError, ValueError, TypeError, AttributeError, RecursionError):
             logfunc(f'Firefox add-on names: could not read {name} in a profile')
 

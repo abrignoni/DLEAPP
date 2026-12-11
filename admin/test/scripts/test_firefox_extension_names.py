@@ -232,6 +232,37 @@ class ExtensionNamesTest(unittest.TestCase):
                 (f'moz-extension://{UUID_B}', 'c@example.test', ''),
                 (f'moz-extension://{UUID_GONE}', '', '')]))
 
+    def test_duplicate_entries_and_undecodable_inventory(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            one = self._profile(root, 'aa11.default-release',
+                                {'a@example.test': UUID_A, 'b@example.test': UUID_B}, [
+                                    {'id': 'a@example.test', 'defaultLocale': {'name': 'Same'}},
+                                    {'id': 'a@example.test', 'defaultLocale': {'name': 'Same'}},
+                                    {'id': 'b@example.test', 'defaultLocale': {'name': 'First'}},
+                                    {'id': 'b@example.test', 'defaultLocale': {'name': 'Second'}}])
+            stores = [self._store(one, 'x1', f'moz-extension://{UUID_A}'),
+                      self._store(one, 'x2', f'moz-extension://{UUID_B}')]
+            files = [str(p) for p in stores] + [str(one/'prefs.js'), str(one/'extensions.json')]
+
+            class Context:
+                def get_files_found(self):
+                    return files
+
+                def get_relative_path(self, path):
+                    return str(pathlib.Path(path).relative_to(root))
+            context = Context()
+
+            def read():
+                with patch.object(idb, 'logfunc'), patch.object(firefox_settings, 'logfunc'):
+                    rows, _ = idb.read_indexeddb(context, 'Firefox IndexedDB',
+                                                 firefox_settings.extension_names(context))
+                return sorted((row[1], row[2]) for row in rows)
+            self.assertEqual(read(), [('a@example.test', 'Same'), ('b@example.test', '')])
+            raw = (one/'extensions.json').read_bytes().replace(b'Same', b'S\xffme')
+            (one/'extensions.json').write_bytes(raw)
+            self.assertEqual(read(), [('a@example.test', ''), ('b@example.test', '')])
+
     def test_without_names_rows_keep_their_shape(self):
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory)
