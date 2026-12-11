@@ -19,8 +19,8 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 
 | Used by | Name | Signature | First docstring line |
 | ---: | --- | --- | --- |
-| 438 | `artifact_processor` | `artifact_processor(func)` | (no docstring) |
-| 364 | `logfunc` | `logfunc(message='')` | (no docstring) |
+| 439 | `artifact_processor` | `artifact_processor(func)` | (no docstring) |
+| 365 | `logfunc` | `logfunc(message='')` | (no docstring) |
 | 44 | `open_sqlite_db_readonly` | `open_sqlite_db_readonly(path)` | Opens a sqlite db in read-only mode, so original db (and -wal/journal are intact) |
 | 34 | `get_sqlite_db_records` | `get_sqlite_db_records(path, query, attach_query=None)` | Run a query and return all its rows as a list, [] when it fails. |
 | 28 | `does_table_exist_in_db` | `does_table_exist_in_db(path, table_name)` | Checks if a table with specified name exists in an sqlite db |
@@ -107,8 +107,8 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 
 | Used by | Name | Signature | First docstring line |
 | ---: | --- | --- | --- |
-| 67 | `unique_sources` | `unique_sources(context, paths, sidecars=(), label='')` | (paths, skipped): paths less byte-identical copies of one file under two views. |
-| 47 | `user_from_path` | `user_from_path(path)` | The folder name after Users in a path, 'root' under private/var/root, or ''. |
+| 68 | `unique_sources` | `unique_sources(context, paths, sidecars=(), label='')` | (paths, skipped): paths less byte-identical copies of one file under two views. |
+| 48 | `user_from_path` | `user_from_path(path)` | The folder name after Users in a path, 'root' under private/var/root, or ''. |
 | 46 | `fold_view_rows` | `fold_view_rows(rows)` | rows with a record held by several volume views of one file reported once. |
 | 24 | `load_plist` | `load_plist(path)` | The parsed plist at path, or None when it cannot be read as one. |
 | 18 | `canonical_relative` | `canonical_relative(relative)` | A path inside the extraction with every System/Volumes/Data/ and |
@@ -454,6 +454,20 @@ Imported as a module by 4 artifact module(s), whose uses of its names are not co
 | 3 | `recover_os_keys` | `recover_os_keys(context, label)` | Return (pool, {user data folder: os_crypt AES key or None}). |
 | 2 | `user_data_dir` | `user_data_dir(relative)` | The user data folder a Chromium file sits in, evidence-relative, or ''. |
 
+## `scripts.firefox_settings`
+
+`scripts/firefox_settings.py`
+
+Imported as a module by 3 artifact module(s), whose uses of its names are not counted below.
+
+| Used by | Name | Signature | First docstring line |
+| ---: | --- | --- | --- |
+| 0 | `extension_names` | `extension_names(context)` | A function (store_path, origin) -&gt; (Add-on ID, Add-on Name) for a store under |
+| 0 | `extensions` | `extensions(document)` | Only extension records; do not infer execution or a manual installation. |
+| 0 | `permissions` | `permissions(db)` | Prefer the current store, even if empty, over a leftover migration table. |
+| 0 | `read_extensions` | `read_extensions(context)` | (no docstring) |
+| 0 | `string_prefs` | `string_prefs(text)` | {name: value} for every complete user_pref("name", "string value"); statement in a |
+
 ## `scripts.roblox`
 
 `scripts/roblox.py`
@@ -658,19 +672,19 @@ Imported as a module by 2 artifact module(s), whose uses of its names are not co
 | 0 | `timestamp` | `timestamp(value, units=1000000)` | Integer Unix timestamp; zero/NULL are left blank, preserving microseconds. |
 | 0 | `visits` | `visits(db)` | (no docstring) |
 
-## `scripts.firefox_settings`
+## `scripts.firefox_indexeddb`
 
-`scripts/firefox_settings.py`
+`scripts/firefox_indexeddb.py`
 
 Imported as a module by 2 artifact module(s), whose uses of its names are not counted below.
 
 | Used by | Name | Signature | First docstring line |
 | ---: | --- | --- | --- |
-| 0 | `extension_names` | `extension_names(context)` | A function (store_path, origin) -&gt; (Add-on ID, Add-on Name) for a store under |
-| 0 | `extensions` | `extensions(document)` | Only extension records; do not infer execution or a manual installation. |
-| 0 | `permissions` | `permissions(db)` | Prefer the current store, even if empty, over a leftover migration table. |
-| 0 | `read_extensions` | `read_extensions(context)` | (no docstring) |
-| 0 | `string_prefs` | `string_prefs(text)` | {name: value} for every complete user_pref("name", "string value"); statement in a |
+| 0 | `clone_value` | `clone_value(raw)` | (value, trailing byte count) for a decompressed structured-clone buffer. |
+| 0 | `decode_key` | `decode_key(blob)` | An encoded IndexedDB key as a JSON-ready value. |
+| 0 | class `NotDecoded` | | A value uses a part of the format this reader does not decode. |
+| 0 | `read_indexeddb` | `read_indexeddb(context, label, names=None)` | Rows from each profile's storage/default/&lt;origin&gt;/idb/&lt;name&gt;.sqlite. With names, a |
+| 0 | `read_store_records` | `read_store_records(path, relative, label)` | (database name, origin, [(object store, key, value, status)]) for one idb/&lt;name&gt;.sqlite, or None |
 
 ## `scripts.libedit_history`
 
@@ -941,19 +955,6 @@ Imported as a module by 1 artifact module(s), whose uses of its names are not co
 | 1 | `response_head` | `response_head(elements)` | (status line, {lower-cased header name: value}) from the response-head element. |
 | 1 | `split_key` | `split_key(key)` | (prefix, url): the tags before the first ':' tag, as stored, and the URL after it. |
 | 0 | `cache_hash` | `cache_hash(data, initval=0)` | CacheHash::Hash over little-endian 32-bit words. |
-
-## `scripts.firefox_indexeddb`
-
-`scripts/firefox_indexeddb.py`
-
-Imported as a module by 1 artifact module(s), whose uses of its names are not counted below.
-
-| Used by | Name | Signature | First docstring line |
-| ---: | --- | --- | --- |
-| 0 | `clone_value` | `clone_value(raw)` | (value, trailing byte count) for a decompressed structured-clone buffer. |
-| 0 | `decode_key` | `decode_key(blob)` | An encoded IndexedDB key as a JSON-ready value. |
-| 0 | class `NotDecoded` | | A value uses a part of the format this reader does not decode. |
-| 0 | `read_indexeddb` | `read_indexeddb(context, label, names=None)` | Rows from each profile's storage/default/&lt;origin&gt;/idb/&lt;name&gt;.sqlite. With names, a |
 
 ## `scripts.firefox_logins`
 
@@ -1329,8 +1330,8 @@ artifact modules importing any one name from it, or the module itself.
 | 5 | `scripts.vendor.impacket_ese` | vendored or generated |
 | 4 | `scripts.vendor.ccl.ccl_chromium_indexeddb` | vendored or generated |
 | 3 | `scripts.ccl.indexeddb_to_json` | vendored or generated |
+| 2 | `scripts.artifacts.chromiumExtensionApps` | artifact module |
 | 2 | `scripts.ccl.wire_assets` | vendored or generated |
-| 1 | `scripts.artifacts.chromiumExtensionApps` | artifact module |
 | 1 | `scripts.artifacts.chromiumExtensionData` | artifact module |
 | 1 | `scripts.artifacts.macosSpotlightStore` | artifact module |
 | 1 | `scripts.artifacts.macosWebKitLocalStorage` | artifact module |
