@@ -157,14 +157,16 @@ class ExtensionAppsTest(unittest.TestCase):
     def test_clipper_highlights(self):
         page = {'url': 'http://example.test/o', 'title': 'Orchard', 'highlights': [
             {'id': '1796131768078_tx_0', 'content': '<p>sentence</p>', 'notes': ['n1', 'n2']},
+            {'id': '1796131768500_el_1', 'content': '<img src="a.png">', 'notes': []},
             {'id': 'grp_abc', 'content': '<p>word</p>', 'notes': []}]}
-        later = dict(page, highlights=page['highlights'][:1])
+        later = dict(page, highlights=page['highlights'][:2])
         self._settings(CHROME, CLIPPER, [(b'highlights', json.dumps({page['url']: page}).encode()),
                                          (b'highlights', json.dumps({page['url']: later}).encode())])
         (headers, rows, _source), _log = self._run('chromiumObsidianClipperHighlights')
         self.assertEqual(headers[3], 'Highlighted Content (HTML as stored)')
         self.assertEqual([(r[0], r[3], r[4], r[5], r[6]) for r in rows], [
             (_when(2026, 12, 1, 13, 29, 28, 78000), '<p>sentence</p>', 'n1 | n2', 'Yes', '1796131768078_tx_0'),
+            (_when(2026, 12, 1, 13, 29, 28, 500000), '<img src="a.png">', '', 'Yes', '1796131768500_el_1'),
             ('', '<p>word</p>', '', 'No', 'grp_abc'),
         ])
 
