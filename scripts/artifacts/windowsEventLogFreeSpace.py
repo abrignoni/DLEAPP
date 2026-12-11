@@ -190,10 +190,10 @@ def decode(data, chunk_header, position, number):
         root = record.root()
         # python-evtx looks an earlier template up in the chunk header's table, which can
         # no longer list one whose bytes are still there (template_problem has checked them).
-        definition = root.template_instance().template_offset()
+        definition = root.template_instance().template_offset()  # pylint: disable=no-member
         if definition < position - chunk_header.offset() and definition not in chunk_header.templates():
             chunk_header.add_template(definition)
-        if root.length() > record.size() - 0x18 - 4:
+        if root.length() > record.size() - 0x18 - 4:  # pylint: disable=no-member
             return None, 'Not decoded: values run past the record'
         renderer = _Renderer()
         event = EventRecord(ElementTree.fromstring(renderer._render_root(root)))  # pylint: disable=protected-access
