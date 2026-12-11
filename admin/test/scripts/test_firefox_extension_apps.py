@@ -148,11 +148,11 @@ class ExtensionAppsTest(unittest.TestCase):
         self.onetab(second, ONETAB_UUID, ['three', 'four', 'five'])
         headers, rows, sources, _ = self.run_artifact(apps.firefoxOneTabSavedTabs)
         self.assertEqual(len(headers), len(rows[0]))
-        self.assertEqual(sorted((row[2], row[9]) for row in rows),
+        self.assertEqual(sorted((row[3], row[9]) for row in rows),
                          [('five', 'b.default'), ('four', 'b.default'), ('one', 'a.default'),
                           ('three', 'b.default'), ('two', 'a.default')])
-        self.assertTrue(all(row[6] == 'window' and row[5] == 'g1' and row[4] != '' for row in rows))
-        self.assertNotIn('decoy', [row[2] for row in rows])
+        self.assertTrue(all(row[6] == 'window' and row[5] == 'g1' and row[2] != '' for row in rows))
+        self.assertNotIn('decoy', [row[3] for row in rows])
         self.assertEqual(sum('onetab.sqlite' in line for line in sources.split('\n')), 2)
         self.assertTrue(any(line.endswith('prefs.js') for line in sources.split('\n')))
 
@@ -185,7 +185,9 @@ class ExtensionAppsTest(unittest.TestCase):
         history = [{'datetime': '2026-12-10T23:46:03.831Z', 'action': 'copyToClipboard', 'title': 'T',
                     'url': 'http://kd.test/', 'vault': '', 'path': 'Clippings'}]
         highlights = {'http://kd.test/': {'url': 'http://kd.test/', 'title': 'T', 'highlights': [
-            {'id': '1796946349800_tx_0', 'content': '<p>x</p>', 'notes': []}]}}
+            {'id': '1796946349800_tx_0', 'content': '<p>x</p>', 'notes': []},
+            {'id': '1796946350000_el_1', 'content': '<img>', 'notes': ['n']},
+            {'id': 'other', 'content': 'y', 'notes': []}]}}
         self.database(profile, f'moz-extension+++{CLIPPER_UUID}^userContextId=4294967295', origin,
                       'webExtensions-storage-local', 'storage-local-data',
                       [('history', None, snappy_literals(buffer(history))),
@@ -195,7 +197,8 @@ class ExtensionAppsTest(unittest.TestCase):
                          [('2026-12-10 23:46:03.831000+00:00', 'copyToClipboard', 'Clippings', 'Decoded')])
         _, rows, _, _ = self.run_artifact(apps.firefoxObsidianClipperHighlights)
         self.assertEqual([(str(row[0]), row[3], row[5]) for row in rows],
-                         [('2026-12-10 23:45:49.800000+00:00', '<p>x</p>', '1796946349800_tx_0')])
+                         [('2026-12-10 23:45:49.800000+00:00', '<p>x</p>', '1796946349800_tx_0'),
+                          ('2026-12-10 23:45:50+00:00', '<img>', '1796946350000_el_1'), ('', 'y', 'other')])
 
 
 if __name__ == '__main__':
