@@ -64,6 +64,24 @@ __artifacts_v2__ = {
             "windows11_arm_claude_code_sessions_known_20261109": "Windows 11 build 26200 (ARM64), Claude Code 2.1.319 and 1.0.123 | 8 rows",
         },
     },
+    "claudeCodeRefusals": {
+        "name": "Claude Code Model Refusals",
+        "description": "Responses recorded as refused in Claude Code session transcripts, with the refusal category, "
+                       "the models involved and the prompt the record links to.",
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-12-11",
+        "last_update_date": "2026-12-11",
+        "requirements": "none",
+        "category": "AI Assistants",
+        "platforms": ("Windows", "macOS", "Linux"),
+        "notes": "Claude Code writes one transcript per session as projects/<folder name>/<sessionId>.jsonl in its config folder (.claude in the home folder unless CLAUDE_CONFIG_DIR names another), and a subagent's transcript as <sessionId>/subagents/agent-<agentId>.jsonl beside it with a .meta.json (Claude Code 2.1.112, https://registry.npmjs.org/@anthropic-ai/claude-code/-/claude-code-2.1.112.tgz, package/cli.js, line 8143). Only transcripts under a folder named .claude are read; a config folder set through CLAUDE_CONFIG_DIR under another name is not. The record format changes between releases: the known data, windows11_arm_claude_code_sessions_known_20261109, was written by Claude Code 2.1.319 on Windows 11 ARM64, signed in to a real account, and its account identifiers were replaced by placeholders afterwards. One row per refusal record: a system record of subtype model_refusal_fallback or model_refusal_no_fallback, or an assistant record whose message has stop_reason refusal. The Claude Code 2.1.311 macOS build describes model_refusal_fallback as written when the model's response ends with stop_reason refusal and the turn is retried once on a fallback model, and model_refusal_no_fallback as written when the response ends that way and no retry runs; it states that the second is not emitted when the user declined a retry dialog, and that older versions emit neither. An assistant record is listed on its own only when no system refusal record of the same transcript has its requestId. A record repeated with the same uuid is listed once. Record is the system record's subtype, or assistant stop_reason refusal. Category is apiRefusalCategory, or stop_details.category of an assistant record; the build describes it as an open string (it gives cyber and bio as examples) that may be absent. Explanation is the API's own text, empty when there was none. Refused Prompt is the text of the user record whose uuid the system record holds in refusedUserMessageUuid; the build says that value is null when the refused turn was not written by a person or cannot be identified, and assistant rows have no such link. Original Model is originalModel, or the assistant record's message.model; Fallback Model and Scope are filled only for a fallback record, Scope being session (the session's model was changed) or local (only that response, for a subagent, side question or background fork). Notice is the record's text. A refusal record says how a response ended. It does not establish what the person intended or that the request was harmful. The retracted message identifiers a fallback record can carry are not reported. The known data held no refusal record of any of these three kinds, so this artifact gave 0 rows on it and its columns are read from the build's code and a unit test.",
+        "paths": ("*/.claude/projects/*.jsonl",),
+        "output_types": "standard",
+        "artifact_icon": "slash",
+        "sample_data": {
+            "windows11_arm_claude_code_sessions_known_20261109": "Windows 11 build 26200 (ARM64), Claude Code 2.1.319 and 1.0.123 | 0 rows (no refusal record in the transcripts)",
+        },
+    },
     "claudeCodeFileHistory": {
         "name": "Claude Code File History",
         "description": "Files Claude Code tracked for rewind in a session, one row per version, with the copy of the "
@@ -379,6 +397,70 @@ def claudeCodeToolCalls(context):
             read.append(path)
     if counts:
         logfunc('Claude Code Tool Calls: ' + ', '.join(f'{n} {kind}' for kind, n in sorted(counts.items())))
+    return data_headers, data_list, '\n'.join(read)
+
+
+_REFUSAL_SUBTYPES = ('model_refusal_fallback', 'model_refusal_no_fallback')
+
+
+def refusal_records(records):
+    """(line, record, kind) for each refusal of a transcript: the system refusal records, then the assistant
+    records ending in stop_reason refusal whose requestId none of those carries. Repeated uuids are dropped."""
+    system, assistant, seen = [], [], set()
+    for number, record in records:
+        message = record.get('message') if isinstance(record.get('message'), dict) else {}
+        if record.get('type') == 'system' and record.get('subtype') in _REFUSAL_SUBTYPES:
+            target, kind = system, record['subtype']
+        elif record.get('type') == 'assistant' and message.get('stop_reason') == 'refusal':
+            target, kind = assistant, 'assistant stop_reason refusal'
+        else:
+            continue
+        uuid = record.get('uuid')
+        if isinstance(uuid, str):
+            if uuid in seen:
+                continue
+            seen.add(uuid)
+        target.append((number, record, kind))
+    covered = {r.get('requestId') for _n, r, _k in system if isinstance(r.get('requestId'), str)}
+    return sorted(system + [a for a in assistant if a[1].get('requestId') not in covered], key=lambda e: e[0])
+
+
+@artifact_processor
+def claudeCodeRefusals(context):
+    data_headers = (('Timestamp', 'datetime'), 'Record', 'Refused Prompt', 'Category', 'Explanation',
+                    'Original Model', 'Fallback Model', 'Scope', 'Notice', ('Session ID', 'hash'), 'Agent ID',
+                    'Request ID', 'Line', 'Transcript File')
+    data_list, read = [], []
+    counts = Counter()
+    for path in transcripts(context):
+        records = read_records(path, counts)
+        refusals = refusal_records(records)
+        if not refusals:
+            continue
+        prompts = {r['uuid']: r for _n, r in records if r.get('type') == 'user' and isinstance(r.get('uuid'), str)}
+        relative = context.get_relative_path(path)
+        read.append(path)
+        for number, record, kind in refusals:
+            message = record.get('message') if isinstance(record.get('message'), dict) else {}
+            if record.get('type') == 'system':
+                category, explanation = record.get('apiRefusalCategory'), record.get('apiRefusalExplanation')
+                original, notice = record.get('originalModel'), record.get('content')
+                linked = record.get('refusedUserMessageUuid')
+                prompt = prompts.get(linked) if isinstance(linked, str) else None
+            else:
+                details = message.get('stop_details') if isinstance(message.get('stop_details'), dict) else {}
+                category, explanation = details.get('category'), details.get('explanation')
+                original, notice = message.get('model'), block_text(message.get('content'))
+                prompt = None
+            asked = prompt.get('message') if prompt and isinstance(prompt.get('message'), dict) else {}
+            data_list.append((
+                record_time(record.get('timestamp')), kind, clip(block_text(asked.get('content'))),
+                category or '', clip(explanation or ''), original or '', record.get('fallbackModel') or '',
+                record.get('scope') or '', clip(notice if isinstance(notice, str) else ''),
+                record.get('sessionId', ''), record.get('agentId', ''), record.get('requestId') or '', number,
+                relative))
+    if counts:
+        logfunc('Claude Code Model Refusals: ' + ', '.join(f'{n} {kind}' for kind, n in sorted(counts.items())))
     return data_headers, data_list, '\n'.join(read)
 
 

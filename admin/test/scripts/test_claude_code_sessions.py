@@ -108,6 +108,39 @@ class ToolCallsTest(TreeTest):
                           got[2]['Prompt Permission Mode']), ('', '', '', ''))
 
 
+class RefusalsTest(TreeTest):
+    def test_system_rows_prompt_link_assistant_rows_and_repeats(self):
+        def system(uuid, subtype, request, **extra):
+            record = {'type': 'system', 'subtype': subtype, 'uuid': uuid, 'requestId': request, 'sessionId': SID,
+                      'timestamp': '2026-11-09T01:00:00.000Z', 'originalModel': 'm-one', 'content': 'notice'}
+            record.update(extra)
+            return record
+
+        def refused(uuid, request):
+            record = assistant([{'type': 'text', 'text': 'stopped'}], uuid=uuid, requestId=request)
+            record['message'].update(stop_reason='refusal',
+                                     stop_details={'category': 'bio', 'explanation': 'why'})
+            return record
+
+        fallback = system('s1', 'model_refusal_fallback', 'r1', apiRefusalCategory='cyber', fallbackModel='m-two',
+                          scope='session', refusedUserMessageUuid='q1')
+        self.add(f'u/.claude/projects/C--p/{SID}.jsonl', jsonl(
+            user('the question', uuid='q1'), refused('a1', 'r1'), fallback, fallback, refused('a2', 'r2'),
+            system('s2', 'model_refusal_no_fallback', 'r3', refusedUserMessageUuid=None,
+                   apiRefusalCategory=None),
+            system('s3', 'model_fallback', 'r4')))
+        headers, rows, _source = self.run_artifact(cs.claudeCodeRefusals)
+        names = [h[0] if isinstance(h, tuple) else h for h in headers]
+        got = [dict(zip(names, row)) for row in rows]
+        self.assertEqual([r['Record'] for r in got], [
+            'model_refusal_fallback', 'assistant stop_reason refusal', 'model_refusal_no_fallback'])
+        self.assertEqual((got[0]['Refused Prompt'], got[0]['Category'], got[0]['Fallback Model'], got[0]['Scope']),
+                         ('the question', 'cyber', 'm-two', 'session'))
+        self.assertEqual((got[1]['Category'], got[1]['Explanation'], got[1]['Original Model'], got[1]['Notice'],
+                          got[1]['Refused Prompt']), ('bio', 'why', 'm-test', 'stopped', ''))
+        self.assertEqual((got[2]['Category'], got[2]['Refused Prompt'], got[2]['Fallback Model']), ('', '', ''))
+
+
 class MessagesTest(TreeTest):
     def test_rows_tools_media_and_skips(self):
         self.add(f'u/.claude/projects/C--p/{SID}.jsonl', jsonl(
