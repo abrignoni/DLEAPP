@@ -154,10 +154,14 @@ def _pref_tokens(text):
 def string_prefs(text):
     """{name: value} for every complete user_pref("name", "string value"); statement in a
     prefs.js text, the form Firefox writes (Preferences.cpp, StrEscape and the user_pref
-    line). Comments are skipped, a statement is kept only when it ends with ); and prefs with
+    line). Comments are skipped, a statement is kept only when it ends with ); (an unfinished one
+    ends at the next user_pref), and prefs with
     a number or boolean value are left out. A later statement for the same name wins."""
     prefs, statement = {}, []
     for token in _pref_tokens(text):
+        if token == ('word', 'user_pref'):
+            # A statement left unfinished does not swallow the next one.
+            statement = []
         statement.append(token)
         if token != ('char', ';'):
             continue
@@ -199,7 +203,7 @@ def extension_names(context):
                 document = json.loads(text)
                 names = {}
                 for addon in document.get('addons', []) if isinstance(document, dict) else []:
-                    if isinstance(addon, dict) and addon.get('id'):
+                    if isinstance(addon, dict) and isinstance(addon.get('id'), str) and addon['id']:
                         locale = addon.get('defaultLocale')
                         names[addon['id']] = (locale.get('name') if isinstance(locale, dict) else '') or ''
                 entry['names'] = names

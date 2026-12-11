@@ -51,6 +51,10 @@ class StringPrefsTest(unittest.TestCase):
                 + 'user_pref("p.t", "no semicolon")\n')
         self.assertEqual(firefox_settings.string_prefs(text), {'p.s': 'real'})
 
+    def test_unfinished_statement_does_not_swallow_the_next(self):
+        text = 'user_pref("p.other", "value")\n' + pref_line('p.s', 'kept')
+        self.assertEqual(firefox_settings.string_prefs(text), {'p.s': 'kept'})
+
     def test_later_line_wins(self):
         text = pref_line('p.s', 'old') + pref_line('p.s', 'new')
         self.assertEqual(firefox_settings.string_prefs(text)['p.s'], 'new')
@@ -153,6 +157,27 @@ class ExtensionNamesTest(unittest.TestCase):
                 rows, _ = idb.read_indexeddb(context, 'Firefox IndexedDB',
                                              firefox_settings.extension_names(context))
             self.assertEqual([(row[1], row[2]) for row in rows], [('a@example.test', '')])
+
+    def test_a_bad_id_does_not_lose_the_other_names(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            one = self._profile(root, 'aa11.default-release', {'a@example.test': UUID_A},
+                                [{'id': ['not', 'a', 'string'], 'defaultLocale': {'name': 'Bad'}},
+                                 {'id': 'a@example.test', 'defaultLocale': {'name': 'Add-on A'}}])
+            store = self._store(one, f'moz-extension+++{UUID_A}', f'moz-extension://{UUID_A}')
+            files = [str(store), str(one/'prefs.js'), str(one/'extensions.json')]
+
+            class Context:
+                def get_files_found(self):
+                    return files
+
+                def get_relative_path(self, path):
+                    return str(pathlib.Path(path).relative_to(root))
+            context = Context()
+            with patch.object(idb, 'logfunc'):
+                rows, _ = idb.read_indexeddb(context, 'Firefox IndexedDB',
+                                             firefox_settings.extension_names(context))
+            self.assertEqual([(row[1], row[2]) for row in rows], [('a@example.test', 'Add-on A')])
 
     def test_without_names_rows_keep_their_shape(self):
         with tempfile.TemporaryDirectory() as directory:
