@@ -333,6 +333,7 @@ __artifacts_v2__ = {
     },
 }
 
+import decimal
 import io
 import json
 import os
@@ -610,7 +611,7 @@ def _htu_backup_lines(handle, label, where):
         if visit_time.startswith('U'):
             when = _float_ms(visit_time[1:])
         else:
-            when = _float_ms((int(float(visit_time)) - _WINDOWS_EPOCH_US) / 1000)
+            when = _float_ms((decimal.Decimal(visit_time) - _WINDOWS_EPOCH_US) / 1000)
         rows.append((when, url, title, _htu_transition(transition), transition, number))
     if skipped:
         logfunc(f'{label}: {where}: {skipped} line(s) not read')
@@ -635,12 +636,22 @@ def chromiumHistoryTrendsUnlimitedBackups(context):
             if name.lower().endswith('.zip'):
                 with zipfile.ZipFile(path) as archive:
                     sources.append(path)
-                    for member in sorted(archive.namelist()):
-                        if not member.lower().endswith('.tsv'):
-                            continue
-                        with archive.open(member) as handle:
-                            parts.append((f'{relative} (member {member})',
-                                          _htu_backup_lines(handle, label, f'{relative} member {member}')))
+                    entries = [entry for entry in archive.infolist() if entry.filename.lower().endswith('.tsv')]
+                    counts = {}
+                    for entry in entries:
+                        counts[entry.filename] = counts.get(entry.filename, 0) + 1
+                    seen = {}
+                    for entry in sorted(entries, key=lambda one: one.filename):
+                        seen[entry.filename] = seen.get(entry.filename, 0) + 1
+                        member = entry.filename
+                        if counts[member] > 1:
+                            member = f'{member}, entry {seen[member]} of {counts[member]} with that name'
+                        try:
+                            with archive.open(entry) as handle:
+                                parts.append((f'{relative} (member {member})',
+                                              _htu_backup_lines(handle, label, f'{relative} member {member}')))
+                        except (OSError, RuntimeError, NotImplementedError, zipfile.BadZipFile, EOFError) as ex:
+                            logfunc(f'{label}: {relative}: member {member}: {type(ex).__name__}: {ex}')
             else:
                 with open(path, 'rb') as handle:
                     sources.append(path)

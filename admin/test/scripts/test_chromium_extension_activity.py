@@ -16,6 +16,7 @@ import struct
 import sys
 import tempfile
 import unittest
+import warnings
 import zipfile
 from types import SimpleNamespace
 from unittest import mock
@@ -549,6 +550,36 @@ class ExtensionActivityTest(unittest.TestCase):
         self.assertEqual(sorted((r[1], r[5], r[6]) for r in rows), [
             ('https://a.test/', 'Auto backup (full)', '20261207'),
             ('https://b.test/', 'Auto backup (incremental)', '20261207')])
+
+    def test_history_trends_backup_legacy_time_is_exact_and_bounded(self):
+        self._backup('htu_autobackup_20261207_full.tsv', 'https://a.test/\t13410000000000001\t0\tA\r\n'
+                                                       'https://b.test/\t' + '9' * 400 + '\t0\tB\r\n')
+        _headers, rows, _source, _log = self._run('chromiumHistoryTrendsUnlimitedBackups')
+        self.assertEqual([(r[0], r[1]) for r in rows], [(_when(2025, 12, 12, 8, 0, 0, 1), 'https://a.test/'),
+                                                       ('', 'https://b.test/')])
+
+    def test_history_trends_compressed_backup_repeated_and_unreadable_members(self):
+        path = self.root / 'Users' / 'kd' / 'Downloads' / 'htu_autobackup_20261207_full.zip'
+        path.parent.mkdir(parents=True)
+        with warnings.catch_warnings():
+            warnings.simplefilter('ignore')
+            with zipfile.ZipFile(path, 'w') as archive:
+                archive.writestr('p.tsv', 'https://a.test/\tU1796690000000\t0\tFirst\r\n')
+                archive.writestr('p.tsv', 'https://b.test/\tU1796690000000\t0\tSecond\r\n')
+                archive.writestr('q.tsv', 'https://c.test/\tU1796690000000\t0\tThird\r\n')
+        real_open = zipfile.ZipFile.open
+
+        def fake_open(archive, entry, *args, **kwargs):
+            if getattr(entry, 'filename', entry) == 'q.tsv':
+                raise RuntimeError('encrypted')
+            return real_open(archive, entry, *args, **kwargs)
+        with mock.patch.object(zipfile.ZipFile, 'open', fake_open):
+            _headers, rows, _source, log = self._run('chromiumHistoryTrendsUnlimitedBackups')
+        zip_path = 'Users/kd/Downloads/htu_autobackup_20261207_full.zip'
+        self.assertEqual([(r[1], r[8]) for r in rows], [
+            ('https://a.test/', f'{zip_path} (member p.tsv, entry 1 of 2 with that name)'),
+            ('https://b.test/', f'{zip_path} (member p.tsv, entry 2 of 2 with that name)')])
+        self.assertTrue(any('member q.tsv: RuntimeError' in line for line in log))
 
     def test_history_trends_compressed_backup(self):
         path = self.root / 'Users' / 'kd' / 'Downloads' / 'htu_autobackup_20261207_full.zip'
