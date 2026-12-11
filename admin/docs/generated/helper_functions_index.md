@@ -19,7 +19,7 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 
 | Used by | Name | Signature | First docstring line |
 | ---: | --- | --- | --- |
-| 440 | `artifact_processor` | `artifact_processor(func)` | (no docstring) |
+| 441 | `artifact_processor` | `artifact_processor(func)` | (no docstring) |
 | 366 | `logfunc` | `logfunc(message='')` | (no docstring) |
 | 44 | `open_sqlite_db_readonly` | `open_sqlite_db_readonly(path)` | Opens a sqlite db in read-only mode, so original db (and -wal/journal are intact) |
 | 34 | `get_sqlite_db_records` | `get_sqlite_db_records(path, query, attach_query=None)` | Run a query and return all its rows as a list, [] when it fails. |
@@ -123,7 +123,7 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 
 | Used by | Name | Signature | First docstring line |
 | ---: | --- | --- | --- |
-| 62 | `read_event_records` | `read_event_records(context, file_name, label, event_ids=None, provider=None)` | Read every copy of one event log in files_found. |
+| 63 | `read_event_records` | `read_event_records(context, file_name, label, event_ids=None, provider=None)` | Read every copy of one event log in files_found. |
 | 6 | class `FastRenderer` | `FastRenderer()` | Render records to the XML python-evtx's Record.xml() returns, rendering each template once per chunk. |
 | | `FastRenderer.xml` | `xml(self, record)` | The XML Record.xml() returns for this record; raises when Record.xml() raises. |
 | | `FastRenderer.event_fields` | `event_fields(self, record)` | (Event ID, Provider name) as the parsed record would give them; None for either one not read. |
