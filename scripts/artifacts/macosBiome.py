@@ -1,4 +1,4 @@
-"""Records from nineteen macOS Biome streams, for DLEAPP.
+"""Records from twenty-two macOS Biome streams, for DLEAPP.
 
 Author: @AlexisBrignoni, Claude.
 
@@ -795,6 +795,155 @@ __artifacts_v2__ = {
         "output_types": ["html", "tsv", "timeline", "lava"],
         "artifact_icon": "edit-3",
     },
+    "macosBiomeAppDocumentInteraction": {
+        "name": "Biome App Document Interaction",
+        "description": "Records from the App.DocumentInteraction Biome stream: record time, interaction type, "
+                       "the item path or URL as stored, its content type, and the bundle ID and URL of the app.",
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-12-11",
+        "last_update_date": "2026-12-11",
+        "requirements": "none",
+        "category": "macOS - Biome",
+        "platforms": ("macOS",),
+        "notes": (
+            "Each file under the stream's local folder and under its remote folder is read as a SEGB file with the vendored ccl_segb package, except a file whose name begins with a dot and a file named lock, one row per record the file marks as written whose data ccl_segb can still read, and each such record is read as one protobuf message whose fields are taken by number without a schema; a record that does not read as one is counted in the run log and not reported. Records the file does not mark as written are not reported; those ccl_segb returns are counted in the run log, and it returns none of the entries a version 2 file marks as empty. Files under a tombstone folder are not read. Record Time (UTC) is the time the SEGB file stores with each record, which ccl_segb reads from a version 2 file as seconds since 00:00:00 on 1 January 2001 and DLEAPP reports as UTC (Reference: CCL Solutions Group, ccl-segb, ccl_segb/ccl_segb2.py, https://github.com/cclgroupltd/ccl-segb/blob/23c3f7d3d969a79627b738ba0a2486c31d675753/ccl_segb/ccl_segb2.py#L133-L142, and ccl_segb/ccl_segb_common.py, https://github.com/cclgroupltd/ccl-segb/blob/23c3f7d3d969a79627b738ba0a2486c31d675753/ccl_segb/ccl_segb_common.py#L5-L21); the stream file on the tested guest is SEGB version 2. User is the folder after Users in the source path, or root under private/var/root, and is blank when the input is one user's home folder whose path names no user. Sync Origin is Local for the local folder, or Remote with the name of the folder under remote the record came from. Sync Origin does not separate two files of one folder, and every file in a folder is read, so Source File names the file each row came from and the file its Record Offset counts from. Record Offset is where the record begins in its file: in a version 2 file that is the record's 8-byte header, which starts with its stored CRC, and the record's data begins 8 bytes later. When a logical extraction holds the stream under Users/ and under System/Volumes/Data/Users/, a record with the same offset, time and bytes in both is reported once, and the run log counts the repeats. No file under a remote or tombstone folder, no version 1 file and no two-view repeat of a written record of this stream was in the tested data. "
+            "Reads the App.DocumentInteraction Biome stream, whose event class BiomeLibrary.framework on "
+            "macOS 27.2.1 (26B131) gives as BMAppDocumentInteraction. Type is field 1, which the class "
+            "names type and types as an enum of 0 Unknown, 1 Open, 2 Focus, 3 Edit and 4 Save; Type (raw) is "
+            "the stored number. Item URL (as stored) is field 1 of the message in field 2, which the class "
+            "names fileIdentity with the field itemURL: on all 4 records of the tested guest it held a file "
+            "system path with no scheme, so it is reported as stored and not as a URL. Content Type "
+            "Identifier is field 3, contentTypeIdentifier. App Bundle ID and App Bundle URL are fields 1 and "
+            "2 of the message in field 4, the class's appIdentity with bundleIdentifier and bundleURL. "
+            "Not reported: field 2's second field, the class's itemURLBookmarkData, which held 876 to 880 "
+            "bytes of bookmark data on all 4 records. Also not reported: field 4's third field "
+            "(bundleURLBookmarkData) and field 5 (remoteUser). No record of the tested guest held either. The class names "
+            "come from macOS 27.2.1 (26B131); the tested guest is macOS 27.2.1 build 26B131. Known data "
+            "from that guest, corpus key macos27_biome_docmenuscreenshot_known_20261211: 4 files were "
+            "opened with open -a, two plain text and one Markdown file in TextEdit and one PNG in Preview, "
+            "and each gave one record with Type 1, the file's path in Item URL (as stored), the file's "
+            "content type (public.plain-text, net.daringfireball.markdown, public.png) and the opening "
+            "app's bundle ID and file URL, The record times of the last three are 2 seconds apart. No separate time was logged for each open, so how close a record time is to the open is not measured. "
+            "No document was edited or saved from inside an app on that guest, and no record held Type 2, 3 or 4, so which actions write "
+            "Type 2, 3 or 4, whether an open from inside an app is recorded the same way, and whether the "
+            "stream records every open are not established, and a file with no record here was not "
+            "necessarily not opened. Type (raw) held 1 on all 4 rows, App Bundle URL held a file URL of the "
+            "app on all 4 rows, and User and Sync Origin each held one value on all 4 rows. On four of the five other tested macOS images "
+            "no file matches the declared paths. On adams_macbookpro_macos26 the stream file holds 1 record, not marked as written, so it gives no row."
+        ),
+        "sample_data": {
+            "macos27_biome_docmenuscreenshot_known_20261211": "macOS 27.2.1 (26B131) | 4 rows",
+            "magnet2021_macos_bigsur": "macOS 11.2.1 | 0 rows (no member matches the declared paths)",
+            "dleapp_macos_bigsur": "macOS 11.2.1 build 20D74 | 0 rows (no member matches the declared paths)",
+            "evidencelocker_macos14": "macOS 14.6.1 | 0 rows (no member matches the declared paths)",
+            "mvs2026_macbookpro_macos15": "macOS 15.4 | 0 rows (no member matches the declared paths)",
+            "adams_macbookpro_macos26": "macOS 26.2 | 0 rows (the stream file holds 1 record, not marked as written)",
+        },
+        "paths": ("*/Biome/streams/*/App.DocumentInteraction/local/*",
+                  "*/Biome/streams/*/App.DocumentInteraction/remote/*"),
+        "output_types": ["html", "tsv", "timeline", "lava"],
+        "artifact_icon": "file-description",
+    },
+    "macosBiomeAppMenuItem": {
+        "name": "Biome App Menu Item",
+        "description": "Records from the App.MenuItem Biome stream: record time, the bundle ID of the app, and "
+                       "the stored path values of the item.",
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-12-11",
+        "last_update_date": "2026-12-11",
+        "requirements": "none",
+        "category": "macOS - Biome",
+        "platforms": ("macOS",),
+        "notes": (
+            "Each file under the stream's local folder and under its remote folder is read as a SEGB file with the vendored ccl_segb package, except a file whose name begins with a dot and a file named lock, one row per record the file marks as written whose data ccl_segb can still read, and each such record is read as one protobuf message whose fields are taken by number without a schema; a record that does not read as one is counted in the run log and not reported. Records the file does not mark as written are not reported; those ccl_segb returns are counted in the run log, and it returns none of the entries a version 2 file marks as empty. Files under a tombstone folder are not read. Record Time (UTC) is the time the SEGB file stores with each record, which ccl_segb reads from a version 2 file as seconds since 00:00:00 on 1 January 2001 and DLEAPP reports as UTC (Reference: CCL Solutions Group, ccl-segb, ccl_segb/ccl_segb2.py, https://github.com/cclgroupltd/ccl-segb/blob/23c3f7d3d969a79627b738ba0a2486c31d675753/ccl_segb/ccl_segb2.py#L133-L142, and ccl_segb/ccl_segb_common.py, https://github.com/cclgroupltd/ccl-segb/blob/23c3f7d3d969a79627b738ba0a2486c31d675753/ccl_segb/ccl_segb_common.py#L5-L21); the stream file on the tested guest is SEGB version 2. User is the folder after Users in the source path, or root under private/var/root, and is blank when the input is one user's home folder whose path names no user. Sync Origin is Local for the local folder, or Remote with the name of the folder under remote the record came from. Sync Origin does not separate two files of one folder, and every file in a folder is read, so Source File names the file each row came from and the file its Record Offset counts from. Record Offset is where the record begins in its file: in a version 2 file that is the record's 8-byte header, which starts with its stored CRC, and the record's data begins 8 bytes later. When a logical extraction holds the stream under Users/ and under System/Volumes/Data/Users/, a record with the same offset, time and bytes in both is reported once, and the run log counts the repeats. No file under a remote or tombstone folder, no version 1 file and no two-view repeat of a written record of this stream was in the tested data. "
+            "Reads the App.MenuItem Biome stream, whose event class BiomeLibrary.framework on macOS 27.2.1 "
+            "(26B131) gives as BMAppMenuItem. Bundle ID, Bundle URL and Menu Path are fields 1, 2 and 3, "
+            "which the class names bundleID, bundleURL and path; it marks path as a repeated field, and "
+            "DLEAPP joins its values with ' > ' in the order stored. The class names come from macOS "
+            "27.2.1 (26B131); the tested guest is macOS 27.2.1 build 26B131, and those names come from a newer macOS than adams_macbookpro_macos26, which is macOS 26.2. Known data from that guest, "
+            "corpus key macos27_biome_docmenuscreenshot_known_20261211: three clicks in Calculator's View "
+            "menu, on Scientific, Programmer and Basic in that order, gave 3 records whose Bundle ID is "
+            "com.apple.calculator and whose Menu Path is View > Scientific, View > Programmer and View > "
+            "Basic, 2 to 3 seconds apart; each held 2 path values, the menu's name and then the item's. On "
+            "adams_macbookpro_macos26 (macOS 26.2) the stream gives 39 rows from one user's local folder, "
+            "with 12 distinct bundle IDs and 35 distinct menu paths, of which 31 rows hold one path value and "
+            "8 hold two, so a path can hold one value, and what a one-value path names is "
+            "not established; Bundle URL was empty on all 39 and User and Sync Origin each held one value. "
+            "The earliest of the 4 records on the known-data guest has the bundle ID com.apple.SetupAssistant and one path value. It was written during Setup Assistant and was not a planned event. Whether a menu bar item, a "
+            "keyboard shortcut and a context menu item each write a record, how a submenu item or a menu "
+            "item with a changing title is recorded, and what decides whether a chosen item is recorded at "
+            "all are not established; no record means nothing about whether an item was chosen. Bundle URL "
+            "was empty on all 4 rows of the tested guest, which never held field 2, and User and Sync Origin each held "
+            "one value on all 4 rows there. On the four other tested "
+            "macOS images no file matches the declared paths."
+        ),
+        "sample_data": {
+            "macos27_biome_docmenuscreenshot_known_20261211": "macOS 27.2.1 (26B131) | 4 rows",
+            "magnet2021_macos_bigsur": "macOS 11.2.1 | 0 rows (no member matches the declared paths)",
+            "dleapp_macos_bigsur": "macOS 11.2.1 build 20D74 | 0 rows (no member matches the declared paths)",
+            "evidencelocker_macos14": "macOS 14.6.1 | 0 rows (no member matches the declared paths)",
+            "mvs2026_macbookpro_macos15": "macOS 15.4 | 0 rows (no member matches the declared paths)",
+            "adams_macbookpro_macos26": "macOS 26.2 | 39 rows",
+        },
+        "paths": ("*/Biome/streams/*/App.MenuItem/local/*",
+                  "*/Biome/streams/*/App.MenuItem/remote/*"),
+        "output_types": ["html", "tsv", "timeline", "lava"],
+        "artifact_icon": "list-details",
+    },
+    "macosBiomeScreenshots": {
+        "name": "Biome Screenshots",
+        "description": "Records from the Screenshots.Screenshot Biome stream: record time, the stored location, style and source "
+                       "values with the framework's names for them, the file path as stored and its content hash.",
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-12-11",
+        "last_update_date": "2026-12-11",
+        "requirements": "none",
+        "category": "macOS - Biome",
+        "platforms": ("macOS",),
+        "notes": (
+            "Each file under the stream's local folder and under its remote folder is read as a SEGB file with the vendored ccl_segb package, except a file whose name begins with a dot and a file named lock, each written record that ccl_segb can still read gives one row for each screenshots value it holds, a record that holds none gives one row with those columns blank, and rows from one record share its Record Time and Record Offset, and each such record is read as one protobuf message whose fields are taken by number without a schema; a record that does not read as one is counted in the run log and not reported. Records the file does not mark as written are not reported; those ccl_segb returns are counted in the run log, and it returns none of the entries a version 2 file marks as empty. Files under a tombstone folder are not read. Record Time (UTC) is the time the SEGB file stores with each record, which ccl_segb reads from a version 2 file as seconds since 00:00:00 on 1 January 2001 and DLEAPP reports as UTC (Reference: CCL Solutions Group, ccl-segb, ccl_segb/ccl_segb2.py, https://github.com/cclgroupltd/ccl-segb/blob/23c3f7d3d969a79627b738ba0a2486c31d675753/ccl_segb/ccl_segb2.py#L133-L142, and ccl_segb/ccl_segb_common.py, https://github.com/cclgroupltd/ccl-segb/blob/23c3f7d3d969a79627b738ba0a2486c31d675753/ccl_segb/ccl_segb_common.py#L5-L21); the stream file on the tested guest is SEGB version 2. User is the folder after Users in the source path, or root under private/var/root, and is blank when the input is one user's home folder whose path names no user. Sync Origin is Local for the local folder, or Remote with the name of the folder under remote the record came from. Sync Origin does not separate two files of one folder, and every file in a folder is read, so Source File names the file each row came from and the file its Record Offset counts from. Record Offset is where the record begins in its file: in a version 2 file that is the record's 8-byte header, which starts with its stored CRC, and the record's data begins 8 bytes later. When a logical extraction holds the stream under Users/ and under System/Volumes/Data/Users/, a record with the same offset, time and bytes in both is reported once, and the run log counts the repeats. No remote folder, tombstone folder, version 1 file or two-view repeat of a written record of this stream was in the tested data. "
+            "Reads the Screenshots.Screenshot Biome stream, whose event class BiomeLibrary.framework on "
+            "macOS 27.2.1 (26B131) gives as BMScreenshotsScreenshot, one field, screenshots, repeated, of "
+            "the class BMScreenshot; DLEAPP reports one row for each screenshots value, and each record of "
+            "the tested guest held one. Screenshot Source, Screenshot Location and Screenshot Style are "
+            "fields 1, 2 and 6 of that message, which the class names screenshotSource, screenshotLocation "
+            "and screenshotStyle and types as enums: source 0 Unknown, 1 EmbeddedScreen, 2 ExternalDisplay, "
+            "3 CarPlay; location 0 Unknown, 1 PhotosLibrary, 2 FileSystem, 3 QuickNote, 4 Clipboard; style 0 "
+            "Unknown, 1 EntireScreen, 2 SelectedWindow, 3 SelectedPortion. Each (raw) column is the stored "
+            "number. File System URL (as stored) and Content Hash are fields 1 and 3 of the message in field "
+            "4, the class's fileSystemId with fileSystemURL and contentHash; the file system path on the "
+            "tested guest has no scheme, so it is reported as stored. Content Hash is shown as hexadecimal: "
+            "on both records of the tested guest it equals the SHA-256 of the PNG file the path names, "
+            "which was hashed on the guest after the capture, but the class does not state the algorithm "
+            "and two records are the whole test, so match it against a file's hash with that in mind. Not "
+            "reported: the second field of that message, the class's fileSystemBookmark, which held 729 bytes beginning with the binary plist signature on both records. Also not reported: the Photos library and Quick Note identifiers of the class (fields 3 and 5). No record held either. The class names come from macOS 27.2.1 (26B131); the tested guest is "
+            "macOS 27.2.1 build 26B131. Known data from that guest, corpus key "
+            "macos27_biome_docmenuscreenshot_known_20261211: 2 captures made with the Screenshot app's "
+            "Capture button on its selection rectangle, 52 seconds apart, saved to the Desktop, gave 2 "
+            "records, each with Source 2, Location 2 and Style 3 (the framework's ExternalDisplay, FileSystem and "
+            "SelectedPortion), the saved file's path and the file's SHA-256 as Content Hash, between 6 "
+            "and 7 seconds after the time in the saved file's name on both. The name gives the time to the second in the guest's time zone, UTC-8. The guest has one virtual display, so what "
+            "ExternalDisplay means for a Source of 2 there is not established. Which screenshot tool or key combination, a selected window or the whole screen, "
+            "a screenshot kept on the clipboard or in the Photos library or Quick Notes, and a screenshot "
+            "of an external display each write which values were not exercised, so what Source, Location "
+            "and Style hold for them is the framework's naming only, and whether a deleted screenshot "
+            "keeps its record is not established. Screenshot Source, Location and Style each held one value "
+            "on both rows of the tested guest. On the five other tested macOS images no file matches "
+            "the declared paths."
+        ),
+        "sample_data": {
+            "macos27_biome_docmenuscreenshot_known_20261211": "macOS 27.2.1 (26B131) | 2 rows",
+            "magnet2021_macos_bigsur": "macOS 11.2.1 | 0 rows (no member matches the declared paths)",
+            "dleapp_macos_bigsur": "macOS 11.2.1 build 20D74 | 0 rows (no member matches the declared paths)",
+            "evidencelocker_macos14": "macOS 14.6.1 | 0 rows (no member matches the declared paths)",
+            "mvs2026_macbookpro_macos15": "macOS 15.4 | 0 rows (no member matches the declared paths)",
+            "adams_macbookpro_macos26": "macOS 26.2 | 0 rows (no member matches the declared paths)",
+        },
+        "paths": ("*/Biome/streams/*/Screenshots.Screenshot/local/*",
+                  "*/Biome/streams/*/Screenshots.Screenshot/remote/*"),
+        "output_types": ["html", "tsv", "timeline", "lava"],
+        "artifact_icon": "screenshot",
+    },
 }
 
 import plistlib
@@ -864,8 +1013,9 @@ def _read(context, label, row_for):
         except ValueError:
             unreadable += 1
             continue
-        rows.append((record.time,) + row_for(found) + (record.user, record.origin, record.source,
-                                                        record.offset))
+        made = row_for(found)
+        for one in (made if isinstance(made, list) else [made]):
+            rows.append((record.time,) + one + (record.user, record.origin, record.source, record.offset))
     if unreadable:
         logfunc(f'{label}: {unreadable} written record(s) did not read as a protobuf message and '
                 'are not reported')
@@ -1225,4 +1375,62 @@ def macosBiomeNotesHarvest(context):
     rows, source = _read(context, 'Biome Notes Harvest', lambda f: (
         mac_absolute_utc(double(first(f, 3))), text(first(f, 4)), text(first(f, 5)), text(first(f, 1)),
         text(first(f, 2)), text(first(f, 6)), text(first(f, 7))))
+    return data_headers, rows, source
+
+
+# type names, read from BiomeLibrary.framework BMAppDocumentInteraction on macOS 27.2.1 (26B131).
+_DOCUMENT_TYPES = {0: 'Unknown', 1: 'Open', 2: 'Focus', 3: 'Edit', 4: 'Save'}
+# screenshotSource, screenshotLocation and screenshotStyle names, read from BiomeLibrary.framework
+# BMScreenshot on macOS 27.2.1 (26B131).
+_SCREENSHOT_SOURCES = {0: 'Unknown', 1: 'EmbeddedScreen', 2: 'ExternalDisplay', 3: 'CarPlay'}
+_SCREENSHOT_LOCATIONS = {0: 'Unknown', 1: 'PhotosLibrary', 2: 'FileSystem', 3: 'QuickNote', 4: 'Clipboard'}
+_SCREENSHOT_STYLES = {0: 'Unknown', 1: 'EntireScreen', 2: 'SelectedWindow', 3: 'SelectedPortion'}
+
+
+@artifact_processor
+def macosBiomeAppDocumentInteraction(context):
+    data_headers = (('Record Time (UTC)', 'datetime'), 'Type', 'Type (raw)', 'Item URL (as stored)',
+                    'Content Type Identifier', 'App Bundle ID', 'App Bundle URL',
+                    'User', 'Sync Origin', 'Source File', 'Record Offset')
+
+    def row_for(found):
+        item = _submessage(first(found, 2))
+        app = _submessage(first(found, 4))
+        return (_enum_name(first(found, 1), _DOCUMENT_TYPES), _as_stored(first(found, 1)),
+                text(first(item, 1)), text(first(found, 3)), text(first(app, 1)), text(first(app, 2)))
+
+    rows, source = _read(context, 'Biome App Document Interaction', row_for)
+    return data_headers, rows, source
+
+
+@artifact_processor
+def macosBiomeAppMenuItem(context):
+    data_headers = (('Record Time (UTC)', 'datetime'), 'Bundle ID', 'Menu Path', 'Bundle URL',
+                    'User', 'Sync Origin', 'Source File', 'Record Offset')
+    rows, source = _read(context, 'Biome App Menu Item', lambda f: (
+        text(first(f, 1)), ' > '.join(text(v) for v in f.get(3, [])), text(first(f, 2))))
+    return data_headers, rows, source
+
+
+@artifact_processor
+def macosBiomeScreenshots(context):
+    data_headers = (('Record Time (UTC)', 'datetime'), 'Screenshot Location', 'Screenshot Location (raw)',
+                    'Screenshot Style', 'Screenshot Style (raw)', 'File System URL (as stored)',
+                    'Content Hash (hex)', 'Screenshot Source', 'Screenshot Source (raw)',
+                    'User', 'Sync Origin', 'Source File', 'Record Offset')
+
+    def row_for(found):
+        entries = []
+        for value in found.get(1, []):
+            shot = _submessage(value)
+            where = _submessage(first(shot, 4))
+            digest = first(where, 3)
+            entries.append((
+                _enum_name(first(shot, 2), _SCREENSHOT_LOCATIONS), _as_stored(first(shot, 2)),
+                _enum_name(first(shot, 6), _SCREENSHOT_STYLES), _as_stored(first(shot, 6)),
+                text(first(where, 1)), bytes(digest).hex() if isinstance(digest, (bytes, bytearray)) else '',
+                _enum_name(first(shot, 1), _SCREENSHOT_SOURCES), _as_stored(first(shot, 1))))
+        return entries or [('', '', '', '', '', '', '', '')]
+
+    rows, source = _read(context, 'Biome Screenshots', row_for)
     return data_headers, rows, source
