@@ -137,7 +137,12 @@ class ExtensionActivityTest(unittest.TestCase):
         self.assertEqual(rows[0][-1], f'{CHROME}/File System/000/t/00/00000000')
         self.assertEqual(rows[3][-1], f'{EDGE}/File System/003/t/00/00000005')
         self.assertNotIn('decoy', source)
-        self.assertEqual(len(source.split('\n')), 2)
+        root = self.root
+        self.assertEqual(source.split('\n'), [
+            str(root / CHROME / 'File System' / 'Origins'), str(root / CHROME / 'File System' / '000' / 't' / 'Paths'),
+            str(root / CHROME / 'File System' / '000' / 't' / '00' / '00000000'),
+            str(root / EDGE / 'File System' / 'Origins'), str(root / EDGE / 'File System' / '003' / 't' / 'Paths'),
+            str(root / EDGE / 'File System' / '003' / 't' / '00' / '00000005')])
 
     def test_history_trends_edge_store_id(self):
         # The Edge Add-ons install has its own id, so its origin differs from the Chrome Web Store one.
@@ -146,7 +151,7 @@ class ExtensionActivityTest(unittest.TestCase):
         self.assertEqual(_headers[9], 'Extension ID')
         self.assertEqual([(r[1], r[7], r[9], r[10]) for r in rows],
                          [('http://e.test/', 5, 'ogampaomnmakdknlakdpbimlbjmphpei', 'Microsoft Edge')])
-        self.assertEqual(len(source.split('\n')), 1)
+        self.assertEqual([pathlib.Path(part).parts[-2:] for part in source.split('\n')], [('File System', 'Origins'), ('t', 'Paths'), ('00', '00000000')])
 
     def test_momentum_edge_store_id(self):
         edge_id = 'jdoanlopeanabgejgmdncljhkdplcfed'
@@ -217,7 +222,7 @@ class ExtensionActivityTest(unittest.TestCase):
             db.execute('DROP TABLE visits')
         _headers, rows, source, _log = self._run('chromiumHistoryTrendsUnlimitedVisits')
         self.assertEqual(rows, [])
-        self.assertEqual(source, str(database))
+        self.assertEqual(source.split('\n')[2:], [str(database)])
 
     def test_session_buddy_tabs_that_are_not_a_list(self):
         folder = self.root / CHROME / 'IndexedDB' / f'chrome-extension_{SESSION_BUDDY}_0.indexeddb.leveldb'
@@ -274,7 +279,7 @@ class ExtensionActivityTest(unittest.TestCase):
         _headers, rows, source, log = self._run('chromiumHistoryTrendsUnlimitedVisits')
         self.assertEqual(len(rows), 300)
         self.assertEqual({r[4] for r in rows}, {'typed'})
-        self.assertEqual(source.split('\n'), [str(database), str(journal)])
+        self.assertEqual(source.split('\n')[2:], [str(database), str(journal)])
         self.assertTrue(any('placed beside a working copy' in line for line in log))
         self.assertEqual((database.read_bytes(), journal.read_bytes()), before)
 
