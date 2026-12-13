@@ -92,7 +92,7 @@ def resolve_supplied_secret(value, label, read_limit=None):
     if value is None:
         return None
     if value is PROMPT_FOR_SECRET:
-        if not sys.stdin.isatty():
+        if sys.stdin is None or not sys.stdin.isatty():
             raise argparse.ArgumentError(
                 None, f'{label} was given with no value, but this is not an interactive '
                       'terminal so there is nothing to prompt. Pass the value or a file path.')

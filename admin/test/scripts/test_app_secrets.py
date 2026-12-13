@@ -144,6 +144,15 @@ class TestEveryPasswordIsTriedOnEveryAccount(unittest.TestCase):
                              module.__name__)
 
 
+class TestPromptForASecret(unittest.TestCase):
+
+    def test_no_terminal_to_prompt_in_is_refused(self):
+        """A Windows build started without a console has no stdin at all."""
+        with mock.patch.object(sys, 'stdin', None):
+            with self.assertRaisesRegex(argparse.ArgumentError, 'not an interactive'):
+                dleapp.resolve_supplied_secret(dleapp.PROMPT_FOR_SECRET, 'the secret')
+
+
 class TestCheckSuppliedSecret(unittest.TestCase):
     """ The window's check: it refuses what the run would refuse, and never quotes the text. """
 
