@@ -14,6 +14,8 @@ only the Windows builds were made in CI; macOS and Linux were not built anywhere
                                                 Linux dist/DLEAPP-<v>.AppImage
     python packaging/build.py installer --sign-tool NAME
                                                 Windows: Inno Setup signs the installer and the uninstaller
+    python packaging/build.py linux-packages    Linux: dist/dleapp_<v>_<arch>.deb and dist/dleapp-<v>-1.<arch>.rpm
+                                                around dist/DLEAPP/ (dpkg-deb, rpmbuild)
     python packaging/build.py all               both phases, unsigned; refuses --sign-tool and --onefile
     python packaging/build.py verify PATH ...   a signature is present and valid; --subject checks the signer
 
@@ -164,7 +166,7 @@ requests that touch packaging.
 
 `release.yml` runs the same steps when a `v*` tag is pushed, refuses a tag that is not
 `v` + the `version` in `data/leapp_config.json`, names the assets `DLEAPP-<version>-<platform>-<arch>`
-(portable.zip on Windows, .dmg on macOS, .AppImage on Linux; no Linux .tar.gz), stages them
+(portable.zip on Windows, .dmg on macOS, .AppImage, .deb and .rpm on Linux; no Linux .tar.gz), stages them
 in `release-assets/` (never `assets/`, which holds the window's images), adds
 `SHA256SUMS.txt`, and creates a **draft** release; publishing is a click. Dispatched by
 hand, it builds the assets without creating a release. `.github/release-footer.md` is
@@ -212,3 +214,26 @@ v2026.4.1), which leapps.org links to. Tools that run `dleapp` from a release ar
 the footer what changed for them: the Windows zip holds one file and there is no Windows
 installer, the macOS executable needs its folder, and `dleappGUI` is gone. Keep that note
 while those names are new.
+
+## Native Linux packages
+
+`build.py linux-packages` wraps the folder build each Linux leg made, unchanged: it goes to
+`/usr/lib/dleapp/`, `/usr/bin/dleapp` is a relative symlink, plus the AppImage's `.desktop`
+entry, the icon and the licences. No Depends or Requires: the build carries its libraries,
+and its glibc floor is stated in the footer and the README. A `-dev` version becomes `~dev`
+in both.
+
+This is ALEAPP's version (abrignoni/ALEAPP#1890), based on the packaging phases 9M2PJU
+proposed. rpmbuild strips ELF files, makes a debuginfo package and scans for automatic
+Requires and Provides by default. A CI build of ALEAPP on 2026-11-07 (abrignoni/ALEAPP#1885)
+ran `brp-strip` over the bundle and listed bundled libraries such as `libX11.so.6` under
+Provides. The spec turns all of that off (`AutoReqProv: no`, `debug_package`,
+`__os_install_post`, `_build_id_links`), and `packaging/check_linux_packages.sh` fails a
+`.rpm` that lists any `.so` under Provides.
+
+In both workflows the packages are their own `linux-packages` job, fed the folder build as a
+tar (an artifact zip drops the executable bit and the symlinks). The check script installs
+the `.deb` on the Ubuntu 22.04 runner with apt and the `.rpm` with dnf in a `fedora:latest`
+container, requires `dleapp --version` to match, and removes both. In `release.yml` the
+release job needs `linux-packages` but runs when only `build` succeeded, with a warning, so a
+packaging failure leaves the two files out and never stops a release.
