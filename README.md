@@ -85,8 +85,19 @@ Download a pre-built release, no Python installation required, from
 | macOS (Intel) | `DLEAPP-*-macos-x64.dmg` |
 | Linux (Intel/AMD) | `DLEAPP-*-linux-x64.AppImage` |
 | Linux (ARM) | `DLEAPP-*-linux-arm64.AppImage` |
+| Debian, Ubuntu (Intel/AMD, ARM) | `DLEAPP-*-linux-x64.deb`, `DLEAPP-*-linux-arm64.deb` |
+| Fedora and other RPM-based Linux (Intel/AMD, ARM) | `DLEAPP-*-linux-x64.rpm`, `DLEAPP-*-linux-arm64.rpm` |
 
 Each download holds one program, `dleapp`. `SHA256SUMS.txt` in each release lets you check a download.
+
+The `.deb` and `.rpm` hold the same build as the AppImage and put `dleapp` on the PATH,
+with a menu entry. Like the AppImage, they need glibc 2.35 or newer. Install one with your
+package manager, from the folder you downloaded it to:
+
+```
+sudo apt install ./DLEAPP-<version>-linux-x64.deb
+sudo dnf install ./DLEAPP-<version>-linux-x64.rpm
+```
 
 **GUI**: open DLEAPP the usual way: by double-clicking `dleapp.exe` from the zip on
 Windows, DLEAPP in Applications on macOS, or the AppImage on Linux. Started without
@@ -99,7 +110,8 @@ output folder must already exist. On Windows, use `dleapp.exe` from the zip.
 dleapp.exe -t fs -i C:\path\to\extraction -o C:\path\to\output\
 ```
 
-On Linux, run the AppImage with the same arguments. On macOS it is inside the app; to
+On Linux, run the AppImage with the same arguments, or `dleapp` itself once the `.deb` or
+`.rpm` is installed. On macOS it is inside the app; to
 type just `dleapp` in a terminal, link it onto your PATH once:
 
 ```
@@ -208,6 +220,7 @@ python admin/scripts/fetch_unifiedlog_iterator.py   # bin/unifiedlog_iterator, d
 python packaging/build.py exe          # dist/DLEAPP/, and dist/DLEAPP.app on macOS
 python packaging/build.py smoke        # run what it built, without opening a window
 python packaging/build.py installer    # Windows: Inno Setup installer; macOS: .dmg; Linux: AppImage
+python packaging/build.py linux-packages  # Linux: .deb and .rpm around dist/DLEAPP/ (dpkg-deb, rpmbuild)
 ```
 
 `exe --onefile` makes `dist/dleapp` (`dist\dleapp.exe` on Windows) as a single file
