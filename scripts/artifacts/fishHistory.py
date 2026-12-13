@@ -6,8 +6,8 @@ Author: @AlexisBrignoni, Claude.
 __artifacts_v2__ = {
     "fishHistory": {
         "name": "fish Shell History",
-        "description": "Commands saved in the history files of the fish shell, with the time each was last run and "
-                       "the files it named.",
+        "description": "Commands saved in the history files of the fish shell, with the last time fish "
+                       "recorded for each and the file arguments it stored.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-12-13",
         "last_update_date": "2026-12-13",
@@ -22,11 +22,15 @@ __artifacts_v2__ = {
                  "A data folder not named fish is not read. Each entry holds the command, when, added_when if it "
                  "differs from when, and paths "
                  "(https://github.com/fish-shell/fish-shell/blob/6cf31373e9468f1a261319aceb8730e5d1c47e58/src/history/file.rs#L265-L303). "
-                 "Last Run (UTC) is when and First Run (UTC) is added_when, both seconds since 1970-01-01 UTC. "
-                 "First Run (UTC) is blank when the entry has no added_when: added_when is in the source of fish "
-                 "4.8.0 and not in that of 4.7.1. A row is not one run of a command: fish adds an entry at each "
-                 "run, and when it rewrites the file it merges entries with the same text into one, keeping the "
-                 "first and the latest time "
+                 "Last Added (UTC) is when and First Added (UTC) is added_when, both seconds since 1970-01-01 "
+                 "UTC. First Added (UTC) is blank when the entry has no added_when: added_when is in the source "
+                 "of fish 4.8.0 "
+                 "(https://github.com/fish-shell/fish-shell/blob/d573dd9f79df334baf879928c3733730e1762eec/src/history/yaml_backend.rs#L141-L142) "
+                 "and not in that of 4.7.1 "
+                 "(https://github.com/fish-shell/fish-shell/blob/efb0223da10367031b7c887a3e40eccdf9bf7b06/src/history/yaml_backend.rs#L173). "
+                 "A row is not one run of a command: fish adds an entry at each run, and when it rewrites the "
+                 "file it merges entries with the same text into one, keeping the first time of the entry it "
+                 "reads first and the latest time of all "
                  "(https://github.com/fish-shell/fish-shell/blob/6cf31373e9468f1a261319aceb8730e5d1c47e58/src/history/history.rs#L133-L153, "
                  "https://github.com/fish-shell/fish-shell/blob/6cf31373e9468f1a261319aceb8730e5d1c47e58/src/history/history.rs#L529-L590). "
                  "When fish imports a .bash_history it gives every imported command the time of the import and "
@@ -38,16 +42,18 @@ __artifacts_v2__ = {
                  "(https://github.com/fish-shell/fish-shell/blob/6cf31373e9468f1a261319aceb8730e5d1c47e58/src/history/history.rs#L1270-L1335, "
                  "https://github.com/fish-shell/fish-shell/blob/6cf31373e9468f1a261319aceb8730e5d1c47e58/src/history/history.rs#L1714-L1740); "
                  "a blank value does not mean the command named none. Source File tells the users and the "
-                 "history names apart. Lines outside an entry are counted in the run log and not reported. "
-                 "Tested on ubuntu2604_arm64_shellhistory_known_20261213, known commands typed into fish 4.9.3 "
-                 "in three home folders, where the 75 rows were compared with the log of what was typed: 72 are "
-                 "typed commands, each with a time in the second it was entered, and 3 are from a .bash_history "
-                 "that fish imported when it first started, all with the time of that start although one had an "
-                 "older time stamp in .bash_history. First Run (UTC) is filled on 1 row, a command run three "
-                 "times before a rewrite of the file; its fourth run, after the rewrite, is a row of its own. "
-                 "Files Named is filled on 2 rows. Not in the file: a command removed with history delete, one "
-                 "typed with a leading space and one typed in a fish --private session. Files from fish on macOS "
-                 "and from other fish versions were not tested.",
+                 "history names apart. Unindented lines that do not start an entry are counted in the run log "
+                 "and not reported; the test files had none. Tested on "
+                 "ubuntu2604_arm64_shellhistory_known_20261213, known commands typed into fish 4.9.3 in three "
+                 "home folders, where the 75 rows were compared with the log of what was typed: 72 are typed "
+                 "commands, each with a time in the second it was entered, and 3 are from a .bash_history that "
+                 "fish imported when it first started, all with one time, within a second of the logged start, "
+                 "although one had an older time stamp in .bash_history. First Added (UTC) is filled on 1 row, a "
+                 "command run three times before a rewrite of the file; its fourth run, after the rewrite, is a "
+                 "row of its own. Files Named is filled on 2 rows. There is no entry for a command removed with "
+                 "history delete, one typed with a leading space or one typed in a fish --private session; the "
+                 "text of the removed command is still there as the argument of the history delete command. "
+                 "Files from fish on macOS and from other fish versions were not tested.",
         "paths": ("*/fish/*_history",),
         "output_types": "standard",
         "artifact_icon": "terminal",
@@ -89,7 +95,7 @@ def _indent(line):
 
 
 def _entry(lines, start):
-    """(command, last run, first run, paths) of the entry whose '- cmd' line is lines[start]."""
+    """(command, last added, first added, paths) of the entry whose '- cmd' line is lines[start]."""
     command = _text(lines[start].partition(b':')[2].lstrip())
     last = first = ''
     paths = []
@@ -132,7 +138,7 @@ def history_entries(data, counts):
 
 @artifact_processor
 def fishHistory(context):
-    data_headers = (('Last Run (UTC)', 'datetime'), ('First Run (UTC)', 'datetime'), 'Command', 'Files Named',
+    data_headers = (('Last Added (UTC)', 'datetime'), ('First Added (UTC)', 'datetime'), 'Command', 'Files Named',
                     'Source File')
     data_list = []
     read = []

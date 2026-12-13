@@ -78,7 +78,7 @@ class ArtifactTest(unittest.TestCase):
         rows, source, log = self.run_on(path, path + '-wal', path + '-shm')
         self.assertEqual([row['Status'] for row in rows],
                          ['Finished', 'No end recorded', 'Imported from another history',
-                          'Deleted, command text overwritten', 'Finished'])
+                          'Marked deleted', 'Finished'])
         self.assertEqual([row['Exit Code'] for row in rows], [1, '', '', 0, -1])
         self.assertEqual([row['Duration (Seconds)'] for row in rows], [3.028, '', '', 0.0, 0.0])
         self.assertEqual([row['Author Kind'] for row in rows], ['', 'Agent', 'User', 9, ''])
