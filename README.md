@@ -218,7 +218,7 @@ native Unified Log support:
 ```
 python admin/scripts/fetch_unifiedlog_iterator.py   # bin/unifiedlog_iterator, digest-verified
 python packaging/build.py exe          # dist/DLEAPP/, and dist/DLEAPP.app on macOS
-python packaging/build.py smoke        # run what it built, without opening a window
+python packaging/build.py smoke        # run what it built; on Windows its window opens briefly
 python packaging/build.py installer    # Windows: Inno Setup installer; macOS: .dmg; Linux: AppImage
 python packaging/build.py linux-packages  # Linux: .deb and .rpm around dist/DLEAPP/ (dpkg-deb, rpmbuild)
 ```

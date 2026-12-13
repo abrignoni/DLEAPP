@@ -9,7 +9,7 @@ only the Windows builds were made in CI; macOS and Linux were not built anywhere
 
     python packaging/build.py exe               phase 1: dist/DLEAPP/ holding dleapp; on macOS also dist/DLEAPP.app
     python packaging/build.py exe --onefile     phase 1: dist/dleapp, a single file; no installer from this
-    python packaging/build.py smoke             run what phase 1 built, headlessly (xvfb-run on Linux)
+    python packaging/build.py smoke             run what phase 1 built (xvfb-run on Linux)
     python packaging/build.py installer         phase 2: Windows dist/DLEAPP-Setup-<v>.exe, macOS dist/DLEAPP-<v>.dmg,
                                                 Linux dist/DLEAPP-<v>.AppImage
     python packaging/build.py installer --sign-tool NAME
@@ -134,6 +134,18 @@ from source, which is how a module missing from the build shows up. On Linux it 
 starts `dleapp` with no arguments and no display, which must print the command line's
 help. On macOS all of it runs against the `.app`, the layout that ships, not the one-folder
 build beside it.
+
+On Windows `smoke` also starts the build the way Explorer does, with
+`packaging/windows_start.py` run by `pythonw.exe`: the parent has no console, and the build
+is given no output handles. Within 180 seconds the build's own window has to open, stay
+open and, on build 26100 or later, be alone: no terminal window, and no console for one to
+show. Older versions ignore the manifest setting, so there `smoke` prints `SKIP` for the
+terminal and checks only the window. It then closes the window, and ends only the process
+it started. The other checks capture output, so none of them can see either failure:
+without `give_output_somewhere_to_go()` no window opens, and without the manifest setting
+the build has a console. That console is the steadier sign of the two: on GitHub's
+`windows-latest` a terminal window opened for it, on `windows-11-arm` none was seen.
+Terminals opened for other programs are not counted.
 
 Measured on 2026-10-01, macOS arm64, Python 3.14.7, PyInstaller 6.22.3, with the parser
 fetched: phase 1 in 29 s (requirements installed in the same run), `smoke` in 5 s, 479
