@@ -8,6 +8,7 @@ import csv
 import json
 import os
 from pathlib import Path
+import site
 import sqlite3
 import subprocess
 import sys
@@ -41,10 +42,16 @@ class TeleGuardReportTest(unittest.TestCase):
             json.dumps({'leapp': 'dleapp', 'format_version': 1,
                         'plugins': sorted(EXPECTED)}),
             encoding='utf-8')
+        # HOME is private so the run cannot touch the examiner's history; the user site folder
+        # is pinned first, since it is found from HOME.
+        home = output.parent / (output.name + '.home')
+        home.mkdir()
+        environment = dict(os.environ, TZ='UTC', HOME=str(home),
+                           PYTHONUSERBASE=site.getuserbase())
         result = subprocess.run(
             [sys.executable, str(REPO_ROOT / 'dleapp.py'), '-t', 'zip', '-i',
              str(archive), '-o', str(output), '-m', str(profile_path)],
-            cwd=REPO_ROOT, env=dict(os.environ, TZ='UTC'),
+            cwd=REPO_ROOT, env=environment,
             capture_output=True, text=True, timeout=60, check=False)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         reports = list(output.glob('DLEAPP_Output_*'))
