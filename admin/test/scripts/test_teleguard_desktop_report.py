@@ -42,11 +42,12 @@ class TeleGuardReportTest(unittest.TestCase):
             json.dumps({'leapp': 'dleapp', 'format_version': 1,
                         'plugins': sorted(EXPECTED)}),
             encoding='utf-8')
-        # HOME is private so the run cannot touch the examiner's history; the user site folder
-        # is pinned first, since it is found from HOME.
+        # The home and settings folders are private so the run cannot touch the examiner's
+        # history; the user site folder is pinned first, since it is found from them.
         home = output.parent / (output.name + '.home')
         home.mkdir()
-        environment = dict(os.environ, TZ='UTC', HOME=str(home),
+        environment = dict(os.environ, TZ='UTC', HOME=str(home), USERPROFILE=str(home),
+                           APPDATA=str(home), XDG_CONFIG_HOME=str(home),
                            PYTHONUSERBASE=site.getuserbase())
         result = subprocess.run(
             [sys.executable, str(REPO_ROOT / 'dleapp.py'), '-t', 'zip', '-i',
