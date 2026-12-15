@@ -82,6 +82,7 @@ class ExtensionActivityTest(unittest.TestCase):
             get_relative_path=lambda p: pathlib.Path(p).relative_to(self.root).as_posix())
         with contextlib.ExitStack() as stack:
             log = stack.enter_context(mock.patch.object(act, 'logfunc'))
+            stack.enter_context(mock.patch('scripts.sqlite_journal.logfunc', log))
             for target in ('scripts.chromium.browser_profiles.logfunc', 'scripts.macos_plists.logfunc',
                            'scripts.artifacts.chromiumExtensionData.logfunc', 'scripts.ilapfuncs.logfunc'):
                 stack.enter_context(mock.patch(target))
@@ -252,7 +253,9 @@ class ExtensionActivityTest(unittest.TestCase):
         ])
         self.assertNotIn('secret', repr(rows))
 
-    def test_history_trends_applies_a_live_journal_to_a_working_copy(self):
+    def _mid_transaction_store(self, torn=True):
+        """htu.db holding uncommitted pages (or, with torn False, the committed file) and its numbered journal
+        holding the originals."""
         database = self._htu(CHROME, HTU, '000', [(n, 1, 'http://a.test/', '1796875000000') for n in range(1, 301)])
         journal = database.with_name('00000001')
         snapshot = self.root / 'snapshot.db'
@@ -267,20 +270,56 @@ class ExtensionActivityTest(unittest.TestCase):
             snapshot.write_bytes(database.read_bytes())
             journal.write_bytes((database.parent / '00000000-journal').read_bytes())
             db.execute('ROLLBACK')
-        database.write_bytes(snapshot.read_bytes())
+        if torn:
+            database.write_bytes(snapshot.read_bytes())
         snapshot.unlink()
         with contextlib.closing(sqlite3.connect(f'file:{database}?immutable=1', uri=True)) as db:  # control
-            self.assertGreater(db.execute("SELECT count(*) FROM visits WHERE transition_type = 'uncommitted'")
-                               .fetchone()[0], 0)
-        write_log(self.root / CHROME / 'File System' / '000' / 't' / 'Paths', [
-            (b'CHILD_OF:0:htu.db', b'1'), (b'1', _file_info(0, '00\\00000000', 'htu.db')),
-            (b'CHILD_OF:0:htu.db-journal', b'2'), (b'2', _file_info(0, '00\\00000001', 'htu.db-journal'))])
+            uncommitted = db.execute("SELECT count(*) FROM visits WHERE transition_type = 'uncommitted'").fetchone()[0]
+        self.assertEqual(uncommitted > 0, torn)
+        self._live_journal_paths()
+        return database, journal
+
+    def test_history_trends_applies_a_live_journal_to_a_working_copy(self):
+        database, journal = self._mid_transaction_store()
         before = (database.read_bytes(), journal.read_bytes())
         _headers, rows, source, log = self._run('chromiumHistoryTrendsUnlimitedVisits')
         self.assertEqual(len(rows), 300)
         self.assertEqual({r[4] for r in rows}, {'typed'})
         self.assertEqual(source.split('\n')[2:], [str(database), str(journal)])
-        self.assertTrue(any('placed beside a working copy' in line for line in log))
+        self.assertTrue(any('had a pending rollback journal' in line for line in log))
+        self.assertEqual((database.read_bytes(), journal.read_bytes()), before)
+
+    def _name_a_super_journal(self, journal):
+        """Append a super-journal record (pager.c readSuperJournal: name, length, checksum, journal magic)
+        naming a file outside the case, and return that file."""
+        named = self.root / 'outside_the_case' / 'super-journal'
+        named.parent.mkdir()
+        named.write_bytes(b'not evidence')
+        name = str(named).encode()
+        journal.write_bytes(journal.read_bytes() + name + struct.pack('>II', len(name), sum(name))
+                            + bytes.fromhex('d9d505f920a163d7'))
+        return named
+
+    def test_history_trends_reads_as_found_when_the_journal_names_a_super_journal(self):
+        database, journal = self._mid_transaction_store(torn=False)
+        named = self._name_a_super_journal(journal)
+        before = (database.read_bytes(), journal.read_bytes())
+        _headers, rows, _source, log = self._run('chromiumHistoryTrendsUnlimitedVisits')
+        self.assertEqual(len(rows), 300)
+        self.assertTrue(any('names a super-journal, so it was not played back; read as found' in line
+                            for line in log))
+        self.assertEqual(named.read_bytes(), b'not evidence')
+        self.assertEqual((database.read_bytes(), journal.read_bytes()), before)
+
+    def test_history_trends_skips_an_unsound_file_whose_journal_names_a_super_journal(self):
+        database, journal = self._mid_transaction_store()
+        named = self._name_a_super_journal(journal)
+        before = (database.read_bytes(), journal.read_bytes())
+        _headers, rows, _source, log = self._run('chromiumHistoryTrendsUnlimitedVisits')
+        self.assertEqual(rows, [])
+        self.assertTrue(any('names a super-journal, so it was not played back, and the file as found did not '
+                            'pass the integrity check' in line for line in log))
+        self.assertEqual(named.read_bytes(), b'not evidence')
         self.assertEqual((database.read_bytes(), journal.read_bytes()), before)
 
     def _live_journal_paths(self):
