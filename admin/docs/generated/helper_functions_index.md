@@ -1152,6 +1152,18 @@ Imported as a module by 1 artifact module(s), whose uses of its names are not co
 | 0 | `read_navigation_entries` | `read_navigation_entries(path)` | Every decodable command 1 entry in the file. |
 | 0 | `read_selected_navigations` | `read_selected_navigations(path)` | Every decodable command 4 record in the file. |
 
+## `scripts.sqlite_journal`
+
+`scripts/sqlite_journal.py`
+
+| Used by | Name | Signature | First docstring line |
+| ---: | --- | --- | --- |
+| 1 | `read_sqlite_with_rollback` | `read_sqlite_with_rollback(path, reader, label)` | (reader(db), the journal path if one was rolled back) for the database at path. |
+| 0 | `integrity_ok` | `integrity_ok(db)` | True when SQLite's integrity check passes on an open database. |
+| 0 | `names_super_journal` | `names_super_journal(journal)` | True when the journal ends with a super-journal name SQLite would read. |
+| 0 | `needs_rollback` | `needs_rollback(error, journal)` | True for SQLITE_READONLY_ROLLBACK with a non-empty journal beside the database. |
+| 0 | class `UnsoundDatabaseError` | | Neither the rolled-back copy nor the file as found passed the integrity check. |
+
 ## `scripts.sqlite_wal`
 
 `scripts/sqlite_wal.py`
