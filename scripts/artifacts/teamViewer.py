@@ -11,8 +11,25 @@ shows. The citations are in the notes.
 
 import os
 import re
+from datetime import datetime, timedelta, timezone
 
 from scripts.ilapfuncs import artifact_processor, logfunc
+
+_HEADER_OFFSET = re.compile(r'^UTC([+-])(\d{1,2}):(\d{2})$')
+
+
+def _log_time_to_utc(stamp, offset):
+    '''A dated line's time read in the UTC offset its block's Start header gives, as UTC; else blank.'''
+    match = _HEADER_OFFSET.match(offset or '')
+    if not match or not stamp:
+        return ''
+    sign = 1 if match.group(1) == '+' else -1
+    shift = timedelta(hours=int(match.group(2)), minutes=int(match.group(3)))
+    try:
+        local = datetime.strptime(stamp, '%Y/%m/%d %H:%M:%S.%f')
+        return (local - sign * shift).replace(tzinfo=timezone.utc)
+    except (ValueError, OverflowError):
+        return ''
 
 _LINE_BREAK = re.compile(r'\r?\n')
 
@@ -244,10 +261,12 @@ __artifacts_v2__ = {
         "description": "Lines of the TeamViewer application log of the types TeamViewer's knowledge "
                        "base names for incoming connections (connection attempt, allowlist refusal, "
                        "Easy Access and password checks, participant added, session terminate), and "
-                       "the log's own Start header lines, with the time and UTC offset as stored.",
+                       "the log's own Start header lines, with each line's time converted to UTC on the "
+                       "reading that it is in the offset of the last Start header above it (blank when "
+                       "there is none), and the time and offset as stored.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-10-22",
-        "last_update_date": "2026-10-22",
+        "last_update_date": "2026-12-15",
         "requirements": "none",
         "category": "Multi-platform - Remote Access",
         "platforms": ("Windows", "macOS"),
@@ -293,14 +312,27 @@ __artifacts_v2__ = {
                  "lines, dated lines, lines without a date, Start header lines and rows by type. The file holds "
                  "blocks of lines without a date; a block's Start line gives a time and a UTC offset in brackets "
                  "and its Version line gives a version, and plaso_testdata_f951fc6 holds 2 such blocks; each Start"
-                 " line is a row of type Log header Start, with its time in Time. Log Header UTC Offset (as "
+                 " line is a row of type Log header Start, with its time in Time (as stored) and, converted "
+                 "with its own offset, in Time. Log Header UTC Offset (as "
                  "stored) and Log Header Version on each row are those of the last Start block above the row in "
                  "the same file, and are blank above the first block. In plaso_testdata_f951fc6 the dated lines "
                  "carry 9 distinct values in the field plaso reads as the process identifier, and nothing in the "
-                 "file says which lines a block covers. Time is the line's time as stored, not converted; Neither "
-                 "cited TeamViewer article documents its zone. In plaso_testdata_f951fc6 each Start time is within"
+                 "file says which lines a block covers. Time (as stored) is the line's time as stored; neither "
+                 "cited TeamViewer article documents its zone. Time reads it in the UTC offset of the row's Start "
+                 "block (the form UTC+h:mm or UTC-h:mm, with one or two hour digits; the value is not "
+                 "range-checked) and gives it as UTC; it is blank when there is no block above the row, when "
+                 "the block's Start line gives no offset or one in another form, or when the stored time is not "
+                 "a valid calendar time. No row is blank in plaso_testdata_f951fc6. In plaso_testdata_f951fc6 each Start time is within"
                  " 20 milliseconds of the dated lines on either side of its block, which fits the line times being"
-                 " in the Start line's offset in that sample only. On plaso_testdata_f951fc6 there are 8 rows from"
+                 " in the Start line's offset in that sample only. In that sample, Time on the one Connection "
+                 "attempt row and the one Session terminate row is within one second of the start and end times, "
+                 "as stored, on the connections_incoming.txt row of the TeamViewer Connection Lists artifact, when "
+                 "those are read as day-month-year in UTC the way plaso reads them. Nothing recorded in either file "
+                 "ties that row to those log lines, and neither file's zone is documented, so this shows the two "
+                 "files agree with each other in one sample, not that either is UTC. A block is read with one "
+                 "offset. If TeamViewer keeps writing under one Start block across a daylight saving change and "
+                 "the line times follow the new offset, Time on those lines would be off by the change. Whether it "
+                 "does either is not established, and the case is not exercised. On plaso_testdata_f951fc6 there are 8 rows from"
                  " a log of 1,049 lines (1,013 dated, 36 without a date): 2 Log header Start, 1 Connection "
                  "attempt, 1 Password check, 3 Participant added and 1 Session terminate. Log Header UTC Offset "
                  "held UTC-8:00 and Log Header Version held 15.50.5 (64-bit) on all 8 rows, as both Start blocks "
@@ -601,7 +633,8 @@ def teamViewerConnections(context):
 
 @artifact_processor
 def teamViewerLogEvents(context):
-    data_headers = ('Time (as stored)', 'Log Header UTC Offset (as stored)', 'Line Type', 'Message',
+    data_headers = (('Time', 'datetime'), 'Time (as stored)', 'Log Header UTC Offset (as stored)', 'Line Type',
+                    'Message',
                     'Log Header Version', 'Line', 'Source File')
     data_list = []
     sources = []
@@ -609,7 +642,8 @@ def teamViewerLogEvents(context):
         sources.append(source)
         events, counts = parse_log(text)
         for e in events:
-            data_list.append((e['time'], e['offset'], e['type'], e['message'], e['version'],
+            data_list.append((_log_time_to_utc(e['time'], e['offset']), e['time'], e['offset'], e['type'],
+                              e['message'], e['version'],
                               e['line'], relative))
         order = dict.fromkeys(['Log header Start'] + [kind for kind, _ in _LOG_RULES])
         kinds = ', '.join(f'{kind} {counts[kind]}' for kind in order if counts.get(kind)) or 'none'

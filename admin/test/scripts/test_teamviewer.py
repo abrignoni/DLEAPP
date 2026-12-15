@@ -13,6 +13,7 @@ import pathlib
 import sys
 import tempfile
 import unittest
+from datetime import datetime, timezone
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO_ROOT))
@@ -197,8 +198,22 @@ class ArtifactTest(unittest.TestCase):
             headers, rows, source = tv.teamViewerLogEvents.__wrapped__(_Context([log, other]))
             self.assertEqual(len(headers), len(rows[0]))
             self.assertEqual(len(rows), 11)
-            self.assertEqual(rows[1][:3], ('2025/03/02 10:11:10.100', 'UTC+1:00', 'Connection attempt'))
+            self.assertEqual(rows[1][:4], (datetime(2025, 3, 2, 9, 11, 10, 100000, tzinfo=timezone.utc),
+                                           '2025/03/02 10:11:10.100', 'UTC+1:00', 'Connection attempt'))
             self.assertEqual(source, log)
+
+
+class LogTimeTest(unittest.TestCase):
+    def test_offsets(self):
+        convert = tv._log_time_to_utc  # pylint: disable=protected-access
+        self.assertEqual(convert('2024/02/16 06:16:32.444', 'UTC-8:00'),
+                         datetime(2024, 2, 16, 14, 16, 32, 444000, tzinfo=timezone.utc))
+        self.assertEqual(convert('2024/02/16 06:16:32.444', 'UTC+5:30'),
+                         datetime(2024, 2, 16, 0, 46, 32, 444000, tzinfo=timezone.utc))
+        self.assertEqual(convert('2024/02/16 06:16:32.444', ''), '')
+        self.assertEqual(convert('2024/02/16 06:16:32.444', 'PST'), '')
+        self.assertEqual(convert('not a time', 'UTC-8:00'), '')
+        self.assertEqual(convert('0001/01/01 00:00:00.000', 'UTC+1:00'), '')
 
 
 class PathsTest(unittest.TestCase):
