@@ -234,8 +234,13 @@ Imported as a module by 1 artifact module(s), whose uses of its names are not co
 | 3 | `newest_versions` | `newest_versions(folder)` | (newest {key: (seq, state, value)}, earlier {key: [(seq, value)] of live puts}, records read). |
 | 3 | `split_storage_key` | `split_storage_key(serialized)` | (origin, top-level site, other attributes) of a serialized StorageKey. |
 | 2 | class `ProtoError` | | A value that does not decode as the message it is read as. |
+| 1 | `local_storage_text` | `local_storage_text(data)` | (text, True) of a Local Storage key name or value; (hex, False) when it does not decode. |
 | 1 | `proto_fields` | `proto_fields(data)` | {field number: last value} of one encoded message: an int for a varint, bytes otherwise. |
 | 1 | `proto_items` | `proto_items(data)` | (field number, value) for every field of one encoded message, in order, repeated fields included. |
+| 1 | `session_map_key` | `session_map_key(raw)` | (map id as text, key bytes) of a "map-" record, or None for any other key. |
+| 1 | `session_namespace_key` | `session_namespace_key(raw)` | (session id, storage key) of a "namespace-" record, or None for any other key. |
+| 1 | `session_storage_key` | `session_storage_key(data)` | (text, True) of a Session Storage key, UTF-8; (hex, False) when it is not UTF-8. |
+| 1 | `session_storage_value` | `session_storage_value(data)` | (text, True) of a Session Storage value, UTF-16LE; (hex, False) when it is not valid UTF-16LE. |
 | 1 | `signed64` | `signed64(value)` | An int64 field, written as a 64-bit varint, as a signed number. |
 
 ## `scripts.windows_messages`
