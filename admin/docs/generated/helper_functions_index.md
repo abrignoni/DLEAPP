@@ -265,7 +265,7 @@ Imported as a module by 9 artifact module(s), whose uses of its names are not co
 | ---: | --- | --- | --- |
 | 8 | `read_records` | `read_records(leveldb_folder)` | Yield every :class:`StorageRecord` in a Local Storage LevelDB folder. |
 | 7 | `leveldb_folders` | `leveldb_folders(files_found, folder_name='leveldb')` | Return the distinct LevelDB folders represented in a file list. |
-| 0 | class `StorageRecord` | `StorageRecord(origin, key, value, sequence, state, source)` | One version of one Local Storage key. |
+| 0 | class `StorageRecord` | `StorageRecord(origin, key, value, sequence, state, source, undecoded='')` | One version of one Local Storage key. |
 | | `StorageRecord.is_live` | property | True when this is not a deletion tombstone. |
 
 ## `scripts.chromium.discord_api`
