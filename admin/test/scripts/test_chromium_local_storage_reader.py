@@ -75,7 +75,7 @@ class ReadRecordsTest(unittest.TestCase):
                          [('076b', '0061', 'Key, Value'), ('ok', '0976', 'Value')])
         logfunc.assert_called_once()
         self.assertIn(': 3 key name(s) or value(s)', logfunc.call_args[0][0])
-        self.assertIn('.../', logfunc.call_args[0][0])
+        self.assertTrue(logfunc.call_args[0][0].startswith('Local Storage .../Default/Local Storage/leveldb: '))
         self.assertNotIn(self._tmp.name, logfunc.call_args[0][0])
 
 

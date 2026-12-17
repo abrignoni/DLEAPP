@@ -96,6 +96,6 @@ def read_records(leveldb_folder):
     if undecoded_count:
         from scripts.ilapfuncs import logfunc  # pylint: disable=import-outside-toplevel
 
-        shown = "/".join(str(leveldb_folder).replace("\\", "/").rstrip("/").split("/")[-5:])
+        shown = "/".join(str(leveldb_folder).replace("\\", "/").rstrip("/").split("/")[-3:])
         logfunc(f"Local Storage .../{shown}: {undecoded_count} key name(s) or value(s) that do not "
                 "decode by their format byte kept as hexadecimal")
