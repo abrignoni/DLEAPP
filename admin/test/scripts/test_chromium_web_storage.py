@@ -69,6 +69,68 @@ class LocateTest(unittest.TestCase):
         self.assertIsNone(browser_profiles.locate('C/Users/a/AppData/Roaming/discord/Local Storage/leveldb'))
 
 
+class SessionStorageKeyTest(unittest.TestCase):
+    SESSION = 'a' * 8 + '_' + 'b' * 4 + '_' + 'c' * 4 + '_' + 'd' * 4 + '_' + 'e' * 12
+
+    def test_namespace_record(self):
+        raw = ('namespace-' + self.SESSION + '-https://a.example/').encode()
+        self.assertEqual(web_storage.session_namespace_key(raw), (self.SESSION, 'https://a.example/'))
+
+    def test_partitioned_storage_key_keeps_its_dashes(self):
+        raw = ('namespace-' + self.SESSION + '-https://a-b.example/^0https://c-d.example').encode()
+        self.assertEqual(web_storage.session_namespace_key(raw),
+                         (self.SESSION, 'https://a-b.example/^0https://c-d.example'))
+
+    def test_chromium_65_dummy_records(self):
+        self.assertEqual(web_storage.session_namespace_key(('namespace-' + self.SESSION + '-').encode()),
+                         (self.SESSION, ''))
+        self.assertIsNone(web_storage.session_namespace_key(b'namespace-'))
+
+    def test_map_record(self):
+        self.assertEqual(web_storage.session_map_key(b'map-12-some-key'), ('12', b'some-key'))
+
+    def test_chromium_65_reference_count_record(self):
+        self.assertEqual(web_storage.session_map_key(b'map-12-'), ('12', b''))
+
+    def test_other_keys(self):
+        self.assertIsNone(web_storage.session_map_key(b'next-map-id'))
+        self.assertIsNone(web_storage.session_namespace_key(b'version'))
+
+
+class StorageTextTest(unittest.TestCase):
+    def test_session_value_is_utf16_without_a_format_byte(self):
+        self.assertEqual(web_storage.session_storage_value('h\u00e9'.encode('utf-16-le')), ('h\u00e9', True))
+
+    def test_session_value_of_odd_length_is_hex(self):
+        self.assertEqual(web_storage.session_storage_value(b'abc'), ('616263', False))
+
+    def test_session_key_is_utf8(self):
+        self.assertEqual(web_storage.session_storage_key('k\u00e9'.encode('utf-8')), ('k\u00e9', True))
+        self.assertEqual(web_storage.session_storage_key(b'\xff'), ('ff', False))
+
+    def test_local_storage_utf16(self):
+        self.assertEqual(web_storage.local_storage_text(b'\x00' + 'v\u00e9'.encode('utf-16-le')),
+                         ('v\u00e9', True))
+
+    def test_local_storage_latin1(self):
+        # 0xC3 0xA9 is valid UTF-8 for one character, but a Latin-1 value is two characters
+        self.assertEqual(web_storage.local_storage_text(b'\x01\xc3\xa9'), ('\u00c3\u00a9', True))
+
+    def test_local_storage_unknown_format_byte_is_hex(self):
+        self.assertEqual(web_storage.local_storage_text(b'\x02ab'), ('026162', False))
+
+    def test_local_storage_odd_utf16_is_hex(self):
+        self.assertEqual(web_storage.local_storage_text(b'\x00abc'), ('00616263', False))
+
+    def test_unpaired_surrogate_is_hex_not_replaced(self):
+        lone = b'\x00\xd8'  # U+D800 alone, little-endian
+        self.assertEqual(web_storage.session_storage_value(lone), ('00d8', False))
+        self.assertEqual(web_storage.local_storage_text(b'\x00' + lone), ('0000d8', False))
+
+    def test_local_storage_empty(self):
+        self.assertEqual(web_storage.local_storage_text(b''), ('', True))
+
+
 def _varint(value):
     out = bytearray()
     while True:
@@ -79,6 +141,16 @@ def _varint(value):
         else:
             out.append(byte)
             return bytes(out)
+
+
+class HexFieldsTest(unittest.TestCase):
+    def test_names_each_field_shown_in_hexadecimal(self):
+        from scripts.artifacts import chromiumWebStorage  # pylint: disable=import-outside-toplevel
+        hex_fields = chromiumWebStorage._hex_fields  # pylint: disable=protected-access
+        self.assertEqual(hex_fields(True, True), '')
+        self.assertEqual(hex_fields(False, True), 'Key')
+        self.assertEqual(hex_fields(True, False), 'Value')
+        self.assertEqual(hex_fields(False, False), 'Key, Value')
 
 
 if __name__ == '__main__':
