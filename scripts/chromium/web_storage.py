@@ -245,14 +245,21 @@ def session_storage_key(data):
 
 
 def session_storage_value(data):
-    """(text, True) of a Session Storage value, UTF-16LE; (hex, False) when its length is odd."""
-    if len(data) % 2:
+    """(text, True) of a Session Storage value, UTF-16LE; (hex, False) when it is not valid UTF-16LE.
+
+    An odd length, or an unpaired surrogate, which a script can store but which has no
+    text form, is returned as hexadecimal so that no stored value is changed silently.
+    """
+    try:
+        return data.decode('utf-16-le'), True
+    except UnicodeDecodeError:
         return data.hex(), False
-    return data.decode('utf-16-le', 'replace'), True
 
 
 def local_storage_text(data):
     """(text, True) of a Local Storage key name or value; (hex, False) when it does not decode.
+
+    UTF-16 of odd length or with an unpaired surrogate does not decode.
 
     The first byte names the format, StorageFormat in cached_storage_area.cc (line 37 at
     CHROMIUM_COMMIT): 0 is UTF-16LE and 1 is Latin-1. Chromium treats any other first byte,
@@ -261,8 +268,11 @@ def local_storage_text(data):
     if not data:
         return '', True
     marker, payload = data[0], data[1:]
-    if marker == 0 and len(payload) % 2 == 0:
-        return payload.decode('utf-16-le', 'replace'), True
+    if marker == 0:
+        try:
+            return payload.decode('utf-16-le'), True
+        except UnicodeDecodeError:
+            return data.hex(), False
     if marker == 1:
         return payload.decode('latin-1'), True
     return data.hex(), False

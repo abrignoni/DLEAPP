@@ -122,6 +122,11 @@ class StorageTextTest(unittest.TestCase):
     def test_local_storage_odd_utf16_is_hex(self):
         self.assertEqual(web_storage.local_storage_text(b'\x00abc'), ('00616263', False))
 
+    def test_unpaired_surrogate_is_hex_not_replaced(self):
+        lone = b'\x00\xd8'  # U+D800 alone, little-endian
+        self.assertEqual(web_storage.session_storage_value(lone), ('00d8', False))
+        self.assertEqual(web_storage.local_storage_text(b'\x00' + lone), ('0000d8', False))
+
     def test_local_storage_empty(self):
         self.assertEqual(web_storage.local_storage_text(b''), ('', True))
 
