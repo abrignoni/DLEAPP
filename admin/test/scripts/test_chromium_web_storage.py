@@ -143,5 +143,15 @@ def _varint(value):
             return bytes(out)
 
 
+class HexFieldsTest(unittest.TestCase):
+    def test_names_each_field_shown_in_hexadecimal(self):
+        from scripts.artifacts import chromiumWebStorage  # pylint: disable=import-outside-toplevel
+        hex_fields = chromiumWebStorage._hex_fields  # pylint: disable=protected-access
+        self.assertEqual(hex_fields(True, True), '')
+        self.assertEqual(hex_fields(False, True), 'Key')
+        self.assertEqual(hex_fields(True, False), 'Value')
+        self.assertEqual(hex_fields(False, False), 'Key, Value')
+
+
 if __name__ == '__main__':
     unittest.main()
