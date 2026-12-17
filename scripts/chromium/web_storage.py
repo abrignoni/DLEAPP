@@ -189,3 +189,80 @@ def profile_folders(context, store_name, label=''):
         logfunc(f'{label}: {skipped} byte-identical {folder_label} folder copy(ies) under '
                 f'System/Volumes/Data or System/Volumes/Update/mnt1 not read again')
     return sorted(kept, key=lambda store: store.relative)
+
+
+# Session Storage, the "Session Storage" folder of a profile. Keys, from
+# components/services/storage/dom_storage/leveldb/session_storage_leveldb.cc
+# (lines 29 to 155) and session_storage_leveldb.h (lines 20 to 32) at CHROMIUM_COMMIT:
+#   "namespace-<36-character session id>-<storage key>" -> "<map id>" (decimal text)
+#   "map-<map id>-<key>"                                  -> "<value>"
+# and "next-map-id" and "version". Chromium 65 (content/browser/dom_storage/
+# session_storage_database.cc, lines 52 to 65, at the 65.0.3325.181 tag) adds the
+# dummy keys "namespace-" and "namespace-<session id>-" and a "map-<map id>-" record
+# holding the map's reference count. A key is UTF-8 and a value UTF-16LE with no
+# format byte (third_party/blink/renderer/modules/storage/cached_storage_area.cc,
+# lines 680 to 745, at CHROMIUM_COMMIT; WriteValuesToMap in the Chromium 65 file).
+SESSION_STORAGE = 'Session Storage'
+SESSION_ID_LENGTH = 36
+_NAMESPACE_PREFIX = b'namespace-'
+_MAP_PREFIX = b'map-'
+
+
+def session_namespace_key(raw):
+    """(session id, storage key) of a "namespace-" record, or None for any other key.
+
+    The storage key is '' for Chromium 65's dummy "namespace-<session id>-" record; None
+    is also returned for the bare "namespace-" dummy key and a key too short to hold an id.
+    """
+    if not raw.startswith(_NAMESPACE_PREFIX):
+        return None
+    rest = raw[len(_NAMESPACE_PREFIX):]
+    if len(rest) <= SESSION_ID_LENGTH or rest[SESSION_ID_LENGTH:SESSION_ID_LENGTH + 1] != b'-':
+        return None
+    return (rest[:SESSION_ID_LENGTH].decode('utf-8', 'replace'),
+            rest[SESSION_ID_LENGTH + 1:].decode('utf-8', 'replace'))
+
+
+def session_map_key(raw):
+    """(map id as text, key bytes) of a "map-" record, or None for any other key.
+
+    The key bytes are empty for Chromium 65's "map-<map id>-" reference count record.
+    """
+    if not raw.startswith(_MAP_PREFIX):
+        return None
+    map_id, separator, key = raw[len(_MAP_PREFIX):].partition(b'-')
+    if not separator or not map_id.isdigit():
+        return None
+    return map_id.decode('ascii'), key
+
+
+def session_storage_key(data):
+    """(text, True) of a Session Storage key, UTF-8; (hex, False) when it is not UTF-8."""
+    try:
+        return data.decode('utf-8'), True
+    except UnicodeDecodeError:
+        return data.hex(), False
+
+
+def session_storage_value(data):
+    """(text, True) of a Session Storage value, UTF-16LE; (hex, False) when its length is odd."""
+    if len(data) % 2:
+        return data.hex(), False
+    return data.decode('utf-16-le', 'replace'), True
+
+
+def local_storage_text(data):
+    """(text, True) of a Local Storage key name or value; (hex, False) when it does not decode.
+
+    The first byte names the format, StorageFormat in cached_storage_area.cc (line 37 at
+    CHROMIUM_COMMIT): 0 is UTF-16LE and 1 is Latin-1. Chromium treats any other first byte,
+    and UTF-16 of odd length, as corrupt (the same file, lines 747 to 775).
+    """
+    if not data:
+        return '', True
+    marker, payload = data[0], data[1:]
+    if marker == 0 and len(payload) % 2 == 0:
+        return payload.decode('utf-16-le', 'replace'), True
+    if marker == 1:
+        return payload.decode('latin-1'), True
+    return data.hex(), False

@@ -117,11 +117,125 @@ __artifacts_v2__ = {
             "windows11_arm_operagx_360se_known_20261107": "Windows 11 build 26200 (ARM64), Opera GX 139.0.6053.42 and 360 Safe Browser 16.1.2000.64 | 10 rows",
         },
     },
+    "chromiumLocalStorage": {
+        "name": "Chromium Local Storage",
+        "description": "Keys and values that sites kept in the Local Storage of Google Chrome, Microsoft Edge, Brave, Vivaldi, Opera, Chromium and webOS webbrowser profiles, one row per stored key and site, including keys whose record was deleted and whose earlier value is still readable.",
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-12-17",
+        "last_update_date": "2026-12-17",
+        "requirements": "none",
+        "category": "Browsers",
+        "platforms": ("Windows", "macOS", "Linux"),
+        "notes": "Reads the Local Storage/leveldb folder of each Chromium-based browser profile with the LevelDB reader in scripts/vendor/ccl, one row per \"_<storage key>\\x00<key>\" record, which holds the value a site's script stored under that key (https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/components/services/storage/dom_storage/leveldb/local_storage_leveldb.h#L56, https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/components/services/storage/dom_storage/leveldb/local_storage_leveldb.cc#L133-L155). Key and Value begin with a byte naming their format, 0 for UTF-16LE and 1 for Latin-1 (https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/third_party/blink/renderer/modules/storage/cached_storage_area.cc#L37, https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/third_party/blink/renderer/modules/storage/cached_storage_area.cc#L747-L775), and are decoded that way; Chromium treats any other first byte, or UTF-16 of odd length, as corrupt, and such a key or value is shown in hexadecimal and counted in the run log. No tested file held one. Stored Size is the length in bytes of the value as stored, its format byte included. Site is the origin part of the storage key and Top-Level Site the site after ^0 in a partitioned key; a key with any other attribute is shown whole in Site, as stored (https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/third_party/blink/common/storage_key/storage_key.cc#L31-L100), and no tested file held one. State is Live when the newest version of the record is a value, and Deleted, value kept when it is a deletion and an earlier version is still readable in the LevelDB files; the row then shows that earlier value. A deleted record with no earlier version readable is not reported, and the run log gives their count. Why a record was deleted is not recorded. No time is stored for a key. The times Chromium keeps for a site's Local Storage as a whole (last modified, last accessed) are in Chromium Local Storage Sites, one row per site, which counts the same records: on every tested image the Live rows here equal the sum of its Stored Keys, and the Deleted, value kept rows plus the deleted records left out equal the sum of its Deletion Records. The keys and values are written by each site's own scripts, so what a key means is set by that site and is not established here; values are reported as stored. A row can come from a frame embedded in a page rather than a page loaded on its own, as the Local Storage Sites notes describe. Sites with a chrome-extension:// origin are extensions' own storage; a few extension artifacts (Momentum, Browsec VPN and others in chromiumExtensionActivity) decode particular keys of particular extensions, and this artifact shows every key as stored. Folders under Storage/ext/<id>/def/ of a profile, the storage partitions Chromium keeps for some extensions and features, are not read; on mvs2026_macbookpro_macos15 one such Local Storage folder held 8 records. On the known data windows11_arm_operagx_360se_known_20261107, where a local test page set one localStorage key, the key and the value the page set are on one Live row for Opera GX and one for 360 Safe Browser. Top-Level Site held no value on any row of lonewolf_win10 and pc_mus_001_win11. Browser, Profile and User held one value on every row of lonewolf_win10 and mvs2026_macbookpro_macos15, which hold one Chrome profile, and User held one value on every row of pc_mus_001_win11. A profile copy under System/Volumes/Data that holds the same files with the same bytes is read once, as Chromium Local Storage Sites does; an Electron app's Local Storage folder with the same layout is not read. The user data folders read are those listed in the Chromium Local Storage Sites notes.",
+        "paths": (
+            '*/AppData/Local/Google/Chrome/User Data/*/Local Storage/leveldb/*',
+            '*/Library/Application Support/Google/Chrome/*/Local Storage/leveldb/*',
+            '*/.config/google-chrome/*/Local Storage/leveldb/*',
+            '*/AppData/Local/Chromium/User Data/*/Local Storage/leveldb/*',
+            '*/Library/Application Support/Chromium/*/Local Storage/leveldb/*',
+            '*/.config/chromium/*/Local Storage/leveldb/*',
+            '*/snap/chromium/common/chromium/*/Local Storage/leveldb/*',
+            '*/.var/app/org.chromium.Chromium/config/chromium/*/Local Storage/leveldb/*',
+            '*/AppData/Local/Microsoft/Edge/User Data/*/Local Storage/leveldb/*',
+            '*/Library/Application Support/Microsoft Edge/*/Local Storage/leveldb/*',
+            '*/.config/microsoft-edge/*/Local Storage/leveldb/*',
+            '*/AppData/Local/BraveSoftware/Brave-Browser/User Data/*/Local Storage/leveldb/*',
+            '*/Library/Application Support/BraveSoftware/Brave-Browser/*/Local Storage/leveldb/*',
+            '*/.config/BraveSoftware/Brave-Browser/*/Local Storage/leveldb/*',
+            '*/AppData/Local/Vivaldi/User Data/*/Local Storage/leveldb/*',
+            '*/Library/Application Support/Vivaldi/*/Local Storage/leveldb/*',
+            '*/.config/vivaldi/*/Local Storage/leveldb/*',
+            '*/AppData/Roaming/Opera Software/Opera Stable/*/Local Storage/leveldb/*',
+            '*/AppData/Roaming/Opera Software/Opera GX Stable/*/Local Storage/leveldb/*',
+            '*/AppData/Roaming/360se6/User Data/*/Local Storage/leveldb/*',
+            '*/Library/Application Support/com.operasoftware.Opera/*/Local Storage/leveldb/*',
+            '*/.config/opera/*/Local Storage/leveldb/*',
+            '*/webbrowser/chrome/*/Local Storage/leveldb/*',
+            '*/AppData/Roaming/Opera Software/Opera Stable/Local Storage/leveldb/*',
+            '*/AppData/Roaming/Opera Software/Opera GX Stable/Local Storage/leveldb/*',
+            '*/AppData/Roaming/360se6/User Data/Local Storage/leveldb/*',
+            '*/Library/Application Support/com.operasoftware.Opera/Local Storage/leveldb/*',
+            '*/.config/opera/Local Storage/leveldb/*',
+        ),
+        "output_types": "standard",
+        "artifact_icon": "database",
+        "sample_data": {
+            "lonewolf_win10": "Windows 10 Education build 16299, Google Chrome 65.0.3325.181 | 1496 rows",
+            "pc_mus_001_win11": "Windows 11 22H2 build 22621, Google Chrome 108.0.5359.125 and Microsoft Edge 108.0.1462.54 | 298 rows",
+            "mvs2026_macbookpro_macos15": "macOS 15.4, Google Chrome 142.0.7444.176 | 261 rows",
+            "windows11_arm_operagx_360se_known_20261107": "Windows 11 build 26200 (ARM64), Opera GX 139.0.6053.42 and 360 Safe Browser 16.1.2000.64 | 38 rows",
+            "windows11_arm_opera_360_cache_known_20261120": "Windows 11 build 26200 (ARM64), Opera 140.0.6074.36 and Opera GX 139.0.6053.63 | 31 rows",
+            "windows11_arm_chrome_extensions_k1_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 21 rows",
+            "windows11_arm_chrome_ext_batch2_k1_known_20261208": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 10 rows",
+            "windows11_arm_chrome_ext_batch3_k1_known_20261210": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 80 rows",
+            "windows11_arm_edge_ext_k1_known_20261210": "Windows 11 build 26200 (ARM64), Microsoft Edge 158.0.4370.61 | 330 rows",
+            "windows11_arm_edge_ext_batch2_k1_known_20261211": "Windows 11 build 26200 (ARM64), Microsoft Edge 158.0.4370.61 | 639 rows",
+        },
+    },
+    "chromiumSessionStorage": {
+        "name": "Chromium Session Storage",
+        "description": "Keys and values that sites kept in the Session Storage of Google Chrome, Microsoft Edge, Brave, Vivaldi, Opera, Chromium and webOS webbrowser profiles, one row per stored key, with the site and the session storage namespace that held it, including keys whose record was deleted and whose earlier value is still readable.",
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-12-17",
+        "last_update_date": "2026-12-17",
+        "requirements": "none",
+        "category": "Browsers",
+        "platforms": ("Windows", "macOS", "Linux"),
+        "notes": "Reads the Session Storage folder of each Chromium-based browser profile with the LevelDB reader in scripts/vendor/ccl. Chromium keeps \"namespace-<36-character id>-<storage key>\" records whose value is a map id, and \"map-<map id>-<key>\" records holding the value a site's script stored under that key (https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/components/services/storage/dom_storage/leveldb/session_storage_leveldb.cc#L29-L155, https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/components/services/storage/dom_storage/leveldb/session_storage_leveldb.h#L20-L32); one row is reported per map record. The Chromium 65 layout read on lonewolf_win10 is the same, with dummy namespace records and a \"map-<map id>-\" record holding a reference count, which are not reported (https://github.com/chromium/chromium/blob/65.0.3325.181/content/browser/dom_storage/session_storage_database.cc#L52-L65). Key is UTF-8 and Value UTF-16LE with no format byte (https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/third_party/blink/renderer/modules/storage/cached_storage_area.cc#L680-L745, and WriteValuesToMap in https://github.com/chromium/chromium/blob/65.0.3325.181/content/browser/dom_storage/session_storage_database.cc#L690-L708); a key that is not UTF-8 or a value of odd length is shown in hexadecimal and counted in the run log. No tested file held one. Stored Size is the length in bytes of the value as stored, two bytes per UTF-16 code unit. Site and Top-Level Site come from the storage key of every namespace record, current or earlier, that named the row's map. Site is the origin part of the storage key and Top-Level Site the site after ^0 in a partitioned key; a key with any other attribute is shown whole in Site, as stored (https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/third_party/blink/common/storage_key/storage_key.cc#L31-L100), and no tested file held one. A map named under more than one storage key would show all of them in Site, and a map no namespace record names would leave Site blank; neither occurred, and Site held a value on every row of every tested image. Session Namespace ID is the 36-character id of each namespace whose records, current or earlier, named the map, as stored. Chromium keeps session storage namespaces per navigation controller (https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/content/public/browser/navigation_controller.h#L707-L716), so rows that share an id were stored in the same namespace; which tab or window that was is not recorded in this store. Cloned sessions share a map and keep a namespace record each (https://github.com/chromium/chromium/blob/33f34ef179f55596f6c2fc8a55878b7ccf6276e4/components/services/storage/dom_storage/leveldb/session_storage_leveldb.cc#L156-L157), and their ids are then all listed, separated by semicolons: on 19 rows of lonewolf_win10 and 24 of pc_mus_001_win11. State is Live when the newest version of the record is a value, and Deleted, value kept when it is a deletion and an earlier version is still readable in the LevelDB files; the row then shows that earlier value. A deleted record with no earlier version readable is not reported, and the run log gives their count. Why a record was deleted is not recorded. No time is stored for a key or a namespace, so none is reported. The keys and values are written by each site's own scripts, so what a key means is set by that site and is not established here; values are reported as stored. On mvs2026_macbookpro_macos15, 15 rows of a Google site (12 Live, 3 Deleted, value kept) hold in Value the path of a Google search results page (/search with its q parameter), and on pc_mus_001_win11 12 rows do, all Deleted, value kept. Folders under Storage/ext/<id>/def/ of a profile, the storage partitions Chromium keeps for some extensions and features, are not read; those on mvs2026_macbookpro_macos15 and pc_mus_001_win11 held no map records. State held Live on every row of lonewolf_win10 (Chrome 65). Top-Level Site held no value on any row of lonewolf_win10 and pc_mus_001_win11. Browser, Profile and User held one value on every row of lonewolf_win10 and mvs2026_macbookpro_macos15, which hold one Chrome profile, and User held one value on every row of pc_mus_001_win11. A profile copy under System/Volumes/Data that holds the same files with the same bytes is read once (on mvs2026_macbookpro_macos15 the copy was not read again), and an Electron app's Session Storage folder with the same layout is not read: on a tree built from pc_mus_001_win11 files, a second profile added its own rows and a copy of a profile's folder under an Electron app folder added none. The user data folders read are those listed in the Chromium Local Storage Sites notes.",
+        "paths": (
+            '*/AppData/Local/Google/Chrome/User Data/*/Session Storage/*',
+            '*/Library/Application Support/Google/Chrome/*/Session Storage/*',
+            '*/.config/google-chrome/*/Session Storage/*',
+            '*/AppData/Local/Chromium/User Data/*/Session Storage/*',
+            '*/Library/Application Support/Chromium/*/Session Storage/*',
+            '*/.config/chromium/*/Session Storage/*',
+            '*/snap/chromium/common/chromium/*/Session Storage/*',
+            '*/.var/app/org.chromium.Chromium/config/chromium/*/Session Storage/*',
+            '*/AppData/Local/Microsoft/Edge/User Data/*/Session Storage/*',
+            '*/Library/Application Support/Microsoft Edge/*/Session Storage/*',
+            '*/.config/microsoft-edge/*/Session Storage/*',
+            '*/AppData/Local/BraveSoftware/Brave-Browser/User Data/*/Session Storage/*',
+            '*/Library/Application Support/BraveSoftware/Brave-Browser/*/Session Storage/*',
+            '*/.config/BraveSoftware/Brave-Browser/*/Session Storage/*',
+            '*/AppData/Local/Vivaldi/User Data/*/Session Storage/*',
+            '*/Library/Application Support/Vivaldi/*/Session Storage/*',
+            '*/.config/vivaldi/*/Session Storage/*',
+            '*/AppData/Roaming/Opera Software/Opera Stable/*/Session Storage/*',
+            '*/AppData/Roaming/Opera Software/Opera GX Stable/*/Session Storage/*',
+            '*/AppData/Roaming/360se6/User Data/*/Session Storage/*',
+            '*/Library/Application Support/com.operasoftware.Opera/*/Session Storage/*',
+            '*/.config/opera/*/Session Storage/*',
+            '*/webbrowser/chrome/*/Session Storage/*',
+            '*/AppData/Roaming/Opera Software/Opera Stable/Session Storage/*',
+            '*/AppData/Roaming/Opera Software/Opera GX Stable/Session Storage/*',
+            '*/AppData/Roaming/360se6/User Data/Session Storage/*',
+            '*/Library/Application Support/com.operasoftware.Opera/Session Storage/*',
+            '*/.config/opera/Session Storage/*',
+        ),
+        "output_types": "standard",
+        "artifact_icon": "database",
+        "sample_data": {
+            "lonewolf_win10": "Windows 10 Education build 16299, Google Chrome 65.0.3325.181 | 164 rows",
+            "pc_mus_001_win11": "Windows 11 22H2 build 22621, Google Chrome 108.0.5359.125 and Microsoft Edge 108.0.1462.54 | 167 rows",
+            "mvs2026_macbookpro_macos15": "macOS 15.4, Google Chrome 142.0.7444.176 | 139 rows",
+            "windows11_arm_operagx_360se_known_20261107": "Windows 11 build 26200 (ARM64), Opera GX 139.0.6053.42 and 360 Safe Browser 16.1.2000.64 | 2 rows",
+            "windows11_arm_opera_360_cache_known_20261120": "Windows 11 build 26200 (ARM64), Opera 140.0.6074.36 and Opera GX 139.0.6053.63 | 10 rows",
+            "windows11_arm_chrome_extensions_k1_known_20261201": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 22 rows",
+            "windows11_arm_chrome_ext_batch2_k1_known_20261208": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 26 rows",
+            "windows11_arm_chrome_ext_batch3_k1_known_20261210": "Windows 11 build 26200 (ARM64), Google Chrome 157.0.8103.51 | 16 rows",
+            "windows11_arm_edge_ext_k1_known_20261210": "Windows 11 build 26200 (ARM64), Microsoft Edge 158.0.4370.61 | 6 rows",
+            "windows11_arm_edge_ext_batch2_k1_known_20261211": "Windows 11 build 26200 (ARM64), Microsoft Edge 158.0.4370.61 | 24 rows",
+        },
+    },
 }
 
+from collections import defaultdict
+
 from scripts.chromium.browser_profiles import row_tail, webkit_time
-from scripts.chromium.web_storage import (LOCAL_STORAGE, SERVICE_WORKER, ProtoError, is_deleted,
-                                          newest_versions, profile_folders, proto_fields, signed64,
+from scripts.chromium.web_storage import (LOCAL_STORAGE, SERVICE_WORKER, SESSION_STORAGE, ProtoError,
+                                          is_deleted, local_storage_text, newest_versions, profile_folders,
+                                          proto_fields, session_map_key, session_namespace_key,
+                                          session_storage_key, session_storage_value, signed64,
                                           split_storage_key)
 from scripts.ilapfuncs import artifact_processor, logfunc
 
@@ -266,4 +380,117 @@ def chromiumServiceWorkers(context):
     data_headers = (('Last Update Check', 'datetime'), ('Script Response Time', 'datetime'), 'Scope',
                     'Script URL', 'Site', 'Top-Level Site', 'State', 'Browser', 'Profile', 'User',
                     'Source File')
+    return data_headers, data_list, '\n'.join(sources)
+
+
+def _kept_value(raw, newest, puts):
+    """(value, state) of a record: the newest value when it is live, else the latest earlier value.
+
+    State is Live, or Deleted, value kept; (None, None) when the record is a deletion and no
+    earlier value of it is readable.
+    """
+    _seq, state, value = newest[raw]
+    if not is_deleted(state):
+        return value, 'Live'
+    if puts.get(raw):
+        return max(puts[raw])[1], 'Deleted, value kept'
+    return None, None
+
+
+@artifact_processor
+def chromiumLocalStorage(context):
+    label = 'Chromium Local Storage'
+    data_list = []
+    sources = []
+    key_only = undecoded = 0
+    for store in profile_folders(context, LOCAL_STORAGE, label):
+        try:
+            newest, puts, _records = newest_versions(store.path)
+        except Exception as ex:  # pylint: disable=broad-exception-caught
+            logfunc(f'{label}: could not read {store.relative}: {type(ex).__name__}: {ex}')
+            continue
+        sources.append(store.path)
+        for raw in sorted(key for key in newest if key.startswith(b'_')):
+            storage_key, separator, name = raw[1:].partition(b'\x00')
+            if not separator:
+                continue
+            value, state = _kept_value(raw, newest, puts)
+            if state is None:
+                key_only += 1
+                continue
+            key_text, key_ok = local_storage_text(name)
+            value_text, value_ok = local_storage_text(value)
+            undecoded += (not key_ok) + (not value_ok)
+            site, top_level_site = _site(_key_text(storage_key))
+            data_list.append((site, top_level_site, key_text, value_text, len(value), state)
+                             + row_tail(store))
+    if key_only:
+        logfunc(f'{label}: {key_only} deleted key(s) with no earlier value readable not reported')
+    if undecoded:
+        logfunc(f'{label}: {undecoded} key name(s) or value(s) with no valid format byte shown as hexadecimal')
+    data_headers = ('Site', 'Top-Level Site', 'Key', 'Value', ('Stored Size (bytes)', 'number'), 'State',
+                    'Browser', 'Profile', 'User', 'Source File')
+    return data_headers, data_list, '\n'.join(sources)
+
+
+@artifact_processor
+def chromiumSessionStorage(context):
+    label = 'Chromium Session Storage'
+    data_list = []
+    sources = []
+    key_only = undecoded = unnamed = shared_site = 0
+    for store in profile_folders(context, SESSION_STORAGE, label):
+        try:
+            newest, puts, _records = newest_versions(store.path)
+        except Exception as ex:  # pylint: disable=broad-exception-caught
+            logfunc(f'{label}: could not read {store.relative}: {type(ex).__name__}: {ex}')
+            continue
+        sources.append(store.path)
+        # every value a namespace record ever held, live or earlier, names a map
+        map_sites, map_sessions = defaultdict(set), defaultdict(set)
+        for raw in newest:
+            parsed = session_namespace_key(raw)
+            if parsed is None or not parsed[1]:
+                continue
+            session_id, storage_key = parsed
+            for _seq, value in puts.get(raw, ()):
+                if value.isdigit():
+                    map_id = value.decode('ascii')
+                    map_sites[map_id].add(storage_key)
+                    map_sessions[map_id].add(session_id)
+        rows = []
+        for raw in newest:
+            parsed = session_map_key(raw)
+            if parsed is None or not parsed[1]:
+                continue
+            map_id, name = parsed
+            value, state = _kept_value(raw, newest, puts)
+            if state is None:
+                key_only += 1
+                continue
+            key_text, key_ok = session_storage_key(name)
+            value_text, value_ok = session_storage_value(value)
+            undecoded += (not key_ok) + (not value_ok)
+            storage_keys = sorted(map_sites.get(map_id, ()))
+            if not storage_keys:
+                unnamed += 1
+                site, top_level_site = '', ''
+            elif len(storage_keys) > 1:
+                shared_site += 1
+                site, top_level_site = '; '.join(storage_keys), ''
+            else:
+                site, top_level_site = _site(storage_keys[0])
+            rows.append((site, top_level_site, key_text, value_text, len(value), state,
+                         '; '.join(sorted(map_sessions.get(map_id, ())))) + row_tail(store))
+        data_list.extend(sorted(rows, key=lambda row: (row[0], row[6], row[2], row[5])))
+    if key_only:
+        logfunc(f'{label}: {key_only} deleted key(s) with no earlier value readable not reported')
+    if undecoded:
+        logfunc(f'{label}: {undecoded} key(s) that are not UTF-8 or value(s) of odd length shown as hexadecimal')
+    if unnamed:
+        logfunc(f'{label}: {unnamed} key(s) in a map no namespace record names; Site left blank')
+    if shared_site:
+        logfunc(f'{label}: {shared_site} key(s) in a map named under more than one storage key; all are shown in Site')
+    data_headers = ('Site', 'Top-Level Site', 'Key', 'Value', ('Stored Size (bytes)', 'number'), 'State',
+                    'Session Namespace ID', 'Browser', 'Profile', 'User', 'Source File')
     return data_headers, data_list, '\n'.join(sources)
