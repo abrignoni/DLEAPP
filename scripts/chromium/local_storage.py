@@ -6,47 +6,42 @@ Local Storage lives in ``Local Storage/leveldb`` and holds one record per
     META:<origin>                     metadata about the origin
     _<origin>\\x00<encoded key>        the stored value
 
-Both the key remainder and the value start with an encoding marker byte:
-``\\x00`` means UTF-16LE, anything else means one byte per character.
+Both the key remainder and the value start with a byte naming their format:
+0 is UTF-16LE and 1 is Latin-1; Chromium treats any other first byte as corrupt
+(see ``local_storage_text`` in scripts/chromium/web_storage.py, which decodes them).
+A key or value that does not decode is kept as hexadecimal, named in the record's
+``undecoded`` field and counted in the run log.
 
 Records are read straight out of the LevelDB table and log files rather than
 through a compacted view, so superseded and deleted versions of a key come
 back too. That history is where drafts and selection state accumulate.
 """
 
+from scripts.chromium.web_storage import local_storage_text
 from scripts.vendor.ccl import ccl_leveldb
 
 _META_PREFIX = b"META:"
 
 
 def _decode(data):
-    """Decode a Local Storage key remainder or value using its marker byte."""
-    if not data:
-        return ""
-    marker, payload = data[:1], data[1:]
-    if marker == b"\x00":
-        try:
-            return payload.decode("utf-16-le")
-        except UnicodeDecodeError:
-            return payload.decode("utf-8", "replace")
-    try:
-        return payload.decode("utf-8")
-    except UnicodeDecodeError:
-        return payload.decode("latin-1", "replace")
+    """Decode a Local Storage key remainder or value by its format byte: (text, True), or (hex, False)."""
+    return local_storage_text(data)
 
 
 class StorageRecord:
     """One version of one Local Storage key."""
 
-    __slots__ = ("origin", "key", "value", "sequence", "state", "source")
+    __slots__ = ("origin", "key", "value", "sequence", "state", "source", "undecoded")
 
-    def __init__(self, origin, key, value, sequence, state, source):
+    def __init__(self, origin, key, value, sequence, state, source, undecoded=""):
         self.origin = origin
         self.key = key
         self.value = value
         self.sequence = sequence
         self.state = state
         self.source = source
+        # "Key", "Value" or "Key, Value": the fields kept as hexadecimal because they did not decode
+        self.undecoded = undecoded
 
     @property
     def is_live(self):
@@ -74,6 +69,7 @@ def leveldb_folders(files_found, folder_name="leveldb"):
 def read_records(leveldb_folder):
     """Yield every :class:`StorageRecord` in a Local Storage LevelDB folder."""
     database = ccl_leveldb.RawLevelDb(leveldb_folder)
+    undecoded_count = 0
     for record in database.iterate_records_raw():
         raw_key = record.user_key
         if not raw_key or raw_key.startswith(_META_PREFIX):
@@ -84,11 +80,22 @@ def read_records(leveldb_folder):
         if not separator:
             continue
         state = record.state.name if hasattr(record.state, "name") else str(record.state)
+        key, key_ok = _decode(key_bytes)
+        value, value_ok = _decode(record.value)
+        undecoded = ", ".join(name for name, ok in (("Key", key_ok), ("Value", value_ok)) if not ok)
+        undecoded_count += (not key_ok) + (not value_ok)
         yield StorageRecord(
             origin=origin_bytes.decode("utf-8", "replace"),
-            key=_decode(key_bytes),
-            value=_decode(record.value),
+            key=key,
+            value=value,
             sequence=record.seq,
             state=state,
             source=str(record.origin_file),
+            undecoded=undecoded,
         )
+    if undecoded_count:
+        from scripts.ilapfuncs import logfunc  # pylint: disable=import-outside-toplevel
+
+        shown = "/".join(str(leveldb_folder).replace("\\", "/").rstrip("/").split("/")[-5:])
+        logfunc(f"Local Storage .../{shown}: {undecoded_count} key name(s) or value(s) that do not "
+                "decode by their format byte kept as hexadecimal")
