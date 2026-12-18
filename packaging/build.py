@@ -101,6 +101,8 @@ CONTENTS = "_internal"
 BUNDLE_ID = "org.leapps.DLEAPP"
 PUBLISHER = "Alexis Brignoni"
 COPYRIGHT = "Result of a collaborative effort in the DFIR community."
+# Debian requires an email address in Maintainer. This one delivers nowhere; issues go to HOMEPAGE.
+MAINTAINER_EMAIL = "abrignoni@users.noreply.github.com"
 HOMEPAGE = "https://github.com/abrignoni/DLEAPP"
 # The native Linux packages (.deb and .rpm) wrap the same one-folder build the AppImage
 # wraps: the folder goes to /usr/lib/dleapp/, /usr/bin/dleapp is a relative symlink to
@@ -677,6 +679,8 @@ def package_version(version: str) -> str:
 
 def linux_staging(folder: Path, root: Path) -> Path:
     """Lay the one-folder build out as the filesystem root a package installs."""
+    if (folder / EXE).is_symlink():
+        sys.exit(f"build: {folder / EXE} is a symlink; the packages need the executable itself")
     if root.exists():
         shutil.rmtree(root)
     libdir = root / "usr" / "lib" / LINUX_PKG
@@ -712,7 +716,7 @@ def debian_control(version: str, arch: str, installed_kib: int) -> str:
         f"Package: {LINUX_PKG}",
         f"Version: {version}",
         f"Architecture: {arch}",
-        f"Maintainer: {PUBLISHER} <{HOMEPAGE}>",
+        f"Maintainer: {PUBLISHER} <{MAINTAINER_EMAIL}>",
         f"Installed-Size: {installed_kib}",
         "Section: utils",
         "Priority: optional",
@@ -756,7 +760,7 @@ def rpm_spec(version: str, arch: str) -> str:
         LINUX_DESCRIPTION,
         "",
         "%install",
-        "cp -a %{_sourcedir}/root/. %{buildroot}/",
+        "cp -a \"%{_sourcedir}/root/.\" \"%{buildroot}/\"",
         "",
         "%files",
         f"/usr/lib/{LINUX_PKG}/",
@@ -796,9 +800,12 @@ def build_deb() -> Path:
     (debian / "control").write_text(debian_control(version, arch, kib), encoding="utf-8")
     (debian / "md5sums").write_text(debian_md5sums(stage), encoding="utf-8")
     out = DIST / f"{LINUX_PKG}_{version}_{arch}.deb"
-    out.unlink(missing_ok=True)
-    run([dpkg_deb, "--root-owner-group", "--build", str(stage), str(out)])
-    assert_artifact(out, "Debian package")
+    partial = out.with_name(out.name + ".partial")
+    partial.unlink(missing_ok=True)
+    run([dpkg_deb, "--root-owner-group", "--build", str(stage), str(partial)])
+    assert_artifact(partial, "Debian package")
+    # Swapped in only once built, so a failed rebuild leaves the previous package in place.
+    partial.replace(out)
     return out
 
 
@@ -820,9 +827,10 @@ def build_rpm() -> Path:
     built = topdir / "RPMS" / arch / f"{LINUX_PKG}-{version}-1.{arch}.rpm"
     assert_artifact(built, "rpmbuild output")
     out = DIST / built.name
-    out.unlink(missing_ok=True)
-    shutil.copyfile(built, out)
-    assert_artifact(out, "RPM package")
+    partial = out.with_name(out.name + ".partial")
+    shutil.copyfile(built, partial)
+    assert_artifact(partial, "RPM package")
+    partial.replace(out)
     return out
 
 
