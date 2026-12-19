@@ -22,8 +22,9 @@ it is the command line. On macOS the command line is inside the app:
 /Applications/DLEAPP.app/Contents/MacOS/dleapp --help
 ```
 
-**For tools that run DLEAPP themselves.** The options, output and exit codes of `dleapp`
-are those of earlier releases, but there is no `dleappGUI` any more, since `dleapp`
+**For tools that run DLEAPP themselves.** The options and output of `dleapp`
+are those of earlier releases. From v2026.5.1 it exits 1 when it refuses to run or a
+run fails, where it exited 0 before. There is no `dleappGUI` any more, since `dleapp`
 without arguments opens the window. On Windows the zip holds the whole program as one
 file, `dleapp.exe`, which can be put wherever the tool expects it; there is no installer.
 The executable inside the macOS app needs the folder it came in; on Linux the AppImage is
