@@ -327,7 +327,7 @@ __artifacts_v2__ = {
                        "and account SID each record stores.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-23",
-        "last_update_date": "2026-12-06",
+        "last_update_date": "2026-12-21",
         "requirements": "python-evtx",
         "category": "Windows - Command Line",
         "platforms": ("Windows",),
@@ -342,8 +342,8 @@ __artifacts_v2__ = {
                  "#L1091-L1102, #L5371-L5376 and #L5823-L5824; PowerShell 7's manifest, "
                  "whose event IDs and 53504 fields param1 and param2 the tested records "
                  "carry). Process ID is the process ID in the record's Execution element, "
-                 "and for 53504 its param1, which equalled the Execution process ID on all "
-                 "52 53504 rows on the registered images other than windows11_arm_powershell7_known_20261206, and on its 3. AppDomain is the 53504 param2 "
+                 "and for 53504 its param1. On the evtx_baseline_nextron_085 images and "
+                 "windows11_arm_powershell7_known_20261206, param1 equalled the Execution process ID on all 82 Event ID 53504 rows (79 and 3). AppDomain is the 53504 param2 "
                  "and is blank on 40961 and 40962 rows; it held DefaultAppDomain on every "
                  "53504 row of the four public images and ou_ransomware_server2022, and on 40 of the 42 on "
                  "hexordia_mvs2025_win11. User SID is the SID in the record's "
@@ -376,7 +376,7 @@ __artifacts_v2__ = {
             "evtx_baseline_nextron_085_win7_x86": "Windows 7 x86 (per the asset name) | 0 rows (the matched logs hold no records)",
             "evtx_baseline_nextron_085_win10_client": "Windows 10 client (per the asset name) | 18 rows",
             "evtx_baseline_nextron_085_win11_client": "Windows 11 client (per the asset name) | 24 rows",
-            "evtx_baseline_nextron_085_win11_client_2023": "Windows 11 client, 2023 capture (per the asset name) | 118 rows",
+            "evtx_baseline_nextron_085_win11_client_2023": "Windows 11 client, 2023 capture (per the asset name) | 133 rows (118 from Microsoft-Windows-PowerShell%4Operational.evtx, 15 from PowerShellCore%4Operational.evtx)",
             "evtx_baseline_nextron_085_win2022_0_20348_azure": "Windows Server 2022 build 20348 on Azure (per the asset name) | 22 rows",
             "evtx_baseline_nextron_085_win2022_ad": "Windows Server 2022 domain controller (per the asset name) | 6 rows",
             "evtx_baseline_nextron_085_win2022_evtx": "Windows Server 2022 (per the asset name) | 9 rows",
