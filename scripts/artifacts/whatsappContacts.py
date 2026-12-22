@@ -21,16 +21,28 @@ __artifacts_v2__ = {
     "whatsappChatSessions": {
         "name": "WhatsApp Chat Sessions",
         "description": "The conversation list from ChatStorage.sqlite: one row per "
-                       "chat with its display name, JID, last message text and date, "
+                       "chat with its name (the JID when no name is stored), JID, "
+                       "last message text and date, "
                        "unread count and archived/hidden/removed flags.",
         "author": "@AlexisBrignoni",
         "creation_date": "2026-07-27",
-        "last_update_date": "2026-07-27",
+        "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Messaging",
         "platforms": ("macOS",),
-        "notes": "The last message text and date are a summary the chat row caches; "
-                 "the full messages are in the WhatsApp Messages artifact.",
+        "notes": "Last Message and Last Message Date are the chat row's own values, not read "
+                 "from the message table; the full messages are in the WhatsApp Messages "
+                 "artifact. On whatsapp_macos the date is within one second of the chat's "
+                 "latest stored message on 61 of the 113 chats that have messages and a date "
+                 "in range; why the others differ is not established. Last Message Date is "
+                 "read as seconds since 2001 (UTC). A stored value of 100,000,000,000 or more "
+                 "(the year 5169 on), or as far below zero, is not shown as a date: Last "
+                 "Message Date is blank and Out of Range Date Value holds it as stored. On "
+                 "whatsapp_macos 3 of 159 chats hold one, and Out of Range Date Value is blank "
+                 "on the rest. Why WhatsApp stored them is not established. JID Type is read "
+                 "from the ending of the JID. Message Counter is ZMESSAGECOUNTER as stored; it "
+                 "is not the number of message rows for the chat. "
+                 "Removed has no value on any row of whatsapp_macos.",
         "paths": ('*/ChatStorage.sqlite*',),
         "output_types": ["html", "tsv", "timeline", "lava"],
         "artifact_icon": "list",
@@ -130,9 +142,9 @@ def whatsappContacts(context):
 @artifact_processor
 def whatsappChatSessions(context):
     data_headers = (
-        ("Last Message Date", "datetime"), "Chat", "Chat Type", "Last Message",
-        "Unread Count", "Archived", "Hidden", "Removed", "Message Count",
-        "Chat JID", "Source File",
+        ("Last Message Date", "datetime"), "Chat", "JID Type", "Last Message",
+        "Unread Count", "Archived", "Hidden", "Removed", "Message Counter",
+        "Chat JID", "Out of Range Date Value", "Source File",
     )
     files_found = [str(f) for f in context.get_files_found()]
     source = next(iter(whatsapp.chat_storage_files(files_found)), "")
@@ -148,6 +160,11 @@ def whatsappChatSessions(context):
                       ZUNREADCOUNT, ZARCHIVED, ZHIDDEN, ZREMOVED, ZMESSAGECOUNTER
                FROM ZWACHATSESSION"""
     for (last_date, partner, jid, last_text, unread, archived, hidden, removed, counter) in database.execute(query):
+        # The shared converter takes a value this large for milliseconds and turns it into a
+        # believable date in the wrong year. WhatsApp stores seconds, so it is not a date here.
+        out_of_range = ""
+        if last_date is not None and abs(last_date) >= 10**11:
+            out_of_range, last_date = last_date, None
         data_list.append((
             whatsapp.cocoa_to_datetime(last_date),
             partner or jid or "",
@@ -159,6 +176,7 @@ def whatsappChatSessions(context):
             "Yes" if removed else "",
             counter if counter is not None else "",
             jid or "",
+            out_of_range,
             relative_source,
         ))
     database.close()
