@@ -140,6 +140,12 @@ class Points(unittest.TestCase):
         self.assertEqual(ap.point_rows(hive, ap._SOFTWARE_POINTS), [  # pylint: disable=protected-access
             (W2, 'Winlogon Notify', 'madeup', '', 'DllName', 'madeup.dll', WINLOGON + '\\Notify\\madeup')])
 
+    def test_the_logon_script_of_a_user(self):
+        hive = _Hive({'Environment': _Key(values={'Path': 'C:\\bin', 'UserInitMprLogonScript': 'C:\\a\\made-up.cmd'},
+                                          written=T2)})
+        self.assertEqual(ap.point_rows(hive, ap._NTUSER_POINTS), [  # pylint: disable=protected-access
+            (W2, 'Logon Script', '', '', 'UserInitMprLogonScript', 'C:\\a\\made-up.cmd', 'Environment')])
+
     def test_a_hive_without_the_keys(self):
         self.assertEqual(ap.point_rows(_Hive({}), ap._SOFTWARE_POINTS), [])  # pylint: disable=protected-access
 
