@@ -122,10 +122,12 @@ __artifacts_v2__ = {
                  "A row means the device answered a search, not that anyone connected to it. File Modified is when "
                  "the list was last saved, which a search or the removal of a device does; the file holds no time "
                  "for each device. Answered Last Search is the online flag, which RustDesk clears for every device "
-                 "when a search starts. RustDesk keeps one entry per remote ID and user name. User, Computer, "
-                 "Platform and the MAC address are what the device sent; the IP address is the one its answer came "
-                 "from. Written from RustDesk's source at version 1.5.5: no search was made in the known data, so "
-                 "no image tested holds this file.",
+                 "when a search starts. RustDesk 1.1.9 kept a simpler list with no addresses and no flag "
+                 "(https://github.com/rustdesk/rustdesk/blob/d716e2b40c38737f1aa3f16de0dec67394a6ac68/src/rendezvous_mediator.rs#L616-L638), "
+                 "so those two columns are empty for its files. RustDesk keeps one entry per remote ID and user "
+                 "name. User, Computer, Platform and the MAC address are what the device sent; the IP address is "
+                 "the one its answer came from. Written from RustDesk's source at versions 1.1.9 and 1.5.5: no "
+                 "search was made in the known data, so no image tested holds this file.",
         "paths": ('*/AppData/Roaming/RustDesk/config/RustDesk_lan_peers.toml',
                   '*/.config/rustdesk/RustDesk_lan_peers.toml',
                   '*/Library/Preferences/com.carriez.RustDesk/RustDesk_lan_peers.toml'),
@@ -453,6 +455,14 @@ def unfinished_transfers(transfer):
     return '; '.join(found)
 
 
+def discovered_devices(peers):
+    """The entries of a RustDesk_lan_peers.toml as tables. RustDesk 1.1.9 stored them as the JSON text of a list of
+    ID, user name, computer name and platform, with no address and no online flag."""
+    if isinstance(peers, str):
+        return [dict(zip(('id', 'username', 'hostname', 'platform'), entry)) for entry in json.loads(peers or '[]')]
+    return peers
+
+
 def _files(context):
     """(path, relative path) of each file found, once, in name order."""
     for path in sorted({str(found) for found in context.get_files_found()}):
@@ -530,12 +540,17 @@ def rustDeskDiscovered(context):
     for path, relative, table in _tables(context, 'RustDesk Discovered Devices'):
         sources.append(path)
         modified = recorded_time(seeker, path, None)
-        for peer in table.get('peers', []):
+        try:
+            peers = discovered_devices(table.get('peers', []))
+        except (ValueError, TypeError) as exc:
+            logfunc(f'RustDesk Discovered Devices: could not read the devices in {relative}: {exc}')
+            continue
+        for peer in peers:
             addresses = '; '.join(f'{address} ({mac})' if mac else address
                                   for address, mac in peer.get('ip_mac', {}).items())
             data_list.append((modified, peer.get('id', ''), peer.get('username', ''), peer.get('hostname', ''),
-                              peer.get('platform', ''), addresses, 'Yes' if peer.get('online') else 'No',
-                              profile_of(relative)))
+                              peer.get('platform', ''), addresses,
+                              {True: 'Yes', False: 'No'}.get(peer.get('online'), ''), profile_of(relative)))
     return data_headers, data_list, '\n'.join(sources)
 
 

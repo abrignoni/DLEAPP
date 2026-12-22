@@ -197,6 +197,13 @@ class Tables(unittest.TestCase):
             (when, '9', 'bo', 'pc1', 'Linux', '192.0.2.9 (02:00:00:00:00:01); 192.0.2.10', 'Yes', 'ana'),
             (when, '8', '', '', '', '', 'No', 'ana')])
 
+    def test_discovered_1_1_9(self):
+        found = rows(rd.rustDeskDiscovered, {
+            WIN + '/config/RustDesk_lan_peers.toml': "peers = '[[\"9\",\"bo\",\"pc1\",\"Linux\"]]'\n",
+            'home/cy/.config/rustdesk/RustDesk_lan_peers.toml': "peers = ''\n",
+            'home/di/.config/rustdesk/RustDesk_lan_peers.toml': "peers = '[[cut'\n"})
+        self.assertEqual(found, [(utc(2025, 2, 3, 16, 26, 40), '9', 'bo', 'pc1', 'Linux', '', '', 'ana')])
+
     def test_settings_hide_secrets(self):
         found = rows(rd.rustDeskSettings, {
             WIN + '/config/RustDesk.toml': "enc_id = 'q'\npassword = '00abc'\nsalt = 's'\n",
