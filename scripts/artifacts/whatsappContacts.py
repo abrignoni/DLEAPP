@@ -25,12 +25,16 @@ __artifacts_v2__ = {
                        "unread count and archived/hidden/removed flags.",
         "author": "@AlexisBrignoni",
         "creation_date": "2026-07-27",
-        "last_update_date": "2026-07-27",
+        "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Messaging",
         "platforms": ("macOS",),
         "notes": "The last message text and date are a summary the chat row caches; "
-                 "the full messages are in the WhatsApp Messages artifact.",
+                 "the full messages are in the WhatsApp Messages artifact. Last Message Date is "
+                 "read as seconds since 2001. A stored value of 100,000,000,000 or more (the year "
+                 "5169 on) is not shown as a date: Last Message Date is blank and Unread Date "
+                 "Value holds it as stored. On whatsapp_macos 3 of 159 chats hold one, and Unread "
+                 "Date Value is blank on the rest. Why WhatsApp stored them is not established.",
         "paths": ('*/ChatStorage.sqlite*',),
         "output_types": ["html", "tsv", "timeline", "lava"],
         "artifact_icon": "list",
@@ -132,7 +136,7 @@ def whatsappChatSessions(context):
     data_headers = (
         ("Last Message Date", "datetime"), "Chat", "Chat Type", "Last Message",
         "Unread Count", "Archived", "Hidden", "Removed", "Message Count",
-        "Chat JID", "Source File",
+        "Chat JID", "Unread Date Value", "Source File",
     )
     files_found = [str(f) for f in context.get_files_found()]
     source = next(iter(whatsapp.chat_storage_files(files_found)), "")
@@ -148,6 +152,11 @@ def whatsappChatSessions(context):
                       ZUNREADCOUNT, ZARCHIVED, ZHIDDEN, ZREMOVED, ZMESSAGECOUNTER
                FROM ZWACHATSESSION"""
     for (last_date, partner, jid, last_text, unread, archived, hidden, removed, counter) in database.execute(query):
+        # The shared converter takes a value this large for milliseconds and turns it into a
+        # believable date in the wrong year. WhatsApp stores seconds, so it is not a date here.
+        unread_date = ""
+        if last_date is not None and abs(last_date) >= 10**11:
+            unread_date, last_date = last_date, None
         data_list.append((
             whatsapp.cocoa_to_datetime(last_date),
             partner or jid or "",
@@ -159,6 +168,7 @@ def whatsappChatSessions(context):
             "Yes" if removed else "",
             counter if counter is not None else "",
             jid or "",
+            unread_date,
             relative_source,
         ))
     database.close()
