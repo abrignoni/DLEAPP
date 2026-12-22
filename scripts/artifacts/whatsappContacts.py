@@ -41,7 +41,8 @@ __artifacts_v2__ = {
                  "whatsapp_macos 3 of 159 chats hold one, and Out of Range Date Value is blank "
                  "on the rest. Why WhatsApp stored them is not established. JID Type is read "
                  "from the ending of the JID. Message Counter is ZMESSAGECOUNTER as stored; it "
-                 "is not the number of message rows for the chat.",
+                 "is not the number of message rows for the chat. "
+                 "Removed has no value on any row of whatsapp_macos.",
         "paths": ('*/ChatStorage.sqlite*',),
         "output_types": ["html", "tsv", "timeline", "lava"],
         "artifact_icon": "list",
