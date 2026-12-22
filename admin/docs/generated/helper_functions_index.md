@@ -19,20 +19,20 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 
 | Used by | Name | Signature | First docstring line |
 | ---: | --- | --- | --- |
-| 444 | `artifact_processor` | `artifact_processor(func)` | (no docstring) |
-| 369 | `logfunc` | `logfunc(message='')` | (no docstring) |
+| 445 | `artifact_processor` | `artifact_processor(func)` | (no docstring) |
+| 370 | `logfunc` | `logfunc(message='')` | (no docstring) |
 | 44 | `open_sqlite_db_readonly` | `open_sqlite_db_readonly(path)` | Opens a sqlite db in read-only mode, so original db (and -wal/journal are intact) |
-| 36 | `get_sqlite_db_records` | `get_sqlite_db_records(path, query, attach_query=None)` | Run a query and return all its rows as a list, [] when it fails. |
-| 30 | `does_table_exist_in_db` | `does_table_exist_in_db(path, table_name)` | Checks if a table with specified name exists in an sqlite db |
-| 24 | `check_in_embedded_media` | `check_in_embedded_media(source_file, data, name='', force_type=None, force_extension=None, force_creation_date=None, force_modification_date=None)` | Check in embedded media. |
+| 37 | `get_sqlite_db_records` | `get_sqlite_db_records(path, query, attach_query=None)` | Run a query and return all its rows as a list, [] when it fails. |
+| 31 | `does_table_exist_in_db` | `does_table_exist_in_db(path, table_name)` | Checks if a table with specified name exists in an sqlite db |
+| 25 | `check_in_embedded_media` | `check_in_embedded_media(source_file, data, name='', force_type=None, force_extension=None, force_creation_date=None, force_modification_date=None)` | Check in embedded media. |
 | 16 | `check_in_media` | `check_in_media(file_path, name='', converted_file_path=False, force_type=None, force_extension=None, force_creation_date=None, force_modification_date=None)` | Check in media. |
-| 10 | `does_column_exist_in_db` | `does_column_exist_in_db(path, table_name, col_name)` | Checks if a specific col exists |
+| 11 | `does_column_exist_in_db` | `does_column_exist_in_db(path, table_name, col_name)` | Checks if a specific col exists |
 | 7 | `convert_cocoa_core_data_ts_to_utc` | `convert_cocoa_core_data_ts_to_utc(cocoa_core_data_ts)` | (no docstring) |
-| 3 | `convert_unix_ts_to_utc` | `convert_unix_ts_to_utc(ts)` | (no docstring) |
+| 4 | `convert_unix_ts_to_utc` | `convert_unix_ts_to_utc(ts)` | (no docstring) |
 | 3 | `get_file_path` | `get_file_path(files_found, filename, skip=False)` | Returns the path of the searched filename if exists or returns None |
+| 3 | `null_absent_columns` | `null_absent_columns(path, query)` | Replace references to columns the database lacks with NULL. |
+| 3 | `sqlite_databases` | `sqlite_databases(files_found)` | The found files that are not SQLite sidecars, as strings, in their original order. |
 | 2 | `get_sqlite_db_path` | `get_sqlite_db_path(path)` | (no docstring) |
-| 2 | `null_absent_columns` | `null_absent_columns(path, query)` | Replace references to columns the database lacks with NULL. |
-| 2 | `sqlite_databases` | `sqlite_databases(files_found)` | The found files that are not SQLite sidecars, as strings, in their original order. |
 | 1 | `convert_ts_int_to_utc` | `convert_ts_int_to_utc(ts)` | (no docstring) |
 | 1 | `is_sqlite_sidecar` | `is_sqlite_sidecar(path)` | True for the -wal, -shm or -journal file SQLite keeps beside a database. |
 | 1 | `webkit_timestampsconv` | `webkit_timestampsconv(webkittime)` | (no docstring) |
