@@ -157,6 +157,26 @@ class HermesTest(unittest.TestCase):
         self.assertEqual([row['Copy'] for row in rows[4:]], ['Branch copy'] * 2)
         self.assertEqual((rows[4]['Original Time (UTC)'], rows[5]['Original Time (UTC)']), (rows[1]['Time (UTC)'], ''))
 
+    def test_a_different_image_with_the_same_words_is_not_a_copy(self):
+        def picture(data):
+            return '\x00json:' + json.dumps([{'type': 'text', 'text': 'look'}, {'type': 'image_url', 'image_url': {
+                'url': 'data:image/png;base64,' + data}}])
+        self.store([self.message(1, picture('AAAA'), 100, active=0, compacted=1), self.message(2, picture('BBBB'), 200),
+                    self.message(3, 'next', 200.0001, 'assistant')])
+        with mock.patch.object(hermesAgent, 'check_in_embedded_media', return_value='media'):
+            rows = self.run_artifact('hermesAgentMessages')
+        self.assertEqual([row['Copy'] for row in rows], ['', '', ''])
+
+    def test_what_the_parent_says_after_the_branch_does_not_count(self):
+        self.store([self.message(1, 'yes', 100), self.message(2, 'yes', 300), self.message(3, 'later', 301),
+                    {**self.message(4, 'yes', 200.001), 'session_id': 'b'},
+                    {**self.message(5, 'later', 200.5), 'session_id': 'b'}],
+                   [{'id': 's', 'started_at': 99}, {'id': 'b', 'started_at': 200, 'parent_session_id': 's',
+                                                    'model_config': '{"_branched_from": "s"}'}])
+        rows = self.run_artifact('hermesAgentMessages')
+        self.assertEqual([(row['Copy'], row['Original Time (UTC)']) for row in rows[3:]],
+                         [('Branch copy', rows[0]['Time (UTC)']), ('', '')])
+
     def test_a_call_id_used_again_gets_its_own_result(self):
         self.store([self.message(1, '', 100, 'assistant', tool_calls=CALL), self.message(2, 'one', 101, 'tool', tool_call_id='c1'),
                     self.message(3, '', 102, 'assistant', tool_calls=CALL), self.message(4, 'two', 103, 'tool', tool_call_id='c1')])
@@ -183,6 +203,7 @@ class HermesTest(unittest.TestCase):
                          'gateway.retired_session.v1.swept': {'retired_at': 600, 'expires': True},
                          'gateway.terminal_admission.v1.a2': {**turn, 'seq': 2},
                          'gateway.terminal_admission.v1.a1': {**turn, 'seq': 1},
+                         'gateway.terminal_admission.v1.unreadable': {'seq': 3},
                          'gateway.admission.result.v1.a1': {'result': {'final_response': 'one', 'model': 'm'}},
                          'gateway.admission.result.v1.a2': {'result': {'final_response': 'two', 'model': 'm'}},
                          'gateway.admission.result.v1.live': {'result': {'final_response': 'of a kept session'}}})

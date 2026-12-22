@@ -340,7 +340,7 @@ def _writer(message):
 def _said(message):
     """What a message and its copy have in common."""
     row = message['row']
-    return row['role'], message['text'], row['tool_calls'] or '', row['tool_call_id'] or ''
+    return row['role'], message['text'], tuple(message['images']), row['tool_calls'] or '', row['tool_call_id'] or ''
 
 
 def _mark_compaction_copies(messages):
@@ -367,7 +367,10 @@ def _mark_branch_copies(messages, started, parent):
         same = row['message_uid'] and row['message_uid'] in uids
         if not same and abs((row['timestamp'] or 0) - (started or 0)) > _BRANCH_START:
             return
-        matches = [earlier for earlier in parent if _said(earlier) == _said(message)]
+        # The parent can go on after the branch, so only what it held by then can be what was copied.
+        matches = [earlier for earlier in parent if _said(earlier) == _said(message) and (
+            earlier['row']['message_uid'] == row['message_uid'] if same
+            else (earlier['row']['timestamp'] or 0) < (row['timestamp'] or 0))]
         if not matches:
             return
         message['copy'] = _BRANCH_COPY
@@ -395,8 +398,8 @@ def _sessions(path):
         message = {'row': row, 'text': text or _item_text(row['codex_message_items']), 'images': images,
                    'state': _state(row), 'copy': '', 'original': None}
         # From 1.0 on, compaction writes a kept message again under its own id and time.
-        key = (row['session_id'], row['message_uid'], row['role'], row['timestamp'], row['content'], row['tool_calls'],
-               row['tool_call_id'])
+        key = (row['session_id'], row['message_uid'], row['role'], row['timestamp'], row['content'], message['text'],
+               row['tool_calls'], row['tool_call_id'])
         if row['message_uid'] and key in seen:
             merged += 1
             seen[key]['state'] = message['state']
@@ -525,7 +528,10 @@ def hermesAgentDeletedSessions(context):
         for key, value in meta.items():
             if key.startswith(_ADMISSION):
                 turn = _dict(_json(value))
-                session_id = str(turn.get('target_session_id') or 'not recorded')
+                session_id = turn.get('target_session_id')
+                if not session_id:
+                    logfunc('Hermes Agent: a record of a deleted session that names no session was left out')
+                    continue
                 turns.setdefault(session_id, []).append((turn.get('seq') or 0, key[len(_ADMISSION):], turn))
                 deleted.setdefault(session_id, {'retired_at': turn.get('retired_at')})
         for session_id, marker in deleted.items():
@@ -593,8 +599,7 @@ def hermesAgentPromptHistory(context):
                     for stamp, text, platform, session_id in _log_prompts(path)]
         else:
             continue
-        if rows:
-            read.append(path)
-            relative = context.get_relative_path(path)
-            data_list.extend((*row, relative) for row in rows)
+        read.append(path)
+        relative = context.get_relative_path(path)
+        data_list.extend((*row, relative) for row in rows)
     return data_headers, data_list, '\n'.join(read)
