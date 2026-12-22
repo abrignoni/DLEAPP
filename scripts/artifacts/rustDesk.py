@@ -24,9 +24,12 @@ _LOG_LINE = re.compile(r'^\[(\d{4}-\d\d-\d\d) (\d\d:\d\d:\d\d\.\d{1,6}) ([+-]\d\
                        r'\[([^\]]+):\d+\] (.*)$')
 _OPENED = re.compile(r'^#(\d+) Connection opened from (.*?)\.?$')
 _CLOSED = re.compile(r'^#(\d+) Connection closed: (.*)$')
-_JOB_IN = re.compile(r'^New job (-?\d+), write to (.*) from remote (.*)$')
-_JOB_OUT = re.compile(r'^New job (-?\d+), read (.*) to remote (.*), (\d+) files$')
+_JOB_IN = re.compile(r'^New job (-?\d+), write to (.* from remote .*)$')
+_JOB_OUT = re.compile(r'^New job (-?\d+), read (.* to remote .*), (\d+) files$')
 _CONTROLLED_JOB = re.compile(r'^new (read|write) File: (.*)$')
+# The account folder is the one RustDesk's own folders are in.
+_PROFILE = re.compile(r'.*?([^/]+)/(?:AppData/Roaming/RustDesk|\.config/rustdesk|\.local/share/logs/RustDesk|'
+                      r'Library/(?:Preferences/com\.carriez\.RustDesk|Logs/RustDesk))/', re.IGNORECASE)
 # Rust writes a string in debug form: in double quotes, with a backslash before a quote or a backslash.
 _QUOTED = r'"((?:[^"\\]|\\.)*)"'
 _PEER_INFO = re.compile(r'^handle_peer_info :PeerInfo \{ username: ' + _QUOTED + ', hostname: ' + _QUOTED
@@ -90,10 +93,11 @@ __artifacts_v2__ = {
                  "when a session to the device last ended or reconnected "
                  "(https://github.com/rustdesk/rustdesk/blob/c8fcee54fa301850cbe22190e0c2dc38ba4f67bf/src/client/io_loop.rs#L1477-L1497). "
                  "Unfinished Transfers and Alias were empty and Saved Passwords was None on every row of the known "
-                 "data. Saved Passwords names the kinds stored, never the value. Tested on known data made with "
-                 "RustDesk 1.5.5 in ten sessions between a Windows 11 and an Ubuntu 26.04 lab computer; row counts "
-                 "are in sample_data. Not tested: macOS, other versions, renamed custom clients and connections "
-                 "that only go through a relay server.",
+                 "data. Saved Passwords names the kinds stored, never the value. It is blank when the file has no "
+                 "password field, as in an empty or cut file. Tested on known data made with RustDesk 1.5.5 in ten "
+                 "sessions between a Windows 11 and an Ubuntu 26.04 lab computer; row counts are in sample_data. "
+                 "Not tested: macOS, other versions, renamed custom clients and connections that only go through a "
+                 "relay server.",
         "paths": ('*/AppData/Roaming/RustDesk/config/peers/*.toml',
                   '*/.config/rustdesk/peers/*.toml',
                   '*/Library/Preferences/com.carriez.RustDesk/peers/*.toml'),
@@ -331,12 +335,19 @@ def device_id(stem):
 
 def profile_of(relative):
     """The account whose folder a file is in, from its path."""
-    parts = relative.replace('\\', '/').split('/')
-    lowered = [part.lower() for part in parts]
-    for at, part in enumerate(lowered[:-2]):
-        if part in ('users', 'home', 'serviceprofiles'):
-            return parts[at + 1]
-    return 'root' if 'root' in lowered[:-1] else ''
+    found = _PROFILE.findall(relative.replace('\\', '/'))
+    return found[-1] if found else ''
+
+
+def split_paths(text, separator):
+    """(local path, remote path) of a transfer line. A file name can hold the separator's words too, so the split
+    kept is the one that leaves both paths ending in the same name, as RustDesk's transfers do."""
+    parts = text.split(separator)
+    splits = [(separator.join(parts[:at]), separator.join(parts[at:])) for at in range(1, len(parts))]
+    for local, remote in splits:
+        if re.split(r'[\\/]', local)[-1] == re.split(r'[\\/]', remote)[-1]:
+            return local, remote
+    return splits[-1]
 
 
 def parse_log_line(line):
@@ -379,11 +390,12 @@ def match_transfer(folder, place, message):
     if place == 'io_loop.rs':
         found = _JOB_IN.match(message)
         if found:
-            return found.group(1), 'To this computer', 'Connected to the other device', found.group(2), found.group(3), ''
+            return (found.group(1), 'To this computer', 'Connected to the other device',
+                    *split_paths(found.group(2), ' from remote '), '')
         found = _JOB_OUT.match(message)
         if found:
-            return (found.group(1), 'From this computer', 'Connected to the other device', found.group(2), found.group(3),
-                    int(found.group(4)))
+            return (found.group(1), 'From this computer', 'Connected to the other device',
+                    *split_paths(found.group(2), ' to remote '), int(found.group(3)))
     elif place == 'fs.rs' and folder in ('cm', 'server'):
         found = _CONTROLLED_JOB.match(message)
         if found:
@@ -527,7 +539,7 @@ def rustDeskPeers(context):
                           info.get('username', ''), info.get('hostname', ''), info.get('platform', ''),
                           options.get('alias', ''), options.get('local_dir', ''),
                           last_remote_folders(options.get('remote_dir', '')), forwards,
-                          unfinished_transfers(table.get('transfer', {})), ', '.join(saved) or 'None', profile_of(relative)))
+                          unfinished_transfers(table.get('transfer', {})), ', '.join(saved) or ('None' if 'password' in table else ''), profile_of(relative)))
     return data_headers, data_list, '\n'.join(sources)
 
 

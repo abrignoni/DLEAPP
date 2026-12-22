@@ -82,7 +82,10 @@ class Lines(unittest.TestCase):
         self.assertEqual(rd.profile_of(SERVICE + '/log/server/a.log'), 'LocalService')
         self.assertEqual(rd.profile_of(LINUX_LOG + '/a.log'), 'bo')
         self.assertEqual(rd.profile_of('home/users/.config/rustdesk/RustDesk.toml'), 'users')
+        self.assertEqual(rd.profile_of('home/home/.config/rustdesk/RustDesk.toml'), 'home')
         self.assertEqual(rd.profile_of('root/.config/rustdesk/RustDesk.toml'), 'root')
+        self.assertEqual(rd.profile_of('C/Users/ana/old/Users/bo/AppData/Roaming/RustDesk/log/a.log'), 'bo')
+        self.assertEqual(rd.profile_of('private/var/root/Library/Logs/RustDesk/a.log'), 'root')
 
 
 class Incoming(unittest.TestCase):
@@ -130,6 +133,18 @@ class Transfers(unittest.TestCase):
             ('To this computer', 'C:\\b\\n.txt', '', '', 'Controlled by the other device', '', 'cm', 'ana'),
             ('From this computer', 'C:\\b\\m.txt', '', '', 'Controlled by the other device', '', 'cm', 'ana')])
         self.assertEqual(found[0][0], utc(2025, 2, 3, 6, 0))
+
+
+    def test_separator_words_in_a_file_name(self):
+        name = 'how to remote into work.txt'
+        self.assertEqual(rd.match_transfer('main', 'io_loop.rs',
+                                           f'New job 1, read /a/{name} to remote C:\\b\\{name}, 1 files')[3:],
+                         (f'/a/{name}', f'C:\\b\\{name}', 1))
+        name = 'mail from remote office.txt'
+        self.assertEqual(rd.match_transfer('main', 'io_loop.rs',
+                                           f'New job 1, write to /a/{name} from remote /b/{name}')[3:],
+                         (f'/a/{name}', f'/b/{name}', ''))
+        self.assertEqual(rd.split_paths('/a/x to remote /b/', ' to remote '), ('/a/x', '/b/'))
 
 
 class Events(unittest.TestCase):
@@ -180,12 +195,14 @@ class Tables(unittest.TestCase):
                 "write_jobs = ['{\"id\":2,\"remote\":\"/r/b\",\"to\":\"C:/b\"}', 'odd']\n"
                 "[info]\nusername = 'bo'\nhostname = 'pc1'\nplatform = 'Linux'\n")
         found = rows(rd.rustDeskPeers, {WIN + '/config/peers/123456789.toml': full,
+                                        WIN + '/config/peers/7.toml': '',
                                         WIN + '/config/peers/9.toml': 'not toml',
                                         WIN + '/config/peers/base64_MTkyLjAuMi41OjIxMTE4.toml': 'password = []\n'})
         when = utc(2025, 2, 3, 16, 26, 40)
         self.assertEqual(found, [
             (when, '123456789', 'bo', 'pc1', 'Linux', 'shop', 'C:\\x', 'bo: /home/bo', '15022 to localhost:22',
              'C:/a to remote /r/a; remote /r/b to C:/b; odd', 'Connection, os-password', 'ana'),
+            (when, '7', '', '', '', '', '', '', '', '', '', 'ana'),
             (when, '192.0.2.5:21118', '', '', '', '', '', '', '', '', 'None', 'ana')])
 
     def test_discovered(self):
