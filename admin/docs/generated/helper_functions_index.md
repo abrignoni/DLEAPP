@@ -19,8 +19,8 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 
 | Used by | Name | Signature | First docstring line |
 | ---: | --- | --- | --- |
-| 446 | `artifact_processor` | `artifact_processor(func)` | (no docstring) |
-| 371 | `logfunc` | `logfunc(message='')` | (no docstring) |
+| 447 | `artifact_processor` | `artifact_processor(func)` | (no docstring) |
+| 372 | `logfunc` | `logfunc(message='')` | (no docstring) |
 | 44 | `open_sqlite_db_readonly` | `open_sqlite_db_readonly(path)` | Opens a sqlite db in read-only mode, so original db (and -wal/journal are intact) |
 | 38 | `get_sqlite_db_records` | `get_sqlite_db_records(path, query, attach_query=None)` | Run a query and return all its rows as a list, [] when it fails. |
 | 31 | `does_table_exist_in_db` | `does_table_exist_in_db(path, table_name)` | Checks if a table with specified name exists in an sqlite db |
@@ -141,11 +141,11 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 
 | Used by | Name | Signature | First docstring line |
 | ---: | --- | --- | --- |
-| 56 | `open_hive` | `open_hive(path, context=None)` | A python-registry shaped view of a hive, its transaction logs replayed first when it is dirty. |
-| 37 | `open_key` | `open_key(reg, path)` | The key at path under the hive root, or None when it is absent. |
-| 34 | `user_from_path` | `user_from_path(relative)` | The folder name after the first folder named Users in a path, or ''. |
-| 33 | `found_hives` | `found_hives(context, *names)` | Every found file whose basename is one of names, compared without case. |
-| 33 | `key_written_utc` | `key_written_utc(key)` | A key's last-written time as an aware UTC datetime. |
+| 57 | `open_hive` | `open_hive(path, context=None)` | A python-registry shaped view of a hive, its transaction logs replayed first when it is dirty. |
+| 38 | `open_key` | `open_key(reg, path)` | The key at path under the hive root, or None when it is absent. |
+| 35 | `user_from_path` | `user_from_path(relative)` | The folder name after the first folder named Users in a path, or ''. |
+| 34 | `found_hives` | `found_hives(context, *names)` | Every found file whose basename is one of names, compared without case. |
+| 34 | `key_written_utc` | `key_written_utc(key)` | A key's last-written time as an aware UTC datetime. |
 | 28 | class `Registry` | | python-registry's Registry module, as far as DLEAPP uses it, answered by regfprobe. |
 | | `Registry.Registry` | `Registry(source)` | A hive read from a path or an open file, as it is: no transaction log is applied |
 | 16 | `filetime_utc` | `filetime_utc(value)` | A FILETIME count (100 ns intervals since 1601-01-01 UTC) as an aware datetime. |
