@@ -139,12 +139,14 @@ __artifacts_v2__ = {
                  "1.64.0 held none. Logs in the other folders under logs are read the same way, which was not "
                  "tested. Time (UTC) is blank on the history.txt rows, so Time (UTC) is mostly blank, filled on 6 "
                  "of 12 rows and 6 of 37. A prompt can be in more than one file. In the test these files still "
-                 "held the prompt of a deleted session and the prompts removed with /clear. The llm_request files "
-                 "in the logs folder, which hold the last requests sent to the model, are not read. Tested on "
-                 "hermes_goose_old_linux_known_20261222 (Goose 1.10.0) and hermes_goose_linux_known_20261222 (the "
-                 "same home folder after moving to 1.64.0), used in a terminal on Linux. Windows, macOS and the "
-                 "desktop app were not tested.",
-        "paths": ("*goose*/history.txt", "*goose*/projects.json", "*goose*/logs/*.log"),
+                 "held the prompt of a deleted session and the prompts removed with /clear. Only folders named "
+                 "goose are searched, so files under a folder chosen with the GOOSE_PATH_ROOT setting may not be "
+                 "found. The llm_request files in the logs folder, which hold the last requests sent to the model,"
+                 " are not read. Tested on hermes_goose_old_linux_known_20261222 (Goose 1.10.0) and "
+                 "hermes_goose_linux_known_20261222 (the same home folder after moving to 1.64.0), used in a "
+                 "terminal on Linux. Windows, macOS and the desktop app were not tested.",
+        "paths": ("*/goose/history.txt", "*/Block/goose/*/history.txt", "*/goose/projects.json",
+                  "*/Block/goose/*/projects.json", "*/goose/logs/*/*.log", "*/Block/goose/*/logs/*/*.log"),
         "output_types": "standard",
         "artifact_icon": "clock",
         "sample_data": {
@@ -181,8 +183,12 @@ def _utc(value):
     if not found:
         return value or ''
     day, clock, fraction = found.groups()
-    return datetime.strptime(f"{day} {clock}.{(fraction or '0')[:6]}", '%Y-%m-%d %H:%M:%S.%f').replace(
-        tzinfo=timezone.utc)
+    try:
+        return datetime.strptime(f"{day} {clock}.{(fraction or '0')[:6]}", '%Y-%m-%d %H:%M:%S.%f').replace(
+            tzinfo=timezone.utc)
+    except ValueError as exc:
+        logfunc(f'Goose: a stored time could not be read: {exc}')
+        return value
 
 
 def _json(value):
@@ -271,8 +277,9 @@ def _writer(message, following):
     if message['is_output']:
         return 'Tool'
     if role == 'user':
-        # Up to 1.10.0 nothing on the summary says what it is, but Goose always writes the same text after it.
-        if note.get('compactionSummary') or (following and following['role'] == 'assistant'
+        # 1.10.0 stores no marks at all, but Goose always writes the same text after a summary.
+        if note.get('compactionSummary') or (not note and following and not following['metadata']
+                                             and following['role'] == 'assistant'
                                              and following['text'].lstrip().startswith(_GOOSE_WRITES[0])):
             return 'Model (compaction summary)'
         return 'Goose' if note.get('userVisible') is False else 'User'
@@ -383,7 +390,8 @@ def gooseToolCalls(context):
                     if part.get('type') == 'toolRequest':
                         calls.append({'time': message['time'], 'call': _dict(part.get('toolCall')), 'result': {},
                                       'result_time': None})
-                        waiting[part.get('id')] = calls[-1]
+                        if part.get('id'):
+                            waiting[part['id']] = calls[-1]
                     elif part.get('type') == 'toolResponse' and part.get('id') in waiting:
                         # A result belongs to the last call made with its id, since a model can use an id again.
                         waiting.pop(part.get('id')).update(result=_dict(part.get('toolResult')),

@@ -1,6 +1,7 @@
 """Goose: who wrote a message, compaction summaries, forks, tool calls and typed prompts."""
 
 import base64
+import fnmatch
 import json
 import pathlib
 import sqlite3
@@ -122,6 +123,29 @@ class GooseTest(unittest.TestCase):
                              'status': 'success', 'value': text(answer)}}], {}, f'{answer}b')]
         self.store(messages)
         self.assertEqual([row['Result'] for row in self.run_artifact('gooseToolCalls')], ['one', 'two'])
+
+    def test_a_reply_that_quotes_goose_does_not_make_the_prompt_a_summary(self):
+        self.store([('s', 'user', text('say it'), {'userVisible': True}, 'a'),
+                    ('s', 'assistant', text('The previous message contains a summary'), {'inference': {}}, 'b')])
+        self.assertEqual(self.run_artifact('gooseMessages')[0]['Written By'], 'User')
+
+    def test_a_result_with_no_id_is_not_paired_and_a_bad_time_is_kept(self):
+        self.store([('s', 'assistant', [{'type': 'toolRequest', 'toolCall': {'value': {'name': 'shell'}}}], {}, 'a'),
+                    ('s', 'user', [{'type': 'toolResponse', 'toolResult': {'value': text('x')}}], {}, 'b')])
+        self.assertEqual(self.run_artifact('gooseToolCalls')[0]['Result'], '')
+        self.assertEqual(gooseAgent._utc('2026-02-30 12:00:00'), '2026-02-30 12:00:00')  # pylint: disable=protected-access
+
+    def test_only_gooses_own_folders_are_read(self):
+        patterns = gooseAgent.__artifacts_v2__['goosePromptHistory']['paths']
+        found = [path for path in (
+            'root/home/x/.local/state/goose/history.txt', 'root/home/x/.config/goose/history.txt',
+            'root/Users/x/AppData/Roaming/Block/goose/data/history.txt',
+            'root/Users/x/AppData/Roaming/Block/goose/data/logs/cli/2026-12-22/a.log',
+            'root/home/x/.local/state/goose/logs/cli/2026-12-22/a.log', 'root/home/x/.local/share/goose/projects.json',
+            'root/home/mongoose/.other/history.txt', 'root/home/goose/.other/history.txt', 'root/home/goose/app/projects.json')
+                 if not any(fnmatch.fnmatchcase(path, pattern) for pattern in patterns)]
+        self.assertEqual(found, ['root/home/mongoose/.other/history.txt', 'root/home/goose/.other/history.txt',
+                                 'root/home/goose/app/projects.json'])
 
     def test_an_image_is_shown_and_an_unknown_part_is_kept(self):
         self.store([('s', 'user', [{'type': 'image', 'data': base64.b64encode(PNG).decode(), 'mimeType': 'image/png'},
