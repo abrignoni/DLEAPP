@@ -450,8 +450,7 @@ def goosePromptHistory(context):
         name = os.path.basename(path)
         reader = {'history.txt': _history_rows, 'projects.json': _project_rows}.get(name, _log_rows)
         rows = reader(path)
-        if rows:
-            read.append(path)
-            relative = context.get_relative_path(path)
-            data_list.extend((*row, relative) for row in rows)
+        read.append(path)
+        relative = context.get_relative_path(path)
+        data_list.extend((*row, relative) for row in rows)
     return data_headers, data_list, '\n'.join(read)
