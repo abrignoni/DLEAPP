@@ -131,6 +131,16 @@ class OpenWebuiTest(unittest.TestCase):
         self.assertEqual([(row['Chat ID'], row['Messages'], row['Shared (UTC)']) for row in chats],
                          [('c1', 2, utc(9))])
 
+    def test_message_rows_of_an_old_share_copy_are_not_a_chat(self):
+        body = history(message('q', None, 'ask'))
+        rows = [(f'{chat}-q', chat, 'u1', 'user', None, '"ask"', None, 'null', 'null', START) for chat in ('c1', 's1')]
+        self.store([self.chat(body=body), self.chat('s1', 'shared-c1', body)], rows=rows)
+        self.assertEqual([(row['Message'], row['Found In']) for row in self.messages()], [('ask', 'Chat')])
+
+    def test_current_thread_is_blank_when_the_current_message_is_unknown(self):
+        self.store([self.chat(body=history(message('q', None, 'ask'), current='missing'))])
+        self.assertEqual([row['In Current Thread'] for row in self.messages()], [''])
+
     def test_shared_chat_table_with_its_chat_gone(self):
         db = self.store([])
         db.execute('CREATE TABLE shared_chat (id, chat_id, user_id, title, chat, created_at, updated_at)')
@@ -196,6 +206,22 @@ class OpenWebuiTest(unittest.TestCase):
                          [('p.png', 3, 'Database and uploads folder', 'Title | Not in the database', 'c1 | gone'),
                           ('q.png', None, 'Database only', '', ''),
                           (f'{orphan}_r.png', 4, 'Uploads folder only', '', '')])
+
+    def test_a_backup_beside_the_database_sees_the_same_uploads(self):
+        self.store([])
+        folder = pathlib.Path(self.root, 'data')
+        extra = FILE_ID.replace('1', 'a')
+        for name, ids in (('webui.db', [FILE_ID]), ('webui.db.bak', [FILE_ID, extra])):
+            db = sqlite3.connect(folder / name)
+            db.execute('CREATE TABLE IF NOT EXISTS chat (id, title)')
+            db.execute('CREATE TABLE file (id, user_id, filename, meta, created_at)')
+            db.executemany("INSERT INTO file VALUES (?, 'u1', 'p.png', NULL, 1)", [(key,) for key in ids])
+            db.commit()
+            db.close()
+        for key in (FILE_ID, extra):
+            (folder / 'uploads' / f'{key}_p.png').write_bytes(b'abc')
+        rows, _source = self.run_artifact('openWebuiFiles')
+        self.assertEqual([row['Found In'] for row in rows], ['Database and uploads folder'] * 3)
 
     def test_memories_with_and_without_the_meta_column(self):
         for name, column in (('new', ', meta'), ('old', '')):

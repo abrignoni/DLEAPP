@@ -18,7 +18,7 @@ __artifacts_v2__ = {
                  "beside it. An installation set up to use PostgreSQL or an encrypted database is not read. "
                  "Versions before 0.13.5 keep a chat's messages in the chat's own JSON, and 0.8.0 and later also "
                  "in the chat_message table; from 0.13.5 on only the table holds them "
-                 "(https://github.com/open-webui/open-webui/blob/dd63cdd5ee1124ca10ac73bdea8fae7744dc5be5/backend/open_webui/migrations/versions/5e7a2c9d4b13_move_chat_history_to_chat_message.py#L160-L230). "
+                 "(https://github.com/open-webui/open-webui/blob/dd63cdd5ee1124ca10ac73bdea8fae7744dc5be5/backend/open_webui/migrations/versions/5e7a2c9d4b13_move_chat_history_to_chat_message.py#L166-L254). "
                  "All three layouts are read, one row per message, and the JSON is used where both hold a message. "
                  "Found In says where the message was. Chat: the chat as the app keeps it. Share copy only: "
                  "creating a share link stores a copy of the chat, and the copy held a message the chat no longer "
@@ -27,20 +27,24 @@ __artifacts_v2__ = {
                  "message that the chat's JSON did not; Open WebUI's own upgrade code says deleting a message in "
                  "the web client used to leave such rows "
                  "(https://github.com/open-webui/open-webui/blob/dd63cdd5ee1124ca10ac73bdea8fae7744dc5be5/backend/open_webui/migrations/versions/5e7a2c9d4b13_move_chat_history_to_chat_message.py#L187). "
-                 "The last two were not seen in the test and are covered by unit tests only. In Current Thread is "
-                 "No for a message outside the branch the chat was left on: regenerating a reply, or editing a "
-                 "question and sending it again, keeps the earlier one. It is blank for a share copy's other text "
-                 "and when the chat itself is no longer in the database. Time (UTC) is stored in whole seconds and "
-                 "a reply can be a second earlier than its question, so rows follow the order of the conversation. "
-                 "Saving an edited message in place keeps its time and nothing marks it as edited. Attachments "
-                 "names every item attached, with its kind when it is not a file or an image, and Media shows "
-                 "those found in uploads or embedded in the message. User is the name and email of the user the "
-                 "message is recorded under, also on the model's replies; with login turned off, as in the test, "
-                 "Open WebUI uses one built-in user and User held the same value on all 55 rows. Tool calls, web "
-                 "sources and token counts are not reported. Tested on ubuntu2604_arm64_openwebui_known_20261221, "
-                 "prompts typed into Open WebUI 0.7.2, 0.13.4 and 0.14.3; the rows were compared with a log kept "
-                 "by the model server. A temporary chat, and a chat that was deleted, left no message rows there. "
-                 "Windows, macOS and other versions were not tested.",
+                 "It is also given to a message whose chat is no longer in the chat table. The last two were not "
+                 "seen in the test and are covered by unit tests only. In Current Thread is No for a message "
+                 "outside the branch the chat was left on: regenerating a reply, or editing a question and sending "
+                 "it again, keeps the earlier one. Rows found only in the share copy or the message table also "
+                 "read No. It is blank for a share copy's other text, and when the chat is gone or does not name a "
+                 "current message it holds. In the test every stored time was a whole second, and on 0.14.3 a "
+                 "reply was a second earlier than its question in two chats, so rows follow the order of the "
+                 "conversation. One message edited with Save on 0.14.3 kept its time, and no column here marks it "
+                 "as edited. Attachments names every item attached, with its kind when it is not a file or an "
+                 "image, and Media shows those found in uploads or embedded in the message. User is the name and "
+                 "email of the user recorded on the message, or of the chat's owner when it names none, also on "
+                 "the model's replies; with login turned off, as in the test, Open WebUI uses one built-in user "
+                 "and User held the same value on all 55 rows. Conversation ID is the chat id followed by the "
+                 "database it came from. Tool calls, web sources and token counts are not reported. Tested on "
+                 "ubuntu2604_arm64_openwebui_known_20261221, prompts typed into Open WebUI 0.7.2, 0.13.4 and "
+                 "0.14.3; the model server's log held 17 chat requests, of which 14 match rows by text and within "
+                 "2 seconds. The other 3 belong to a temporary chat and two deleted chats, which left no message "
+                 "rows. Windows, macOS and other versions were not tested.",
         "paths": ("*/webui.db*", "*/uploads/????????-????-????-????-????????????*"),
         "output_types": "standard",
         "artifact_icon": "message-square",
@@ -54,8 +58,8 @@ __artifacts_v2__ = {
     },
     "openWebuiChats": {
         "name": "Open WebUI Chats",
-        "description": "AI chats kept by an Open WebUI server, with who owns each one, when it was created, last "
-                       "read and shared, and whether it was archived.",
+        "description": "AI chats kept by an Open WebUI server, with the owner, the created, updated, last read "
+                       "and share copy times, and whether each was archived.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-12-21",
         "last_update_date": "2026-12-21",
@@ -63,18 +67,20 @@ __artifacts_v2__ = {
         "category": "AI Assistants",
         "platforms": ("Windows", "macOS", "Linux"),
         "notes": "Reads the chat table of webui.db, one row per chat, including chats with no messages. Messages "
-                 "counts those the chat still has, on every branch. Updated (UTC) also changes when a message is "
-                 "deleted. Last Read (UTC) is blank before the version that added it, and the upgrade to that "
-                 "version fills it with the chat's updated time "
+                 "counts the chat's rows in Open WebUI Messages that read Chat or Message table only, on every "
+                 "branch. Updated (UTC) also changes when a message is deleted. Last Read (UTC) is blank before "
+                 "the version that added it, and the upgrade to that version fills it with the chat's updated time "
                  "(https://github.com/open-webui/open-webui/blob/dd63cdd5ee1124ca10ac73bdea8fae7744dc5be5/backend/open_webui/migrations/versions/b7c8d9e0f1a2_add_last_read_at_to_chat.py#L27), "
-                 "so a value equal to Updated (UTC) does not by itself show that the chat was opened. Shared (UTC) "
-                 "is when the copy behind the chat's share link was last written. Version 0.7.2 stores that copy "
-                 "as a second row in the chat table "
+                 "so a value equal to Updated (UTC) does not by itself show that the chat was opened. Creating a "
+                 "chat and Mark all as read also set it, and it is blank for a chat marked unread. Shared (UTC) is "
+                 "when the copy behind the chat's share link was last written. Version 0.7.2 stores that copy as a "
+                 "second row in the chat table "
                  "(https://github.com/open-webui/open-webui/blob/2b26355002064228e9b671339f8f3fb9d1fafa73/backend/open_webui/models/chats.py#L507-L520), "
                  "which is not listed as a chat; 0.13.4 and 0.14.3 have a shared_chat table for it. The date does "
                  "not show that anyone opened the link. User is the owner's name and email; with login turned off, "
-                 "as in the test, Open WebUI uses one built-in user and User held the same value on all 13 rows. A "
-                 "deleted chat had no row in the test; Open WebUI Files can still name its id.",
+                 "as in the test on ubuntu2604_arm64_openwebui_known_20261221, Open WebUI uses one built-in user "
+                 "and User held the same value on all 13 rows. A deleted chat had no row in the test; Open WebUI "
+                 "Files can still name its id.",
         "paths": ("*/webui.db*",),
         "output_types": "standard",
         "artifact_icon": "list",
@@ -92,17 +98,20 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "AI Assistants",
         "platforms": ("Windows", "macOS", "Linux"),
-        "notes": "Reads the file table of webui.db and the uploads folder beside it, one row per file. In the "
-                 "test, deleting a chat left its picture, the picture's file record and the record of the chat it "
-                 "was attached to, so a file can be the only trace of a deleted chat. Chat Titles and Chat IDs "
-                 "come from the chat_file table; Chat Titles reads Not in the database when the chat with that id "
-                 "is gone, and both are blank for a file never attached to a chat. Found In is Uploads folder only "
-                 "when no file record names the file; File Name is then the name on disk and the other details are "
-                 "blank. Found In held one value on all 8 rows of the test, Database and uploads folder, and User "
-                 "held the same value on all 8 rows, the built-in user of a server with login turned off. A file "
-                 "kept in cloud storage would be Database only. Added (UTC) is when the file record was created. "
-                 "Open WebUI also saves files itself, such as generated images, so a row does not by itself show "
-                 "that the user uploaded it. The text Open WebUI extracts from documents is not reported.",
+        "notes": "Reads the file table of webui.db and the uploads folder beside it, one row per file. In the test "
+                 "on ubuntu2604_arm64_openwebui_known_20261221, deleting a chat on 0.14.3 left its picture, the "
+                 "picture's file record and the record of the chat it was attached to, so a file can be the only "
+                 "trace of a deleted chat. Chat Titles and Chat IDs come from the chat_file table; Chat Titles "
+                 "reads Not in the database when the chat with that id is gone, and both are blank when no "
+                 "chat_file row names the file. Found In is Uploads folder only when no file record names the "
+                 "file; File Name and Size (Bytes) are then those of the file on disk, and Added (UTC), User and "
+                 "the chat columns are blank. Found In held one value on all 8 rows of the test, Database and "
+                 "uploads folder, and User held the same value on all 8 rows, the built-in user of a server with "
+                 "login turned off. Database only means the uploads folder held no file with that id. The folder-only and database-only values "
+                 "were not seen in the test and are covered by unit tests only. Added (UTC) is when the file "
+                 "record was created. Open WebUI also saves files itself, such as generated images, so a row does "
+                 "not by itself show that the user uploaded it. The text Open WebUI extracts from documents is not "
+                 "reported.",
         "paths": ("*/webui.db*", "*/uploads/????????-????-????-????-????????????*"),
         "output_types": "standard",
         "artifact_icon": "file-text",
@@ -112,19 +121,24 @@ __artifacts_v2__ = {
     },
     "openWebuiMemories": {
         "name": "Open WebUI Memories",
-        "description": "Facts about a user that an Open WebUI server keeps to give to the AI model.",
+        "description": "Memories an Open WebUI server keeps for a user and can give to the AI model.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-12-21",
         "last_update_date": "2026-12-21",
         "requirements": "none",
         "category": "AI Assistants",
         "platforms": ("Windows", "macOS", "Linux"),
-        "notes": "Reads the memory table of webui.db, one row per memory. A memory is added in Settings or saved "
-                 "by the model during a chat. Created By is the stored value: manual for one added in Settings, "
-                 "which is the only kind in the test, and tool or another source for one saved another way "
-                 "(https://github.com/open-webui/open-webui/blob/dd63cdd5ee1124ca10ac73bdea8fae7744dc5be5/backend/open_webui/routers/memories.py#L235-L292); "
-                 "it is blank in versions that do not record it. The one memory of the test was stored although "
-                 "the app showed an error when it was added.",
+        "notes": "Reads the memory table of webui.db, one row per memory. Created By is the stored created_by "
+                 "value. Open WebUI writes manual when a memory is added or edited in Settings "
+                 "(https://github.com/open-webui/open-webui/blob/dd63cdd5ee1124ca10ac73bdea8fae7744dc5be5/backend/open_webui/routers/memories.py#L235 "
+                 "and "
+                 "https://github.com/open-webui/open-webui/blob/dd63cdd5ee1124ca10ac73bdea8fae7744dc5be5/backend/open_webui/routers/memories.py#L640) "
+                 "and tool or background_review when the model adds, replaces or moves one "
+                 "(https://github.com/open-webui/open-webui/blob/dd63cdd5ee1124ca10ac73bdea8fae7744dc5be5/backend/open_webui/routers/memories.py#L280-L292). "
+                 "An edit overwrites it, so it names the last writer and not always the creator. It is blank in "
+                 "versions that do not record it. The one memory of the test on "
+                 "ubuntu2604_arm64_openwebui_known_20261221 was added in Settings and holds manual; it was stored "
+                 "although the app showed an error when it was added.",
         "paths": ("*/webui.db*",),
         "output_types": "standard",
         "artifact_icon": "bookmark",
@@ -222,7 +236,8 @@ def _table_messages(path):
     for row in _records(path, 'chat_message', 'id, chat_id, user_id, role, parent_id, content, model_id, files, error, '
                                               'created_at, data', 'created_at, rowid'):
         message = {'role': row['role'], 'parentId': row['parent_id'], 'content': _json(row['content']),
-                   'user_id': row['user_id'], 'model': row['model_id'], 'files': _json(row['files']), 'error': _json(row['error']),
+                   'user_id': row['user_id'], 'model': row['model_id'], 'files': _json(row['files']),
+                   'error': _json(row['error']),
                    'timestamp': row['created_at'], **_dict(_json(row['data']))}
         chats.setdefault(row['chat_id'], {})[row['id'].removeprefix(f"{row['chat_id']}-")] = message
     return chats
@@ -260,6 +275,8 @@ def _chats(path):
         stored = _dict(_json(row['chat']))
         messages = _json_messages(stored)
         if str(row['user_id']).startswith(_SHARE_OWNER):
+            # The copy's own rows in chat_message repeat its JSON. Open WebUI's upgrade code deletes them.
+            table.pop(row['id'], None)
             copies.append((row['user_id'].removeprefix(_SHARE_OWNER), row, messages))
             continue
         rows = table.pop(row['id'], {})
@@ -278,7 +295,8 @@ def _chats(path):
         chats[chat_id] = {'record': None, 'title': None, 'user_id': None, 'thread': None, 'shared': None,
                           'messages': {key: (message, _TABLE_ONLY) for key, message in rows.items()}}
     copies += [(row['chat_id'], row, _json_messages(_dict(_json(row['chat']))))
-               for row in _records(path, 'shared_chat', 'id, chat_id, user_id, title, updated_at, chat')]
+               for row in _records(path, 'shared_chat', 'id, chat_id, user_id, title, updated_at, chat',
+                                   'updated_at, rowid')]
     for chat_id, row, messages in copies:
         chat = chats.setdefault(chat_id, {'record': None, 'title': row['title'], 'user_id': None, 'thread': None,
                                           'messages': {}})
@@ -349,7 +367,7 @@ def openWebuiMessages(context):
                 media, names = _attachments(message, path, uploads)
                 user_id = _dict(message.get('user')).get('id') or message.get('user_id') or chat['user_id']
                 in_thread = 'Yes' if key in (chat['thread'] or ()) else 'No'
-                if chat['thread'] is None or found == _SHARE_DIFFERS:
+                if not chat['thread'] or found == _SHARE_DIFFERS:
                     in_thread = ''
                 data_list.append((_time(message.get('timestamp')), message.get('role') or '', chat['title'] or '',
                                   _text(message.get('content')), media, names, _error(message.get('error')),
@@ -384,7 +402,7 @@ def openWebuiFiles(context):
     data_headers = (('Added (UTC)', 'datetime'), 'File Name', ('File', 'media'), 'Size (Bytes)', 'Found In', 'User',
                     'Chat Titles', 'Chat IDs', 'Source File')
     data_list, read = [], []
-    uploads = _uploads(context)
+    uploads, recorded = _uploads(context), {}
     for path in _databases(context):
         read.append(path)
         relative, folder = context.get_relative_path(path), os.path.dirname(path)
@@ -394,7 +412,8 @@ def openWebuiFiles(context):
         for row in _records(path, 'chat_file', 'file_id, chat_id'):
             links.setdefault(row['file_id'], {})[row['chat_id']] = titles.get(row['chat_id'], 'Not in the database')
         for row in _records(path, 'file', 'id, user_id, filename, meta, created_at', 'created_at, rowid'):
-            held = uploads.pop((folder, row['id']), None)
+            held = uploads.get((folder, row['id']))
+            recorded.setdefault(folder, set()).add(row['id'])
             chats = links.get(row['id'], {})
             data_list.append((_time(row['created_at']), row['filename'],
                               check_in_media(held, row['filename']) if held else None,
@@ -402,10 +421,12 @@ def openWebuiFiles(context):
                               'Database and uploads folder' if held else 'Database only',
                               users.get(row['user_id'], row['user_id']), ' | '.join(chats.values()), ' | '.join(chats),
                               relative))
-        for held in sorted(upload for (place, _file_id), upload in uploads.items() if place == folder):
+        recorded.setdefault(folder, set())
+    for (folder, file_id), held in sorted(uploads.items()):
+        if file_id not in recorded.get(folder, {file_id}):
             name = os.path.basename(held)
             data_list.append(('', name, check_in_media(held, name), os.path.getsize(held), 'Uploads folder only', '',
-                              '', '', relative))
+                              '', '', context.get_relative_path(held)))
     return data_headers, data_list, '\n'.join(read)
 
 
