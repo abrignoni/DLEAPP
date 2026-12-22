@@ -92,7 +92,7 @@ class GooseTest(unittest.TestCase):
         call = [{'type': 'toolRequest', 'id': '1', 'toolCall': {'status': 'success', 'value': {
             'name': 'shell', 'arguments': {'command': 'ls'}}}}]
         result = [{'type': 'toolResponse', 'id': '1', 'toolResult': {'status': 'success', 'value': {
-            'content': text('files') + text('files')}}}]
+            'content': [{**text('files')[0], 'annotations': {'audience': [who]}} for who in ('assistant', 'user')]}}}]
         self.store([('s', 'assistant', call, {}, 'a'), ('s', 'user', result, {}, 'b'),
                     ('fork', 'assistant', call, {}, 'a'), ('fork', 'user', result, {}, 'b'),
                     ('fork', 'user', text('new'), {}, 'c')])
@@ -127,7 +127,7 @@ class GooseTest(unittest.TestCase):
     def test_a_reply_that_quotes_goose_does_not_make_the_prompt_a_summary(self):
         self.store([('s', 'user', text('say it'), {'userVisible': True}, 'a'),
                     ('s', 'assistant', text('The previous message contains a summary'), {'inference': {}}, 'b')])
-        self.assertEqual(self.run_artifact('gooseMessages')[0]['Written By'], 'User')
+        self.assertEqual([row['Written By'] for row in self.run_artifact('gooseMessages')], ['User', 'Model'])
 
     def test_a_result_with_no_id_is_not_paired_and_a_bad_time_is_kept(self):
         self.store([('s', 'assistant', [{'type': 'toolRequest', 'toolCall': {'value': {'name': 'shell'}}}], {}, 'a'),
@@ -146,6 +146,15 @@ class GooseTest(unittest.TestCase):
                  if not any(fnmatch.fnmatchcase(path, pattern) for pattern in patterns)]
         self.assertEqual(found, ['root/home/mongoose/.other/history.txt', 'root/home/goose/.other/history.txt',
                                  'root/home/goose/app/projects.json'])
+
+    def test_only_the_copy_for_the_other_audience_is_left_out(self):
+        def result(*parts):
+            return gooseAgent._result_text({'value': [  # pylint: disable=protected-access
+                {'type': 'text', 'text': words, **({'annotations': {'audience': [who]}} if who else {})}
+                for words, who in parts]})
+        self.assertEqual(result(('start', ''), ('retry', ''), ('retry', '')), 'start\nretry\nretry')
+        both = [('start', 'user'), ('retry', 'user'), ('retry', 'user')]
+        self.assertEqual(result(*both, *((words, 'assistant') for words, _ in both)), 'start\nretry\nretry')
 
     def test_an_image_is_shown_and_an_unknown_part_is_kept(self):
         self.store([('s', 'user', [{'type': 'image', 'data': base64.b64encode(PNG).decode(), 'mimeType': 'image/png'},

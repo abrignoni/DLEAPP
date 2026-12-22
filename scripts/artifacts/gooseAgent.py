@@ -217,19 +217,25 @@ def _databases(context):
 
 
 def _result_text(result):
-    """The text a tool returned. Goose can hold the same text twice, once for the user and once for the model."""
+    """The text a tool returned. Goose can hold it twice, marked for the user and for the model."""
     result = _dict(result)
     value = result.get('value')
     parts = value.get('content') if isinstance(value, dict) else value
     if not isinstance(parts, list):
         shown = result.get('error') or value
         return shown if isinstance(shown, str) else json.dumps(shown, ensure_ascii=False) if shown else ''
-    texts = []
+    texts, held = [], {}
     for part in parts:
         text = _dict(part).get('text')
         text = text if isinstance(text, str) else _described(part)
-        if text not in texts:
-            texts.append(text)
+        audience = str(_dict(_dict(part).get('annotations')).get('audience') or '')
+        if audience:
+            # Only a repeat marked for someone else is the second copy. A tool can return the same text again.
+            held.setdefault(text, {}).setdefault(audience, 0)
+            held[text][audience] += 1
+            if any(held[text][audience] <= count for other, count in held[text].items() if other != audience):
+                continue
+        texts.append(text)
     return '\n'.join(texts)
 
 
@@ -284,7 +290,7 @@ def _writer(message, following):
             return 'Model (compaction summary)'
         return 'Goose' if note.get('userVisible') is False else 'User'
     if role == 'assistant':
-        if message['is_notice'] or (not note.get('inference') and (text.startswith(_GOOSE_WRITES) or message['errors'])):
+        if message['is_notice'] or (note.get('inference') is None and (text.startswith(_GOOSE_WRITES) or message['errors'])):
             return 'Goose'
         return 'Model'
     return role or ''
