@@ -134,9 +134,6 @@ To run on **Linux**, you will also need to install `tkinter` separately like so:
 
 `sudo apt-get install python3-tk`
 
-To install dependencies offline Troy Schnack has a neat process here:
-https://twitter.com/TroySchnack/status/1266085323651444736?s=19
-
 To read Apple Unified Logs (the tracev3 data in a Mac extraction) when running from
 source, DLEAPP needs Mandiant's `unifiedlog_iterator`.
 `python admin/scripts/fetch_unifiedlog_iterator.py` downloads the pinned release for your
