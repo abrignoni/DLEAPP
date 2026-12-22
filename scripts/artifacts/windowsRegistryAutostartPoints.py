@@ -8,14 +8,14 @@ __artifacts_v2__ = {
         "name": "Registry Autostart Points",
         "description": "Registry values that name programs or DLLs Windows loads at boot or logon, beyond the Run "
                        "keys: Winlogon Userinit and Shell, Winlogon Notify DLLs, AppInit_DLLs, Active Setup StubPath, Netsh helper DLLs, "
-                       "BootExecute, the LSA package lists, print monitors and time providers.",
+                       "BootExecute, the LSA package lists, print monitors, time providers and the per-user logon script.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-10-10",
-        "last_update_date": "2026-10-30",
+        "last_update_date": "2026-12-22",
         "requirements": "none (vendored regfprobe)",
         "category": "Windows - Persistence",
         "platforms": ("Windows",),
-        "notes": "One row for each value read at nine kinds of registry location where Windows is told what "
+        "notes": "One row for each value read at ten kinds of registry location where Windows is told what "
                  "to load at boot or logon, with the last-written time of the key holding it. A default "
                  "installation has values in most of them, so a row is an entry to compare with what the "
                  "system should hold and is not by itself a finding; the Run keys are a separate artifact. "
@@ -57,7 +57,9 @@ __artifacts_v2__ = {
                  "values of each subkey of Services\\W32Time\\TimeProviders, DLLs the time service loads when "
                  "listed and enabled (T1547.003, https://attack.mitre.org/techniques/T1547/003/). From each "
                  "NTUSER.DAT: the Userinit and Shell values of Software\\Microsoft\\Windows "
-                 "NT\\CurrentVersion\\Winlogon, the per-user key T1547.004 names. Value names are matched "
+                 "NT\\CurrentVersion\\Winlogon, the per-user key T1547.004 names, and (9) Logon Script, the "
+                 "UserInitMprLogonScript value of Environment, which holds the path of a script Windows runs when "
+                 "that user logs on (T1037.001, https://attack.mitre.org/techniques/T1037/001/). Value names are matched "
                  "without case. Key Last Written (UTC) is the last-written time of the key that holds the "
                  "value, the subkey for Winlogon Notify, Active Setup, Print Monitors and Time Providers; it changes when any "
                  "value of that key is written, so it is not established as the time the reported value was "
@@ -73,7 +75,7 @@ __artifacts_v2__ = {
                  "ControlSet002 with Current 1, so only ControlSet001 is read there. Five of the tested images hold default values only. On pc_mus_001_win11 "
                  "(72 rows), af_case2_win10 (69), lonewolf_win10 (71), szechuan_win10 (69) and "
                  "windows11_arm_known_20261001 (72) every row has Scope Machine and an empty User, because no "
-                 "NTUSER.DAT in them holds a Winlogon Userinit or Shell value. On all five, Winlogon Shell is "
+                 "NTUSER.DAT in them holds a Winlogon Userinit or Shell value or a logon script. On all five, Winlogon Shell is "
                  "explorer.exe and Userinit names userinit.exe in system32 followed by a comma, the "
                  "WOW6432Node Winlogon key holds Shell and no Userinit, AppInit_DLLs is empty with "
                  "LoadAppInit_DLLs 0 in both keys and no RequireSignedAppInit_DLLs value, BootExecute is "
@@ -89,9 +91,16 @@ __artifacts_v2__ = {
                  "Helper DLLs row, and Time Providers DllName and Enabled rows for a made-up provider, each "
                  "with a Key Last Written (UTC) in the second the script recorded adding it. An OSConfig row, "
                  "a RequireSignedAppInit_DLLs row, binary data and a current control set other than "
-                 "ControlSet001 were tested with constructed input only. Whether Windows loads what a value "
-                 "names was not tested: the presence of a row does not establish that the program or DLL ran, "
-                 "and other autostart locations exist that this artifact does not read. The hives are read with the vendored regfprobe (scripts/vendor/regfprobe.py). A dirty hive is read after the entries of its .LOG1 "
+                 "ControlSet001 were tested with constructed input only. "
+                 "windows11_arm_logon_extpolicy_known_20261222 is known data made on a Windows 11 build 26300 "
+                 "ARM64 virtual machine on 22 December 2026 (UTC): a made-up UserInitMprLogonScript value was "
+                 "set, the machine was restarted, and the script it names ran at the next logon. Its Logon "
+                 "Script row has the user in User and a Key Last Written (UTC) in the second the script that "
+                 "made the data recorded setting it. Whether Windows loads what a value names was not tested "
+                 "for the other kinds. For every kind, the presence of a row does not establish that the "
+                 "program, DLL or script ran. Other autostart locations exist that this artifact does not "
+                 "read. "
+                 "The hives are read with the vendored regfprobe (scripts/vendor/regfprobe.py). A dirty hive is read after the entries of its .LOG1 "
                  "and .LOG2 transaction logs that continue its sequence are applied; the run log names each "
                  "hive replayed and each dirty hive read as it is, with the reason.",
         "paths": ('*/Windows/System32/config/SOFTWARE',
@@ -110,6 +119,7 @@ __artifacts_v2__ = {
             "windows11_arm_4688_known": "Windows 11 build 26200 | 0 rows (no member matches the declared paths)",
             "windows11_arm_known_20261001": "Windows 11 build 26200 | 72 rows",
             "windows11_arm_known_20261010": "Windows 11 build 26200 | 77 rows",
+            "windows11_arm_logon_extpolicy_known_20261222": "Windows 11 build 26300 | 60 rows (the image holds no SYSTEM hive)",
             "windows11_arm_parallels": "Windows 11 build 26200 | 0 rows (no member matches the declared paths)",
             "cfreds_hacking_case_winxp": "Windows XP build 2600 | 45 rows",
         },
@@ -153,6 +163,7 @@ _SYSTEM_POINTS = (
 )
 _NTUSER_POINTS = (
     ('Winlogon', 'Software\\' + _WINLOGON, ('userinit', 'shell'), False),
+    ('Logon Script', 'Environment', ('userinitmprlogonscript',), False),
 )
 
 
