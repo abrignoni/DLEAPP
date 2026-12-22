@@ -19,8 +19,8 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 
 | Used by | Name | Signature | First docstring line |
 | ---: | --- | --- | --- |
-| 447 | `artifact_processor` | `artifact_processor(func)` | (no docstring) |
-| 372 | `logfunc` | `logfunc(message='')` | (no docstring) |
+| 448 | `artifact_processor` | `artifact_processor(func)` | (no docstring) |
+| 373 | `logfunc` | `logfunc(message='')` | (no docstring) |
 | 44 | `open_sqlite_db_readonly` | `open_sqlite_db_readonly(path)` | Opens a sqlite db in read-only mode, so original db (and -wal/journal are intact) |
 | 38 | `get_sqlite_db_records` | `get_sqlite_db_records(path, query, attach_query=None)` | Run a query and return all its rows as a list, [] when it fails. |
 | 31 | `does_table_exist_in_db` | `does_table_exist_in_db(path, table_name)` | Checks if a table with specified name exists in an sqlite db |
@@ -181,8 +181,8 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 
 | Used by | Name | Signature | First docstring line |
 | ---: | --- | --- | --- |
-| 14 | `seeker_of` | `seeker_of(context)` | The seeker the run uses, or None where the context has none. |
-| 12 | `recorded_time` | `recorded_time(seeker, path, link)` | The modified time the seeker recorded for a path it returned, for a link in an input folder the link's own, |
+| 15 | `seeker_of` | `seeker_of(context)` | The seeker the run uses, or None where the context has none. |
+| 13 | `recorded_time` | `recorded_time(seeker, path, link)` | The modified time the seeker recorded for a path it returned, for a link in an input folder the link's own, |
 | 8 | `recorded_link` | `recorded_link(seeker, path)` | The target of a symbolic link, as the input folder holds it or the tar or zip holding it recorded it, for a |
 | 2 | `in_folder` | `in_folder(seeker, path)` | The path in the input folder that a path the folder seeker returned stands for. The seeker returns a path, |
 
