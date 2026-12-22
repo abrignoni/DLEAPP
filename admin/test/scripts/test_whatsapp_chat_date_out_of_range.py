@@ -42,7 +42,7 @@ class ChatDateOutOfRange(unittest.TestCase):
             process = getattr(whatsappContacts.whatsappChatSessions, '__wrapped__')
             headers, rows, _source = process(_Context(store))
         names = [header[0] if isinstance(header, tuple) else header for header in headers]
-        date, raw = names.index('Last Message Date'), names.index('Unread Date Value')
+        date, raw = names.index('Last Message Date'), names.index('Out of Range Date Value')
         self.assertEqual([len(row) for row in rows], [len(headers)] * 3)
         self.assertEqual([(row[date], row[raw]) for row in rows],
                          [(datetime(2023, 3, 8, 20, 26, 40, tzinfo=timezone.utc), ''),
