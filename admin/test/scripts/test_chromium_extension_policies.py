@@ -94,7 +94,7 @@ class PolicyRows(unittest.TestCase):
              f'\\{SETTINGS}\\{ONE}')])
 
     def test_entries_for_several_ids_or_for_an_update_address(self):
-        entries = {f'{ONE},{TWO},': {'installation_mode': 'blocked'},
+        entries = {f'{ONE}, {TWO}, ,': {'installation_mode': 'blocked'},
                    'update_url:https://example.invalid/u.xml': {'installation_mode': 'allowed'}}
         wanted = [(ONE, 'blocked', '', ''), (TWO, 'blocked', '', ''), ('', 'allowed', 'https://example.invalid/u.xml', '')]
         for key in (_Key(values={SETTINGS: json.dumps(entries)}),

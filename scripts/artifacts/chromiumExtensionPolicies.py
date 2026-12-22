@@ -145,7 +145,7 @@ def _list_row(policy, item):
 def _settings_rows(name, settings):
     """The same for one ExtensionSettings entry: a row for each extension id its name lists. An entry can instead be
     for the extensions of one update address, and then has the address and no id."""
-    ids, address = [item for item in name.split(',') if item] or [name], ''
+    ids, address = [item.strip() for item in name.split(',') if item.strip()] or [name], ''
     if name.startswith(_FOR_ADDRESS):
         ids, address = [''], name[len(_FOR_ADDRESS):]
     if not isinstance(settings, dict):
