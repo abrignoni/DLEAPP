@@ -159,6 +159,20 @@ class ContinueTest(unittest.TestCase):
                                      'completion': '<assistant>\n\n\n'})
         self.assertEqual(self.run_artifact('continueChatLog')[0]["Model's Reply"], '')
 
+    def test_a_session_file_that_cannot_be_read_is_still_found(self):
+        self.write('a/.continue/sessions/cut.json', '{"sessionId": "cut", "hist')
+        self.log('chatInteraction', {'sessionId': 'cut', 'timestamp': '2023-11-14T22:13:20Z', 'prompt': '', 'completion': ''})
+        self.assertEqual(self.run_artifact('continueChatLog')[0]['Session File Found'], 'Yes')
+        row = self.run_artifact('continueSessions')[0]
+        self.assertEqual((row['Found In'], row['Session ID']),
+                         ('Session file only (file could not be read)', 'cut in a/.continue'))
+
+    def test_a_store_kept_inside_another_is_its_own(self):
+        self.session([message('user', 'outer')])
+        self.session([message('user', 'inner')], home='a/.continue/old')
+        self.assertEqual({row['Message']: row['Session ID'] for row in self.run_artifact('continueMessages')},
+                         {'outer': 's in a/.continue', 'inner': 's in a/.continue/old/.continue'})
+
     def test_damaged_records(self):
         self.session([None, message('user', [{'type': 'imageUrl', 'imageUrl': {'url': 'data:image/png,x'}}])])
         rows = self.run_artifact('continueMessages')

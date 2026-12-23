@@ -80,7 +80,8 @@ __artifacts_v2__ = {
         "category": "AI Assistants",
         "platforms": ("Windows", "macOS", "Linux"),
         "notes": "One row per session named in sessions.json or stored in its own file in .continue/sessions; Found In "
-                 "says which. Created (UTC) is from sessions.json and is the time the session was first saved there "
+                 "says which, and whether the session's file could not be read. Created (UTC) is from sessions.json "
+                 "and is the time the session was first saved there "
                  "(https://github.com/continuedev/continue/blob/5522c6f44ca0ac3528b37244818fbfa39b5af470/core/util/history.ts#L171), "
                  "which in the test was after the first reply. Model Messages (Index) is the count in sessions.json, "
                  "which counts the model's messages only "
@@ -146,7 +147,7 @@ from datetime import datetime, timedelta, timezone
 from scripts.ilapfuncs import artifact_processor, check_in_embedded_media, logfunc
 
 _EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
-_STORE = re.compile(r'(?:.*?/)??\.continue(?=/)')
+_STORE = re.compile(r'(?:.*/)?\.continue(?=/(?:sessions|dev_data)/)')
 # Continue writes each message of a request as its role in angle brackets, the text and an empty line.
 _BLOCK = re.compile(r'(?:\A|\n\n)<(system|user|assistant|tool|thinking)>\n')
 _WRITERS = {'user': 'User', 'assistant': 'Model', 'thinking': 'Model', 'tool': 'Tool', 'system': 'Continue'}
@@ -211,11 +212,12 @@ def _sessions(context):
         read.append(path)
         is_index = os.path.basename(path) == 'sessions.json'
         for found in _list(content) if is_index else [content]:
-            session_id = _dict(found).get('sessionId')
+            # A session's file is named after its id, so one that cannot be read is still a session that was stored.
+            session_id = _dict(found).get('sessionId') or ('' if is_index else os.path.basename(path)[:-len('.json')])
             if session_id:
                 session = sessions.setdefault((_store(context, path), str(session_id)),
                                               {'index': {}, 'file': {}, 'path': ''})
-                session['index' if is_index else 'file'] = found
+                session['index' if is_index else 'file'] = _dict(found)
                 session['path'] = session['path'] if is_index else path
     return sessions, read
 
@@ -284,7 +286,8 @@ def continueSessions(context):
     sessions, read = _sessions(context)
     for key, session in sessions.items():
         index, own = session['index'], session['file']
-        found = 'Index and session file' if index and own else 'Index only' if index else 'Session file only'
+        found = 'Index and session file' if index and session['path'] else 'Index only' if index else 'Session file only'
+        found += ' (file could not be read)' if session['path'] and not own else ''
         data_list.append((_ms(index.get('dateCreated')), _title(session),
                           _shown(own.get('workspaceDirectory') or index.get('workspaceDirectory')),
                           _shown(own.get('mode')), _shown(own.get('chatModelTitle')),
@@ -368,12 +371,12 @@ def continueChatLog(context):
     for path in logs:
         for record in _log(path, 'chatInteraction.jsonl'):
             key = (_store(context, path), _shown(record.get('sessionId')))
-            session = sessions.get(key, {'index': {}, 'file': {}})
+            session = sessions.get(key, {'index': {}, 'file': {}, 'path': ''})
             role, sent = (_blocks(record.get('prompt')) or [('', _shown(record.get('prompt')))])[-1]
             # The reply is logged in the pieces it arrived in, each with its own role line.
             pieces = _blocks(record.get('completion'))
             reply = ''.join(text for _, text in pieces) if pieces else _shown(record.get('completion'))
             data_list.append((_iso(record.get('timestamp')), _title(session), sent, _WRITERS.get(role, ''),
                               reply.strip('\n'), _shown(record.get('modelName')), _shown(record.get('modelProvider')),
-                              'Yes' if session['file'] else 'No', _where(key)))
+                              'Yes' if session['path'] else 'No', _where(key)))
     return data_headers, data_list, '\n'.join(logs + read)
