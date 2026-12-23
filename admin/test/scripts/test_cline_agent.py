@@ -196,7 +196,36 @@ class ClineTest(unittest.TestCase):
         self.assertEqual([(row['Written By'], row['Message'], row['Session Still Stored']) for row in rows],
                          [('User', 'removed', 'No'), ('Model', 'answer', 'No'), ('Model (parent agent)', 'task', 'No')])
         self.assertEqual(rows[0]['Time (UTC)'].timestamp(), 5.001)
-        self.assertTrue(self.read.endswith('hub-events-x.db'))
+        self.assertEqual([pathlib.Path(path).name for path in self.read.split('\n')],
+                         ['hub-events-x.db', 'agent_1.messages.json', 's.messages.json'])
+
+    def test_hub_log_blanks_the_times_of_copied_messages(self):
+        self.hub([('gone', {'result': {'messages': [
+            {'id': 'g1', 'role': 'user', 'content': text('<task>\nold\n</task>'), 'ts': 9000},
+            {'id': 'g2', 'role': 'user', 'content': text(WARNING), 'ts': 9000},
+            {'id': 'g3', 'role': 'user', 'content': prompt('new'), 'ts': 9000}]}})])
+        rows = self.run_artifact('clineHubLogMessages')
+        self.assertEqual([(row['Written By'], row['Time (UTC)'] == '') for row in rows],
+                         [('User or Cline', True), ('Cline', True), ('User', False)])
+
+    def test_a_reply_that_quotes_the_prompt_tag_is_kept_as_stored(self):
+        quoted = 'Cline writes <user_input mode="act">x</user_input>'
+        self.session([('assistant', text(quoted), {})])
+        row = self.run_artifact('clineMessages')[0]
+        self.assertEqual((row['Message'], row['Mode'], row['Written By']), (quoted, '', 'Model'))
+
+    def test_a_task_and_its_session_in_one_store_have_their_own_ids(self):
+        self.session([('user', prompt('new'), {})], session_id='1797995210642')
+        self.write('a/.cline/data/tasks/1797995210642/ui_messages.json', [
+            {'ts': 1, 'say': 'task', 'text': '', 'images': ['data:image/png,no']}])
+        self.assertEqual([(row['Session ID'], row['Message']) for row in self.run_artifact('clineMessages')], [
+            ('1797995210642 in a/.cline/data', 'new'),
+            ('1797995210642 in a/.cline/data/tasks', '[image that could not be decoded]')])
+
+    def test_calls_without_an_id_are_not_joined(self):
+        self.session([('assistant', [{'type': 'tool_use', 'name': 'run', 'input': {}}], {}),
+                      ('user', [{'type': 'tool_result', 'content': 'other'}], {})])
+        self.assertEqual([row['Result'] for row in self.run_artifact('clineToolCalls')], [''])
 
     def test_prompt_history(self):
         self.write('a/.cline/data/cache/user_input_history.jsonl', '{"prompt":"typed","ts":1797995478852}\nbroken\n')

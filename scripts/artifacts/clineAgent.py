@@ -152,10 +152,11 @@ __artifacts_v2__ = {
         "notes": "Reads the hub-events database, an event log of the background service that the command line tool "
                  "used in the test. Messages that the session files also hold are left out; the log of the run gives "
                  "their number. In the test the rows were the prompt and the reply of a session removed with the "
-                 "history delete command, with their times. Session Still Stored is No when neither sessions.db nor "
-                 "the session files name the session. No does not by itself show that a person deleted it. When the "
-                 "service cleans the log it removes, by default, events older than 7 days, and the oldest when there "
-                 "are more than 200,000 or 64 MiB "
+                 "history delete command, with their times. Messages copied from an older task have a blank time here "
+                 "too; no row was one in the test. Session Still Stored is No when neither sessions.db nor the session "
+                 "files name the session. No does not by itself show that a person deleted it. When the service cleans "
+                 "the log it removes, by default, events older than 7 days, and the oldest when there are more than "
+                 "200,000 or 64 MiB "
                  "(https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/sdk/packages/core/src/hub/server/hub-event-log.ts#L21-L23). "
                  "Sessions of the VS Code extension and prompts given on the command line were not in this log in the "
                  "test. Tools Called had no value on any row. Written By is explained in Cline Messages. Session ID is "
@@ -332,7 +333,8 @@ def _message(raw, is_lead):
     for part in content:
         part, part_type = _dict(part), _dict(part).get('type')
         if part_type == 'text':
-            text, mode = _unwrapped(str(part.get('text') or ''))
+            text = str(part.get('text') or '')
+            text, mode = _unwrapped(text) if raw.get('role') == 'user' else (text, '')
             prompted, message['mode'] = prompted or bool(mode), message['mode'] or mode
             texts.append(text)
         elif part_type == 'image':
@@ -370,10 +372,11 @@ def _message(raw, is_lead):
     return message
 
 
-def _session_messages(stored):
-    messages = [_message(raw, stored.get('agent', 'lead') == 'lead') for raw in _list(stored.get('messages'))
-                if isinstance(raw, dict)]
-    warnings = [number for number, message in enumerate(messages) if message['text'].startswith(_COPIED) and not message['mode']]
+def _messages(stored, is_lead):
+    """One session's messages, in order, with those copied from an older task marked."""
+    messages = [_message(raw, is_lead) for raw in stored if isinstance(raw, dict)]
+    warnings = [number for number, message in enumerate(messages)
+                if message['writer'] == 'Cline' and message['text'].startswith(_COPIED)]
     stamped = messages[warnings[0]]['time'] if warnings else ''
     for number, message in enumerate(messages[:warnings[0] + 1] if warnings else []):
         # Cline gives everything it copies from an older task one time, which the warning after it has too.
@@ -414,10 +417,11 @@ def _task_messages(stored):
             continue
         elif kind == 'reasoning' and text:
             message['text'] = '[thinking not shown]'
+        notes = []
         for image in _list(record.get('images')):
-            _image(str(image).partition(';base64,')[2], [], message['images'])
-        files = [f'[file: {name}]' for name in _list(record.get('files'))]
-        message['text'] = '\n'.join(filter(None, [message['text'], *files]))
+            _image(str(image).partition(';base64,')[2] or None, notes, message['images'])
+        notes += [f'[file: {name}]' for name in _list(record.get('files'))]
+        message['text'] = '\n'.join(filter(None, [message['text'], *notes]))
         if message['text'] or message['images']:
             messages.append(message)
     return messages
@@ -463,7 +467,7 @@ def _sessions(context):
             read.append(path)
             if name.endswith('.messages.json'):
                 entry = session(path, stored.get('sessionId') or name.removesuffix('.messages.json'))
-                entry['messages'] = _session_messages(stored)
+                entry['messages'] = _messages(_list(stored.get('messages')), stored.get('agent', 'lead') == 'lead')
                 entry['origin'] = _dict(stored.get('origin'))
                 entry['file'] = path
             elif stored.get('session_id'):
@@ -479,7 +483,8 @@ def _name(session):
 
 
 def _where(key):
-    return f'{key[2]} in {key[0]}'
+    # Older tasks can be in the same store as the sessions made from them, with the same id.
+    return f"{key[2]} in {key[0]}{'/tasks' if key[1] else ''}"
 
 
 @artifact_processor
@@ -532,7 +537,8 @@ def _calls(messages):
             if 'result' not in call:
                 call = {'name': call.get('name') or '', 'input': _shown(call.get('input')), 'result': '',
                         'result_time': '', 'error': '', 'id': call.get('id')}
-                waiting[call['id']] = call
+                if call['id']:
+                    waiting[call['id']] = call
             calls.append((message['time'], call))
         for result in message['results']:
             call = waiting.pop(result.get('tool_use_id'), None)
@@ -578,7 +584,7 @@ def clineHubLogMessages(context):
     data_headers = (('Time (UTC)', 'datetime'), 'Written By', 'Message', 'Tools Called', 'Mode',
                     'Session Still Stored', 'Session ID')
     data_list, read = [], []
-    sessions, _ = _sessions(context)
+    sessions, compared = _sessions(context)
     for path in sorted(sqlite_databases(context.get_files_found())):
         if not os.path.basename(path).startswith('hub-events') or not does_table_exist_in_db(path, 'hub_events'):
             continue
@@ -587,16 +593,15 @@ def clineHubLogMessages(context):
         for session_id, held in _hub_messages(path).items():
             key = (_store(context, path), False, session_id)
             stored = {message['id'] for message in sessions[key]['messages']} if key in sessions else set()
-            for message_id, raw in held.items():
-                if message_id in stored:
+            for message in _messages(held.values(), '__' not in session_id):
+                if message['id'] in stored:
                     left_out += 1
                     continue
-                message = _message(raw, '__' not in session_id)
                 data_list.append((message['time'], message['writer'], message['text'],
                                   ', '.join(str(call.get('name') or 'not named') for call in message['calls']),
                                   message['mode'], 'Yes' if key in sessions else 'No', _where(key)))
         logfunc(f'Cline: left out {left_out} messages of a hub log that the session files also hold')
-    return data_headers, data_list, '\n'.join(read)
+    return data_headers, data_list, '\n'.join(read + [compared] if read and compared else read)
 
 
 @artifact_processor
