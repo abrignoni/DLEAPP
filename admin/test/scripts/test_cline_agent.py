@@ -208,6 +208,21 @@ class ClineTest(unittest.TestCase):
         self.assertEqual([(row['Written By'], row['Time (UTC)'] == '') for row in rows],
                          [('User or Cline', True), ('Cline', True), ('User', False)])
 
+    def test_an_image_left_only_in_the_hub_log_is_shown(self):
+        self.hub([('gone', {'result': {'messages': [{'id': 'g1', 'role': 'user', 'ts': 9000, 'content': [
+            *prompt(''), {'type': 'image', 'data': base64.b64encode(PNG).decode()}]}]}})])
+        with mock.patch.object(clineAgent, 'check_in_embedded_media', return_value='ref') as check_in:
+            row = self.run_artifact('clineHubLogMessages')[0]
+        self.assertEqual((row['Media'], check_in.call_args.args[1]), (['ref'], PNG))
+        self.assertEqual(pathlib.Path(check_in.call_args.args[0]).name, 'hub-events-x.db')
+
+    def test_sub_agent_files_without_an_id_stay_with_their_parents(self):
+        for parent in 'pq':
+            self.write(f'a/.cline/data/sessions/{parent}/agent_1.messages.json', {
+                'agent': 'subagent', 'messages': [{'id': 'm', 'role': 'assistant', 'content': text(parent), 'ts': 1}]})
+        self.assertEqual([(row['Message'], row['Session ID']) for row in self.run_artifact('clineMessages')],
+                         [('p', 'p__agent_1 in a/.cline/data'), ('q', 'q__agent_1 in a/.cline/data')])
+
     def test_a_reply_that_quotes_the_prompt_tag_is_kept_as_stored(self):
         quoted = 'Cline writes <user_input mode="act">x</user_input>'
         self.session([('assistant', text(quoted), {})])

@@ -159,10 +159,11 @@ __artifacts_v2__ = {
                  "200,000 or 64 MiB "
                  "(https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/sdk/packages/core/src/hub/server/hub-event-log.ts#L21-L23). "
                  "Sessions of the VS Code extension and prompts given on the command line were not in this log in the "
-                 "test. Tools Called had no value on any row. Written By is explained in Cline Messages. Session ID is "
-                 "followed by the folder of its store. Tested on cline_old_linux_known_20261222 (Cline 3.89.2 in VS "
-                 "Code) and cline_continue_linux_known_20261222 (the same home folder after moving to 4.1.30, with the "
-                 "command line tool 3.0.77 added), on Linux. Windows and macOS were not tested.",
+                 "test. Media is an image in the message. Media and Tools Called had no value on any row. Written By "
+                 "is explained in Cline Messages. Session ID is followed by the folder of its store. Tested on "
+                 "cline_old_linux_known_20261222 (Cline 3.89.2 in VS Code) and cline_continue_linux_known_20261222 "
+                 "(the same home folder after moving to 4.1.30, with the command line tool 3.0.77 added), on Linux. "
+                 "Windows and macOS were not tested.",
         "paths": ("*/.cline/data/db/hub-events*.db*", "*/.cline/data/sessions/*.json",
                   "*/.cline/data/db/sessions.db*"),
         "output_types": "standard",
@@ -442,9 +443,12 @@ def _sessions(context):
         return sessions.setdefault(key, _new_session(str(session_id), is_task))
 
     for path in sqlite_databases(files):
-        if os.path.basename(path) != 'sessions.db' or not does_table_exist_in_db(path, 'sessions'):
+        if os.path.basename(path) != 'sessions.db':
             continue
         read.append(path)
+        if not does_table_exist_in_db(path, 'sessions'):
+            logfunc('Cline: a sessions.db has no sessions table')
+            continue
         for row in get_sqlite_db_records(path, null_absent_columns(
                 path, 'SELECT session_id, source, started_at, ended_at, updated_at, status, provider, model, cwd, '
                       'parent_session_id, prompt, metadata_json FROM sessions ORDER BY started_at, rowid')):
@@ -466,7 +470,9 @@ def _sessions(context):
             stored = _dict(_load(path))
             read.append(path)
             if name.endswith('.messages.json'):
-                entry = session(path, stored.get('sessionId') or name.removesuffix('.messages.json'))
+                # A sub-agent's file is in its parent's folder, and its session id is made of both names.
+                parent, own = os.path.basename(os.path.dirname(path)), name.removesuffix('.messages.json')
+                entry = session(path, stored.get('sessionId') or (own if own == parent else f'{parent}__{own}'))
                 entry['messages'] = _messages(_list(stored.get('messages')), stored.get('agent', 'lead') == 'lead')
                 entry['origin'] = _dict(stored.get('origin'))
                 entry['file'] = path
@@ -581,14 +587,17 @@ def _hub_messages(path):
 
 @artifact_processor
 def clineHubLogMessages(context):
-    data_headers = (('Time (UTC)', 'datetime'), 'Written By', 'Message', 'Tools Called', 'Mode',
+    data_headers = (('Time (UTC)', 'datetime'), 'Written By', 'Message', ('Media', 'media'), 'Tools Called', 'Mode',
                     'Session Still Stored', 'Session ID')
     data_list, read = [], []
     sessions, compared = _sessions(context)
     for path in sorted(sqlite_databases(context.get_files_found())):
-        if not os.path.basename(path).startswith('hub-events') or not does_table_exist_in_db(path, 'hub_events'):
+        if not os.path.basename(path).startswith('hub-events'):
             continue
         read.append(path)
+        if not does_table_exist_in_db(path, 'hub_events'):
+            logfunc('Cline: a hub log has no hub_events table')
+            continue
         left_out = 0
         for session_id, held in _hub_messages(path).items():
             key = (_store(context, path), False, session_id)
@@ -597,7 +606,8 @@ def clineHubLogMessages(context):
                 if message['id'] in stored:
                     left_out += 1
                     continue
-                data_list.append((message['time'], message['writer'], message['text'],
+                media = [check_in_embedded_media(path, data, 'image in the message') for data in message['images']]
+                data_list.append((message['time'], message['writer'], message['text'], [item for item in media if item],
                                   ', '.join(str(call.get('name') or 'not named') for call in message['calls']),
                                   message['mode'], 'Yes' if key in sessions else 'No', _where(key)))
         logfunc(f'Cline: left out {left_out} messages of a hub log that the session files also hold')
