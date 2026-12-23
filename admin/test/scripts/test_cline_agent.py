@@ -41,6 +41,7 @@ class ClineTest(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.root = pathlib.Path(folder.name)
+        self.read = ''
 
     def write(self, path, content):
         path = self.root / path
