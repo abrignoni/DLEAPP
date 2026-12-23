@@ -6,8 +6,8 @@ Author: @AlexisBrignoni, Claude.
 __artifacts_v2__ = {
     "continueChatLog": {
         "name": "Continue Chat Log",
-        "description": "Requests the Continue AI coding agent logged with their time: the last message sent and the "
-                       "model's reply, which can still hold those of removed sessions.",
+        "description": "Requests logged by the Continue AI coding agent, with the time logged, the last message sent and "
+                       "the model's reply. The log can still hold requests of deleted sessions.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-12-22",
         "last_update_date": "2026-12-22",
@@ -20,19 +20,23 @@ __artifacts_v2__ = {
                  "so it is after the prompt was sent. Each line holds the whole conversation sent, of which only the "
                  "last message is shown. Last Message From says whose it is: after a tool has run it is the tool's "
                  "output and not a new prompt. In the test the log still held the prompt and reply of a session "
-                 "deleted in Continue, and a prompt as it was before it was edited. A request the model's server "
-                 "refused was not in the log. Session File Found is No when the session has no file in the sessions "
-                 "folder; that does not by itself show that a person deleted it. Model is the name given to the model "
-                 "in the settings. Model and Provider held one value on all rows. A message that itself contains a "
-                 "line with a role in angle brackets after an empty line is cut there. The token counts in dev_data "
-                 "are not read. A .continue folder moved with the CONTINUE_GLOBAL_DIR setting is not found. Session ID "
-                 "is followed by the folder of its store. Tested on cline_continue_linux_known_20261222 (Continue "
-                 "2.1.0 in VS Code on Linux). Windows and macOS, and Continue in JetBrains editors, were not tested.",
+                 "deleted in Continue, and a prompt as it was before it was edited. In the test a request the model's "
+                 "server refused was not in the log. Session File Found is No when the session has no file in the "
+                 "sessions folder; that does not by itself show that a person deleted it. Model is the name given to "
+                 "the model in the settings. Model and Provider held one value on all rows. If a message itself "
+                 "contains an empty line and then a line with a role in angle brackets, Last Message Sent shows only "
+                 "the text after it, and a reply loses that line. A tool call is in Model's Reply as the tool's name "
+                 "and input; a model that sends its calls in pieces was not tested, so see Continue Tool Calls for "
+                 "them. The token counts in dev_data are not read. A folder that the CONTINUE_GLOBAL_DIR environment "
+                 "variable places under another name than .continue is not found. Session ID is followed by the folder "
+                 "of its store. Tested on cline_continue_linux_known_20261222 (Continue 2.1.0 in VS Code on Linux). "
+                 "The linked source says version 1.3.40. Windows and macOS, and Continue in JetBrains editors, were "
+                 "not tested.",
         "paths": ("*/.continue/dev_data/*/chatInteraction.jsonl", "*/.continue/sessions/*.json"),
         "output_types": "standard",
         "artifact_icon": "clock",
         "sample_data": {
-            "cline_continue_linux_known_20261222": "Ubuntu 26.04 LTS aarch64, Continue 2.1.0 | 7 rows",
+            "cline_continue_linux_known_20261222": "Ubuntu 22.04 container on Ubuntu 26.04 LTS aarch64, Continue 2.1.0 | 7 rows",
         },
     },
     "continueMessages": {
@@ -45,21 +49,24 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "AI Assistants",
         "platforms": ("Windows", "macOS", "Linux"),
-        "notes": "Continue does not store a time for a message, so the rows have the created time of their session, "
-                 "and Position gives the order in it. Continue Chat Log has times. Written By is from the stored role: "
-                 "Continue is its system role. A prompt that was edited and sent again is stored only as edited, and "
-                 "the messages after it were replaced. A prompt the model's server refused left no session in the "
-                 "test. Media is an image attached to a prompt; Media and Context Attached had no value on any row, "
-                 "and were checked on made-up records only. The model's thinking is not shown. A session deleted in "
-                 "Continue leaves no rows here. The settings files, which can hold API keys, and the search index are "
-                 "not read. A .continue folder moved with the CONTINUE_GLOBAL_DIR setting is not found. Session ID is "
-                 "followed by the folder of its store. Tested on cline_continue_linux_known_20261222 (Continue 2.1.0 "
-                 "in VS Code on Linux). Windows and macOS, and Continue in JetBrains editors, were not tested.",
+        "notes": "The session files held no time for a message, so the rows have none; Position gives the order in the "
+                 "session, Continue Sessions has the time a session was created and Continue Chat Log has the times of "
+                 "requests. Written By is from the stored role; Continue stands for the system role, which no row had "
+                 "in the test. Tools Called names the tools the model asked for in the message, whether or not they "
+                 "ran. In the test a prompt that was edited and sent again was stored only as edited, and the reply to "
+                 "its first version was gone; Continue Chat Log still held both. A prompt the model's server refused "
+                 "left no session in the test. Media is an image stored in a message; Media and Context Attached had "
+                 "no value on any row, and were checked on made-up records only. The model's thinking is not shown. A "
+                 "session deleted in Continue leaves no rows here. The settings files, which can hold API keys, and "
+                 "the search index are not read. A folder that the CONTINUE_GLOBAL_DIR environment variable places "
+                 "under another name than .continue is not found. Session ID is followed by the folder of its store. "
+                 "Tested on cline_continue_linux_known_20261222 (Continue 2.1.0 in VS Code on Linux). Windows and "
+                 "macOS, and Continue in JetBrains editors, were not tested.",
         "paths": ("*/.continue/sessions/*.json",),
         "output_types": "standard",
         "artifact_icon": "message-square",
         "sample_data": {
-            "cline_continue_linux_known_20261222": "Ubuntu 26.04 LTS aarch64, Continue 2.1.0 | 11 rows",
+            "cline_continue_linux_known_20261222": "Ubuntu 22.04 container on Ubuntu 26.04 LTS aarch64, Continue 2.1.0 | 11 rows",
         },
     },
     "continueSessions": {
@@ -79,20 +86,21 @@ __artifacts_v2__ = {
                  "which counts the model's messages only "
                  "(https://github.com/continuedev/continue/blob/5522c6f44ca0ac3528b37244818fbfa39b5af470/core/util/history.ts#L154-L156). "
                  "Messages In File counts all of them. Mode and Model are those stored with the session; Model is the "
-                 "name given to the model in the settings. Working Folder, Mode and Model held one value on all rows. "
-                 "A .continue folder moved with the CONTINUE_GLOBAL_DIR setting is not found. Session ID is followed "
-                 "by the folder of its store. Tested on cline_continue_linux_known_20261222 (Continue 2.1.0 in VS Code "
-                 "on Linux). Windows and macOS, and Continue in JetBrains editors, were not tested.",
+                 "name given to the model in the settings. Working Folder, Mode, Model and Found In held one value on "
+                 "all rows. A folder that the CONTINUE_GLOBAL_DIR environment variable places under another name than "
+                 ".continue is not found. Session ID is followed by the folder of its store. Tested on "
+                 "cline_continue_linux_known_20261222 (Continue 2.1.0 in VS Code on Linux). The linked source says "
+                 "version 1.3.40. Windows and macOS, and Continue in JetBrains editors, were not tested.",
         "paths": ("*/.continue/sessions/*.json",),
         "output_types": "standard",
         "artifact_icon": "list",
         "sample_data": {
-            "cline_continue_linux_known_20261222": "Ubuntu 26.04 LTS aarch64, Continue 2.1.0 | 2 rows",
+            "cline_continue_linux_known_20261222": "Ubuntu 22.04 container on Ubuntu 26.04 LTS aarch64, Continue 2.1.0 | 2 rows",
         },
     },
     "continueToolCalls": {
         "name": "Continue Tool Calls",
-        "description": "Tools the AI model called through Continue, such as shell commands, with their input, status "
+        "description": "Tool calls the AI model asked Continue to run, such as shell commands, with their input, status "
                        "and output.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-12-22",
@@ -100,23 +108,30 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "AI Assistants",
         "platforms": ("Windows", "macOS", "Linux"),
-        "notes": "Joins the tool calls stored in the sessions to toolUsage.jsonl, a log of tool use, on the call id. "
-                 "Status In Session is as stored: done was a command the user accepted and canceled one the user "
-                 "rejected in the test, and Continue also has errored, calling, generated and generating "
+        "notes": "Joins the tool calls stored in the sessions to toolUsage.jsonl, a log of tool use, on the call id, "
+                 "the tool and its input. The id comes from the model's server and can repeat; when two calls have the "
+                 "same id, tool and input, the lines of the log are paired to them in order. Status In Session is as "
+                 "stored: done was a command the user accepted and canceled one the user rejected in the test, and "
+                 "Continue also has errored, calling, generated and generating "
                  "(https://github.com/continuedev/continue/blob/5522c6f44ca0ac3528b37244818fbfa39b5af470/core/index.d.ts#L497-L503). "
                  "Continue can also cancel a call itself, so canceled does not by itself show that the user rejected "
                  "it. Logged (UTC), Accepted In Log and Succeeded In Log are from the log, which held only the "
-                 "accepted command in the test; Accepted In Log and Succeeded In Log are identical on all rows. Logged "
-                 "(UTC) is the time the line was written. The log does not name the session, so a call found only "
-                 "there, such as one of a deleted session, has no session id. Input is what the model asked for. A "
-                 ".continue folder moved with the CONTINUE_GLOBAL_DIR setting is not found. Session ID is followed by "
-                 "the folder of its store. Tested on cline_continue_linux_known_20261222 (Continue 2.1.0 in VS Code on "
-                 "Linux). Windows and macOS, and Continue in JetBrains editors, were not tested.",
+                 "accepted command in the test; Accepted In Log and Succeeded In Log are identical on all rows. In the "
+                 "linked source a tool that failed is also logged as not accepted "
+                 "(https://github.com/continuedev/continue/blob/5522c6f44ca0ac3528b37244818fbfa39b5af470/gui/src/redux/thunks/callToolById.ts#L124), "
+                 "so No does not by itself show that the user rejected it. Logged (UTC) is the time the line was "
+                 "written. The log does not name the session, so for a call found only there Session ID says not named "
+                 "in and the folder; no row was such a call in the test. Input is what the model asked for. Output is "
+                 "the stored content, followed by the stored status in square brackets. A folder that the "
+                 "CONTINUE_GLOBAL_DIR environment variable places under another name than .continue is not found. "
+                 "Session ID is followed by the folder of its store. Tested on cline_continue_linux_known_20261222 "
+                 "(Continue 2.1.0 in VS Code on Linux). The linked source says version 1.3.40. Windows and macOS, and "
+                 "Continue in JetBrains editors, were not tested.",
         "paths": ("*/.continue/sessions/*.json", "*/.continue/dev_data/*/toolUsage.jsonl"),
         "output_types": "standard",
         "artifact_icon": "terminal",
         "sample_data": {
-            "cline_continue_linux_known_20261222": "Ubuntu 26.04 LTS aarch64, Continue 2.1.0 | 2 rows",
+            "cline_continue_linux_known_20261222": "Ubuntu 22.04 container on Ubuntu 26.04 LTS aarch64, Continue 2.1.0 | 2 rows",
         },
     },
 }
@@ -131,7 +146,7 @@ from datetime import datetime, timedelta, timezone
 from scripts.ilapfuncs import artifact_processor, check_in_embedded_media, logfunc
 
 _EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
-_STORE = re.compile(r'.*?/\.continue(?=/)')
+_STORE = re.compile(r'(?:.*?/)??\.continue(?=/)')
 # Continue writes each message of a request as its role in angle brackets, the text and an empty line.
 _BLOCK = re.compile(r'(?:\A|\n\n)<(system|user|assistant|tool|thinking)>\n')
 _WRITERS = {'user': 'User', 'assistant': 'Model', 'thinking': 'Model', 'tool': 'Tool', 'system': 'Continue'}
@@ -173,15 +188,15 @@ def _iso(value):
         return ''
 
 
-def _store(path):
-    """The .continue folder a file is in, so two users' sessions are never mixed."""
-    found = _STORE.match(str(path).replace('\\', '/'))
+def _store(context, path):
+    """The .continue folder of the evidence a file is in, so two users' sessions are never mixed."""
+    found = _STORE.match(str(context.get_relative_path(path)).replace('\\', '/'))
     return found[0] if found else ''
 
 
 def _files(context, *names):
     return [path for path in sorted(map(str, context.get_files_found()))
-            if os.path.isfile(path) and _store(path) and path.endswith(names)]
+            if os.path.isfile(path) and _store(context, path) and path.endswith(names)]
 
 
 def _sessions(context):
@@ -195,17 +210,19 @@ def _sessions(context):
         for found in _list(content) if is_index else [content]:
             session_id = _dict(found).get('sessionId')
             if session_id:
-                sessions.setdefault((_store(path), str(session_id)), {'index': {}, 'file': {}})[
-                    'index' if is_index else 'file'] = found
+                session = sessions.setdefault((_store(context, path), str(session_id)),
+                                              {'index': {}, 'file': {}, 'path': ''})
+                session['index' if is_index else 'file'] = found
+                session['path'] = session['path'] if is_index else path
     return sessions, read
 
 
 def _title(session):
-    return _shown(_dict(session).get('file', {}).get('title') or _dict(session).get('index', {}).get('title'))
+    return _shown(session['file'].get('title') or session['index'].get('title'))
 
 
-def _where(context, key):
-    return f'{key[1]} in {context.get_relative_path(key[0])}'
+def _where(key):
+    return f'{key[1]} in {key[0]}'
 
 
 def _content(content):
@@ -230,27 +247,26 @@ def _content(content):
 
 @artifact_processor
 def continueMessages(context):
-    data_headers = (('Session Created (UTC)', 'datetime'), 'Position', 'Written By', 'Session Title', 'Message',
-                    ('Media', 'media'), 'Tools Called', 'Context Attached', 'Session ID')
+    data_headers = ('Session Title', ('Position', 'number'), 'Written By', 'Message', ('Media', 'media'),
+                    'Tools Called', 'Context Attached', 'Session ID')
     data_list = []
     sessions, read = _sessions(context)
     for key, session in sessions.items():
-        created = _ms(session['index'].get('dateCreated'))
         for position, item in enumerate(_list(session['file'].get('history')), 1):
             message = _dict(_dict(item).get('message'))
             role = message.get('role')
             text, images = _content(message.get('content'))
             if role == 'thinking':
                 text = '[thinking not shown]'
-            media = [check_in_embedded_media(key[0], data, 'image in the message') for data in images]
+            media = [check_in_embedded_media(session['path'], data, 'image in the message') for data in images]
             tools = [_shown(_dict(_dict(call).get('function')).get('name')) for call in _list(message.get('toolCalls'))]
             attached = [_shown(_dict(entry).get('name')) for entry in _list(item.get('contextItems'))]
-            data_list.append((created, position, _WRITERS.get(role, _shown(role)), _title(session), text,
+            data_list.append((_title(session), position, _WRITERS.get(role, _shown(role)), text,
                               [entry for entry in media if entry], ', '.join(tools), '\n'.join(attached),
-                              _where(context, key)))
+                              _where(key)))
             if item.get('conversationSummary'):
-                data_list.append((created, position, 'Model (conversation summary)', _title(session),
-                                  _shown(item['conversationSummary']), [], '', '', _where(context, key)))
+                data_list.append((_title(session), position, 'Model (conversation summary)',
+                                  _shown(item['conversationSummary']), [], '', '', _where(key)))
     return data_headers, data_list, '\n'.join(read)
 
 
@@ -267,7 +283,7 @@ def continueSessions(context):
                           _shown(own.get('workspaceDirectory') or index.get('workspaceDirectory')),
                           _shown(own.get('mode')), _shown(own.get('chatModelTitle')),
                           index.get('messageCount', ''), len(_list(own.get('history'))) if own else '', found,
-                          _where(context, key)))
+                          _where(key)))
     return data_headers, data_list, '\n'.join(read)
 
 
@@ -296,7 +312,7 @@ def continueToolCalls(context):
     logs = _files(context, 'toolUsage.jsonl')
     for path in logs:
         for record in _log(path, 'toolUsage.jsonl'):
-            logged.setdefault((_store(path), record.get('toolCallId')), []).append(record)
+            logged.setdefault((_store(context, path), record.get('toolCallId')), []).append(record)
     sessions, read = _sessions(context)
     yes = {True: 'Yes', False: 'No'}
 
@@ -310,13 +326,17 @@ def continueToolCalls(context):
     for key, session in sessions.items():
         for item in _list(session['file'].get('history')):
             for state in map(_dict, _list(_dict(item).get('toolCallStates'))):
-                # A call id can repeat, so each record of the log is used once.
+                # The model's server gives the call id and it can repeat, so the tool and its input must agree too.
+                call = _dict(_dict(state.get('toolCall')).get('function'))
                 records = logged.get((key[0], state.get('toolCallId')), [])
-                add(_dict(_dict(state.get('toolCall')).get('function')), _shown(state.get('status')),
-                    state.get('output'), records.pop(0) if records else {}, _title(session), _where(context, key))
+                record = next((record for record in records if record.get('functionName') == call.get('name')
+                               and record.get('toolCallArgs') == call.get('arguments')), None)
+                if record:
+                    records.remove(record)
+                add(call, _shown(state.get('status')), state.get('output'), record or {}, _title(session), _where(key))
     for (store, _), records in logged.items():
         for record in records:
-            add({}, '', None, record, '', f'not named in {context.get_relative_path(store)}')
+            add({}, '', None, record, '', f'not named in {store}')
     return data_headers, data_list, '\n'.join(read + logs)
 
 
@@ -331,16 +351,16 @@ def continueChatLog(context):
     data_headers = (('Logged (UTC)', 'datetime'), 'Session Title', 'Last Message Sent', 'Last Message From',
                     "Model's Reply", 'Model', 'Provider', 'Session File Found', 'Session ID')
     data_list = []
-    sessions, _ = _sessions(context)
+    sessions, read = _sessions(context)
     logs = _files(context, 'chatInteraction.jsonl')
     for path in logs:
         for record in _log(path, 'chatInteraction.jsonl'):
-            key = (_store(path), _shown(record.get('sessionId')))
+            key = (_store(context, path), _shown(record.get('sessionId')))
             session = sessions.get(key, {'index': {}, 'file': {}})
             role, sent = (_blocks(record.get('prompt')) or [('', _shown(record.get('prompt')))])[-1]
             # The reply is logged in the pieces it arrived in, each with its own role line.
             reply = ''.join(text for _, text in _blocks(record.get('completion'))) or _shown(record.get('completion'))
             data_list.append((_iso(record.get('timestamp')), _title(session), sent, _WRITERS.get(role, ''),
                               reply.strip('\n'), _shown(record.get('modelName')), _shown(record.get('modelProvider')),
-                              'Yes' if session['file'] else 'No', _where(context, key)))
-    return data_headers, data_list, '\n'.join(logs)
+                              'Yes' if session['file'] else 'No', _where(key)))
+    return data_headers, data_list, '\n'.join(logs + read)

@@ -47,7 +47,7 @@ class ContinueTest(unittest.TestCase):
             'chatModelTitle': 'model', 'history': history})
         if index:
             self.write(f'{home}/.continue/sessions/sessions.json', [
-                {'sessionId': session_id, 'title': 'index title', 'dateCreated': '1797995526753', 'messageCount': 1}])
+                {'sessionId': session_id, 'title': 'index title', 'dateCreated': '1700000000123', 'messageCount': 1}])
 
     def log(self, name, *records, home='a'):
         self.write(f'{home}/.continue/dev_data/0.2.0/{name}.jsonl',
@@ -71,7 +71,6 @@ class ContinueTest(unittest.TestCase):
             (1, 'User', 'question'), (2, 'Model', '[thinking not shown]'), (3, 'Model', ''),
             (3, 'Model (conversation summary)', 'summary'), (4, 'Tool', 'output'), (5, 'Continue', 'rules')])
         self.assertEqual((rows[0]['Context Attached'], rows[2]['Tools Called']), ('a.txt', 'run'))
-        self.assertEqual(rows[0]['Session Created (UTC)'].timestamp(), 1797995526.753)
 
     def test_images(self):
         address = 'data:image/png;base64,' + base64.b64encode(PNG).decode()
@@ -80,6 +79,7 @@ class ContinueTest(unittest.TestCase):
         with mock.patch.object(continueAgent, 'check_in_embedded_media', return_value='ref') as check_in:
             row = self.run_artifact('continueMessages')[0]
         self.assertEqual((row['Media'], check_in.call_args.args[1]), (['ref'], PNG))
+        self.assertEqual(pathlib.Path(check_in.call_args.args[0]).name, 's.json')
         self.assertEqual(row['Message'], 'look\n[image that could not be decoded]')
 
     def test_sessions_of_both_stores_are_listed(self):
@@ -93,10 +93,10 @@ class ContinueTest(unittest.TestCase):
     def test_chat_log_gives_the_last_message_and_the_whole_reply(self):
         self.session([])
         self.log('chatInteraction', 'broken', {
-            'timestamp': '2026-12-23T03:12:06.722Z', 'sessionId': 's', 'modelName': 'm', 'modelProvider': 'p',
+            'timestamp': '2023-11-14T22:13:20.722Z', 'sessionId': 's', 'modelName': 'm', 'modelProvider': 'p',
             'prompt': '<system>\nrules\n\n<user>\nfirst\n\n<assistant>\nanswer\n\n<user>\ntwo\n\nparts\n\n',
             'completion': '<assistant>\nHel\n\n<assistant>\nlo\n\n'},
-            {'timestamp': '2026-12-23T03:13:00.000Z', 'sessionId': 'gone', 'prompt': '<user>\nq\n\n<tool>\nout\n\n',
+            {'timestamp': '2023-11-15T03:13:00.000Z', 'sessionId': 'gone', 'prompt': '<user>\nq\n\n<tool>\nout\n\n',
              'completion': ''})
         first, second = self.run_artifact('continueChatLog')
         self.assertEqual((first['Last Message Sent'], first['Last Message From'], first["Model's Reply"]),
@@ -111,9 +111,10 @@ class ContinueTest(unittest.TestCase):
                     'toolCall': {'function': {'name': 'run', 'arguments': '{"command": "ls"}'}}}
         self.session([message('assistant', '', toolCallStates=[
             state('1', 'done', [{'content': 'files', 'status': 'Command completed'}]), state('2', 'canceled')])])
-        used = {'timestamp': '2026-12-23T03:12:28.148Z', 'functionName': 'run', 'toolCallArgs': '{"command": "rm"}',
+        used = {'timestamp': '2023-11-14T22:14:20Z', 'functionName': 'run', 'toolCallArgs': '{"command": "rm"}',
                 'accepted': True, 'succeeded': False, 'output': []}
-        self.log('toolUsage', {**used, 'toolCallId': '1'}, {**used, 'toolCallId': 'removed'})
+        self.log('toolUsage', {**used, 'toolCallId': '1', 'toolCallArgs': '{"command": "ls"}'},
+                 {**used, 'toolCallId': 'removed'})
         rows = self.run_artifact('continueToolCalls')
         self.assertEqual([(row['Status In Session'], row['Accepted In Log'], row['Succeeded In Log'], row['Output'])
                           for row in rows],
@@ -121,10 +122,22 @@ class ContinueTest(unittest.TestCase):
                           ('', 'Yes', 'No', '')])
         self.assertEqual((rows[2]['Input'], rows[2]['Session ID']), ('{"command": "rm"}', 'not named in a/.continue'))
 
+    def test_a_repeated_call_id_does_not_join_another_call(self):
+        self.session([message('assistant', '', toolCallStates=[
+            {'toolCallId': '1', 'status': 'canceled', 'toolCall': {'function': {'name': 'run', 'arguments': 'a'}}}])])
+        self.log('toolUsage', {'toolCallId': '1', 'functionName': 'run', 'toolCallArgs': 'b', 'accepted': True,
+                               'timestamp': '2023-11-14T22:13:20Z'})
+        rows = self.run_artifact('continueToolCalls')
+        self.assertEqual([(row['Input'], row['Accepted In Log']) for row in rows], [('a', ''), ('b', 'Yes')])
+
+    def test_created_time(self):
+        self.session([])
+        self.assertEqual(self.run_artifact('continueSessions')[0]['Created (UTC)'].timestamp(), 1700000000.123)
+
     def test_two_users_with_the_same_ids_stay_apart(self):
         for home in 'ab':
             self.session([message('user', f'from {home}')], home=home)
-            self.log('chatInteraction', {'sessionId': 's', 'timestamp': '2026-12-23T03:12:06Z',
+            self.log('chatInteraction', {'sessionId': 's', 'timestamp': '2023-11-15T03:12:06Z',
                                          'prompt': f'<user>\nfrom {home}\n\n', 'completion': ''}, home=home)
         for name, column in (('continueMessages', 'Message'), ('continueChatLog', 'Last Message Sent')):
             rows = self.run_artifact(name)
