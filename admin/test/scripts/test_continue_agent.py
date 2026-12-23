@@ -130,6 +130,24 @@ class ContinueTest(unittest.TestCase):
         rows = self.run_artifact('continueToolCalls')
         self.assertEqual([(row['Input'], row['Accepted In Log']) for row in rows], [('a', ''), ('b', 'Yes')])
 
+    def test_equal_calls_in_two_sessions_are_not_guessed_at(self):
+        call = {'toolCallId': 'call_0', 'toolCall': {'function': {'name': 'run', 'arguments': 'a'}}}
+        self.session([message('assistant', '', toolCallStates=[{**call, 'status': 'canceled'}])], session_id='s1')
+        self.session([message('assistant', '', toolCallStates=[{**call, 'status': 'done'}])], session_id='s2')
+        self.log('toolUsage', {'toolCallId': 'call_0', 'functionName': 'run', 'toolCallArgs': 'a', 'accepted': True,
+                               'timestamp': '2023-11-14T22:13:20Z'})
+        rows = self.run_artifact('continueToolCalls')
+        self.assertEqual([(row['Status In Session'], row['Accepted In Log'], row['Session ID']) for row in rows], [
+            ('canceled', '', 's1 in a/.continue'), ('done', '', 's2 in a/.continue'),
+            ('', 'Yes', 'not named in a/.continue')])
+
+    def test_damaged_records(self):
+        self.session([None, message('user', [{'type': 'imageUrl', 'imageUrl': {'url': 'data:image/png,x'}}])])
+        rows = self.run_artifact('continueMessages')
+        self.assertEqual([(row['Position'], row['Message']) for row in rows], [(2, '[image that could not be decoded]')])
+        self.log('chatInteraction', {'sessionId': 's', 'timestamp': '2023-11-14T22:13:20', 'prompt': '', 'completion': ''})
+        self.assertEqual(self.run_artifact('continueChatLog')[0]['Logged (UTC)'], '')
+
     def test_created_time(self):
         self.session([])
         self.assertEqual(self.run_artifact('continueSessions')[0]['Created (UTC)'].timestamp(), 1700000000.123)

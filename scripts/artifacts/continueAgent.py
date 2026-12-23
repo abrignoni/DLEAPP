@@ -109,10 +109,10 @@ __artifacts_v2__ = {
         "category": "AI Assistants",
         "platforms": ("Windows", "macOS", "Linux"),
         "notes": "Joins the tool calls stored in the sessions to toolUsage.jsonl, a log of tool use, on the call id, "
-                 "the tool and its input. The id comes from the model's server and can repeat; when two calls have the "
-                 "same id, tool and input, the lines of the log are paired to them in order. Status In Session is as "
-                 "stored: done was a command the user accepted and canceled one the user rejected in the test, and "
-                 "Continue also has errored, calling, generated and generating "
+                 "the tool and its input. The id comes from the model's server and can repeat; when more than one call "
+                 "or line of the log has the same id, tool and input, they are not joined and each has its own row. "
+                 "Status In Session is as stored: done was a command the user accepted and canceled one the user "
+                 "rejected in the test, and Continue also has errored, calling, generated and generating "
                  "(https://github.com/continuedev/continue/blob/5522c6f44ca0ac3528b37244818fbfa39b5af470/core/index.d.ts#L497-L503). "
                  "Continue can also cancel a call itself, so canceled does not by itself show that the user rejected "
                  "it. Logged (UTC), Accepted In Log and Succeeded In Log are from the log, which held only the "
@@ -182,10 +182,13 @@ def _ms(value):
 
 def _iso(value):
     try:
-        return datetime.fromisoformat(str(value).replace('Z', '+00:00')).astimezone(timezone.utc)
+        time = datetime.fromisoformat(str(value).replace('Z', '+00:00'))
     except ValueError:
+        time = None
+    if time is None or time.tzinfo is None:
         logfunc('Continue: a stored time has a shape that is not read')
         return ''
+    return time.astimezone(timezone.utc)
 
 
 def _store(context, path):
@@ -236,8 +239,8 @@ def _content(content):
             texts.append(_shown(part.get('text')))
         elif isinstance(address, str) and address.startswith('data:'):
             try:
-                images.append(base64.b64decode(address.partition(';base64,')[2], validate=True))
-            except (binascii.Error, ValueError):
+                images.append(base64.b64decode(address.partition(';base64,')[2] or None, validate=True))
+            except (binascii.Error, TypeError, ValueError):
                 logfunc('Continue: an image in a message could not be decoded')
                 texts.append('[image that could not be decoded]')
         else:
@@ -253,7 +256,10 @@ def continueMessages(context):
     sessions, read = _sessions(context)
     for key, session in sessions.items():
         for position, item in enumerate(_list(session['file'].get('history')), 1):
-            message = _dict(_dict(item).get('message'))
+            if not isinstance(item, dict):
+                logfunc(f'Continue: message {position} of a session is not a record and was left out')
+                continue
+            message = _dict(item.get('message'))
             role = message.get('role')
             text, images = _content(message.get('content'))
             if role == 'thinking':
@@ -308,12 +314,20 @@ def _output(output):
 def continueToolCalls(context):
     data_headers = (('Logged (UTC)', 'datetime'), 'Tool', 'Input', 'Output', 'Status In Session', 'Accepted In Log',
                     'Succeeded In Log', 'Session Title', 'Session ID')
-    logged, data_list = {}, []
+    # The model's server gives the call id and it can repeat, so the tool and its input must agree too.
+    logged, called, data_list = {}, {}, []
     logs = _files(context, 'toolUsage.jsonl')
     for path in logs:
         for record in _log(path, 'toolUsage.jsonl'):
-            logged.setdefault((_store(context, path), record.get('toolCallId')), []).append(record)
+            logged.setdefault((_store(context, path), _shown(record.get('toolCallId')), _shown(record.get('functionName')),
+                               _shown(record.get('toolCallArgs'))), []).append(record)
     sessions, read = _sessions(context)
+    for key, session in sessions.items():
+        for item in _list(session['file'].get('history')):
+            for state in map(_dict, _list(_dict(item).get('toolCallStates'))):
+                call = _dict(_dict(state.get('toolCall')).get('function'))
+                called.setdefault((key[0], _shown(state.get('toolCallId')), _shown(call.get('name')),
+                                   _shown(call.get('arguments'))), []).append((key, state, call))
     yes = {True: 'Yes', False: 'No'}
 
     def add(call, status, output, record, title, where):
@@ -323,20 +337,14 @@ def continueToolCalls(context):
                           _output(output) or _output(record.get('output')), status,
                           yes.get(record.get('accepted'), ''), yes.get(record.get('succeeded'), ''), title, where))
 
-    for key, session in sessions.items():
-        for item in _list(session['file'].get('history')):
-            for state in map(_dict, _list(_dict(item).get('toolCallStates'))):
-                # The model's server gives the call id and it can repeat, so the tool and its input must agree too.
-                call = _dict(_dict(state.get('toolCall')).get('function'))
-                records = logged.get((key[0], state.get('toolCallId')), [])
-                record = next((record for record in records if record.get('functionName') == call.get('name')
-                               and record.get('toolCallArgs') == call.get('arguments')), None)
-                if record:
-                    records.remove(record)
-                add(call, _shown(state.get('status')), state.get('output'), record or {}, _title(session), _where(key))
-    for (store, _), records in logged.items():
+    for same, calls in called.items():
+        # Nothing says which of several equal calls a line of the log is about, so only one of each is joined.
+        record = logged.pop(same)[0] if len(calls) == 1 and len(logged.get(same, [])) == 1 else {}
+        for key, state, call in calls:
+            add(call, _shown(state.get('status')), state.get('output'), record, _title(sessions[key]), _where(key))
+    for same, records in logged.items():
         for record in records:
-            add({}, '', None, record, '', f'not named in {store}')
+            add({}, '', None, record, '', f'not named in {same[0]}')
     return data_headers, data_list, '\n'.join(read + logs)
 
 
