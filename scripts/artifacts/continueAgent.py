@@ -122,11 +122,11 @@ __artifacts_v2__ = {
                  "so No does not by itself show that the user rejected it. Logged (UTC) is the time the line was "
                  "written. The log does not name the session, so for a call found only there Session ID says not named "
                  "in and the folder; no row was such a call in the test. Input is what the model asked for. Output is "
-                 "the stored content, followed by the stored status in square brackets. A folder that the "
-                 "CONTINUE_GLOBAL_DIR environment variable places under another name than .continue is not found. "
-                 "Session ID is followed by the folder of its store. Tested on cline_continue_linux_known_20261222 "
-                 "(Continue 2.1.0 in VS Code on Linux). The linked source says version 1.3.40. Windows and macOS, and "
-                 "Continue in JetBrains editors, were not tested.",
+                 "the stored content, followed by the stored status in square brackets; an output that differs in the "
+                 "log is added after it. A folder that the CONTINUE_GLOBAL_DIR environment variable places under "
+                 "another name than .continue is not found. Session ID is followed by the folder of its store. Tested "
+                 "on cline_continue_linux_known_20261222 (Continue 2.1.0 in VS Code on Linux). The linked source says "
+                 "version 1.3.40. Windows and macOS, and Continue in JetBrains editors, were not tested.",
         "paths": ("*/.continue/sessions/*.json", "*/.continue/dev_data/*/toolUsage.jsonl"),
         "output_types": "standard",
         "artifact_icon": "terminal",
@@ -331,15 +331,19 @@ def continueToolCalls(context):
     yes = {True: 'Yes', False: 'No'}
 
     def add(call, status, output, record, title, where):
+        shown, also = _output(output), _output(record.get('output'))
+        if shown and also and shown != also:
+            shown = f'{shown}\n[output in the log]\n{also}'
         data_list.append((_iso(record['timestamp']) if record.get('timestamp') else '',
                           _shown(call.get('name') or record.get('functionName')),
                           _shown(call.get('arguments') or record.get('toolCallArgs')),
-                          _output(output) or _output(record.get('output')), status,
+                          shown or also, status,
                           yes.get(record.get('accepted'), ''), yes.get(record.get('succeeded'), ''), title, where))
 
     for same, calls in called.items():
         # Nothing says which of several equal calls a line of the log is about, so only one of each is joined.
-        record = logged.pop(same)[0] if len(calls) == 1 and len(logged.get(same, [])) == 1 else {}
+        joined = same[1] and len(calls) == 1 and len(logged.get(same, [])) == 1
+        record = logged.pop(same)[0] if joined else {}
         for key, state, call in calls:
             add(call, _shown(state.get('status')), state.get('output'), record, _title(sessions[key]), _where(key))
     for same, records in logged.items():
@@ -367,7 +371,8 @@ def continueChatLog(context):
             session = sessions.get(key, {'index': {}, 'file': {}})
             role, sent = (_blocks(record.get('prompt')) or [('', _shown(record.get('prompt')))])[-1]
             # The reply is logged in the pieces it arrived in, each with its own role line.
-            reply = ''.join(text for _, text in _blocks(record.get('completion'))) or _shown(record.get('completion'))
+            pieces = _blocks(record.get('completion'))
+            reply = ''.join(text for _, text in pieces) if pieces else _shown(record.get('completion'))
             data_list.append((_iso(record.get('timestamp')), _title(session), sent, _WRITERS.get(role, ''),
                               reply.strip('\n'), _shown(record.get('modelName')), _shown(record.get('modelProvider')),
                               'Yes' if session['file'] else 'No', _where(key)))

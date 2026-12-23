@@ -141,6 +141,24 @@ class ContinueTest(unittest.TestCase):
             ('canceled', '', 's1 in a/.continue'), ('done', '', 's2 in a/.continue'),
             ('', 'Yes', 'not named in a/.continue')])
 
+    def test_calls_without_an_id_are_not_joined(self):
+        self.session([message('assistant', '', toolCallStates=[
+            {'status': 'done', 'toolCall': {'function': {'name': 'run', 'arguments': 'a'}}}])])
+        self.log('toolUsage', {'functionName': 'run', 'toolCallArgs': 'a', 'accepted': True})
+        self.assertEqual([row['Accepted In Log'] for row in self.run_artifact('continueToolCalls')], ['', 'Yes'])
+
+    def test_an_output_that_differs_in_the_log_is_kept(self):
+        self.session([message('assistant', '', toolCallStates=[
+            {'toolCallId': '1', 'output': [{'content': 'short'}], 'toolCall': {'function': {'name': 'run', 'arguments': 'a'}}}])])
+        self.log('toolUsage', {'toolCallId': '1', 'functionName': 'run', 'toolCallArgs': 'a', 'output': [{'content': 'long'}]})
+        self.assertEqual([row['Output'] for row in self.run_artifact('continueToolCalls')],
+                         ['short\n[output in the log]\nlong'])
+
+    def test_an_empty_reply_is_empty(self):
+        self.log('chatInteraction', {'sessionId': 's', 'timestamp': '2023-11-14T22:13:20Z', 'prompt': '<user>\nq\n\n',
+                                     'completion': '<assistant>\n\n\n'})
+        self.assertEqual(self.run_artifact('continueChatLog')[0]["Model's Reply"], '')
+
     def test_damaged_records(self):
         self.session([None, message('user', [{'type': 'imageUrl', 'imageUrl': {'url': 'data:image/png,x'}}])])
         rows = self.run_artifact('continueMessages')
