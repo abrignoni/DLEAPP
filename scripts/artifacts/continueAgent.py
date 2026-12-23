@@ -63,7 +63,7 @@ __artifacts_v2__ = {
                  "Tested on cline_continue_linux_known_20261222 (Continue 2.1.0 in VS Code on Linux). Windows and "
                  "macOS, and Continue in JetBrains editors, were not tested.",
         "paths": ("*/.continue/sessions/*.json",),
-        "output_types": "standard",
+        "output_types": ["html", "tsv", "lava"],
         "artifact_icon": "message-square",
         "sample_data": {
             "cline_continue_linux_known_20261222": "Ubuntu 22.04 container on Ubuntu 26.04 LTS aarch64, Continue 2.1.0 | 11 rows",
