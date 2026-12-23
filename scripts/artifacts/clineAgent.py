@@ -16,29 +16,38 @@ __artifacts_v2__ = {
         "platforms": ("Windows", "macOS", "Linux"),
         "notes": "Reads two layouts. Cline 4.1.30 and its command line tool 3.0.77 keep a .messages.json file per "
                  "session in .cline/data/sessions; 3.89.2 kept a ui_messages.json file per task in the extension's "
-                 "storage folder. The older tasks stayed there after the update. Written By is worked out from the "
-                 "content, because Cline stores tool output and some of its own text under the user role. User: a "
-                 "prompt. Tool: the output of a tool. Cline: an error, a notice or text Cline adds itself, such as the "
-                 "[SYSTEM] request it sends in a run with everything approved. Model (parent agent): the task a model "
-                 "gave to a sub-agent. Reopening an older task in 4.1.30 made a new session with the task's messages "
-                 "copied into it, without their times "
-                 "(https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/apps/vscode/src/sdk/legacy-task-handling.ts#L123-L170), "
-                 "and gave them all the time of the reopening. For those rows Time (UTC) is blank, Copied From Older "
-                 "Task is Yes, and Written By says User or Cline where the copy mixes both; the older task's own rows "
+                 "storage folder. In the test the older tasks stayed there after the update. Written By is worked out "
+                 "from the content, because Cline stores tool output and some of its own text under the user role. "
+                 "User: a prompt, or a message stored under the user role that has none of the marks read here; in the "
+                 "test every User row of the newer layout had the mark Cline puts on a prompt, so Mode is filled on "
+                 "them. Model: the model's reply or tool call. Tool: the output of a tool. Cline: an error, a notice "
+                 "or text Cline adds itself, such as the [SYSTEM] reminder to call a tool that ends the run "
+                 "(https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/sdk/packages/agents/src/agent-runtime.ts#L768-L775), "
+                 "which in the test appeared in the run started with --auto-approve true. Model (parent agent): a "
+                 "message stored under the user role in a sub-agent's file; in the test it was the task the model gave "
+                 "to the sub-agent. In the test, sending a prompt in an older task reopened in 4.1.30 made a new "
+                 "session with a copy of the task's messages, built without their times "
+                 "(https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/apps/vscode/src/sdk/legacy-task-handling.ts#L123-L170). "
+                 "In the file they all carry the time of the first prompt sent after reopening, so for those rows Time "
+                 "(UTC) is blank and Copied From Older Task is Yes. The warning Cline adds after them also has a blank "
+                 "time and is not marked Yes. Written By is User or Cline on copied messages stored under the user "
+                 "role, which can hold a prompt, the result of a tool and text Cline adds. The older task's own rows "
                  "have the times. Mode is the mode stored with a prompt; in the test it was yolo for a run started "
                  "with --auto-approve true. Record Kind is the stored kind of an older task's record, or the stored "
                  "mark on a newer message. An older task's api_req_started row is the result of a tool as Cline sent "
                  "it to the model, such as that the user denied a command; the text Cline adds after the result is "
                  "left out. A record of an older task whose kind is not known here is shown as written by Cline. Media "
                  "is an image attached to a prompt. Media had no value on any row of 3.89.2 and Mode had no value on "
-                 "any row of it. The model's thinking is not shown. A session deleted in the app or "
-                 "with the history delete command left no rows here; see Cline Hub Log Messages and Cline Prompt "
-                 "History. A data folder moved with Cline's environment settings is not found. The settings files, "
-                 "which can hold API keys, the search index, the checkpoints and the schedule, task and team databases "
-                 "are not read. Session ID is followed by the folder of its store. Tested on "
-                 "cline_old_linux_known_20261222 (Cline 3.89.2 in VS Code) and cline_continue_linux_known_20261222 "
-                 "(the same home folder after moving to 4.1.30, with the command line tool 3.0.77 added), on Linux. "
-                 "Windows and macOS were not tested.",
+                 "any row of it. The model's thinking is replaced by a placeholder; no tested session held any. In the "
+                 "test a session deleted in the app or with the history delete command left no rows here; two of the "
+                 "four deleted had rows in Cline Hub Log Messages or Cline Prompt History. A data folder moved with "
+                 "Cline's environment settings is found only if its path still ends in .cline/data; this was not "
+                 "tested. Not read: secrets.json and the settings files, which can hold API keys, the state files, the "
+                 "search index, the checkpoints, Cline's own logs, the schedule, task, team, connector and hub run "
+                 "databases, and the api_conversation_history.json and task_metadata.json of older tasks. Session ID "
+                 "is followed by the folder of its store. Tested on cline_old_linux_known_20261222 (Cline 3.89.2 in VS "
+                 "Code) and cline_continue_linux_known_20261222 (the same home folder after moving to 4.1.30, with the "
+                 "command line tool 3.0.77 added), on Linux. Windows and macOS were not tested.",
         "paths": ("*/.cline/data/sessions/*.json", "*/.cline/data/db/sessions.db*",
                   "*/.cline/data/tasks/*/ui_messages.json", "*/.cline/data/state/taskHistory.json",
                   "*/globalStorage/saoudrizwan.claude-dev/tasks/*/ui_messages.json",
@@ -46,8 +55,8 @@ __artifacts_v2__ = {
         "output_types": "standard",
         "artifact_icon": "message-square",
         "sample_data": {
-            "cline_old_linux_known_20261222": "Ubuntu 26.04 LTS aarch64, Cline 3.89.2 | 21 rows",
-            "cline_continue_linux_known_20261222": "Ubuntu 26.04 LTS aarch64, Cline 4.1.30, Cline CLI 3.0.77 | 84 rows",
+            "cline_old_linux_known_20261222": "Ubuntu 22.04 container on Ubuntu 26.04 LTS aarch64, Cline 3.89.2 | 21 rows",
+            "cline_continue_linux_known_20261222": "Ubuntu 22.04 container on Ubuntu 26.04 LTS aarch64, Cline 4.1.30, Cline CLI 3.0.77 | 84 rows",
         },
         "data_views": {"conversation": {
             "conversationDiscriminatorColumn": "Session ID", "conversationLabelColumn": "Session Name",
@@ -65,16 +74,20 @@ __artifacts_v2__ = {
         "category": "AI Assistants",
         "platforms": ("Windows", "macOS", "Linux"),
         "notes": "One row per session, from sessions.db and the .json files in .cline/data/sessions, and one per task "
-                 "of the older layout, from taskHistory.json and the task folders. Stored As says which. An older task "
-                 "reopened in 4.1.30 has two rows with the same id; Started (UTC) of the row with Session made from an "
-                 "older task is the time it was reopened. Started (UTC) of an older task is its id, which is a time in "
-                 "milliseconds; in the test it was within 10 milliseconds of the first message. Used From, Status and "
-                 "Provider are as stored, and those three, Cline Version, Ended (UTC) and Parent Session have no value "
-                 "for older tasks. Ended (UTC) had no value for sessions left idle. In the test a session of VS Code "
-                 "was marked failed after VS Code was closed, although its request had been answered, so failed does "
-                 "not show that a request failed. Parent Session is filled for a sub-agent. Messages counts the "
-                 "session's rows in Cline Messages. Working Folder held one value on all rows. Session Name is the "
-                 "stored title or the first prompt. Session ID is followed by the folder of its store. Tested on "
+                 "of the older layout, from taskHistory.json and the task folders. Stored As says which. In the test "
+                 "an older task reopened in 4.1.30 had two rows with the same id, and Started (UTC) of the row with "
+                 "Session made from an older task was within a second before the first prompt sent after reopening. "
+                 "Started (UTC) of an older task is read from its id as milliseconds since 1970; in the test it was "
+                 "within 10 milliseconds of the first message. Record Updated (UTC) is the stored update time of the "
+                 "session, or the time stored in the task's history entry. It is not always the last message: a "
+                 "session marked failed after VS Code was closed had one minutes later. Used From, Status and Provider "
+                 "are as stored, and those three, Cline Version, Ended (UTC) and Parent Session have no value for "
+                 "older tasks. Ended (UTC) had no value for sessions left idle. In the test a session of VS Code was "
+                 "marked failed after VS Code was closed, although its request had been answered, so failed does not "
+                 "show that a request failed. Parent Session is the stored parent id; in the test it was filled on the "
+                 "one sub-agent session. Messages counts the session's rows in Cline Messages. Working Folder held one "
+                 "value on all rows. Session Name is the stored title, or else the stored prompt, which in the test "
+                 "was the first. Session ID is followed by the folder of its store. Tested on "
                  "cline_old_linux_known_20261222 (Cline 3.89.2 in VS Code) and cline_continue_linux_known_20261222 "
                  "(the same home folder after moving to 4.1.30, with the command line tool 3.0.77 added), on Linux. "
                  "Windows and macOS were not tested.",
@@ -85,8 +98,8 @@ __artifacts_v2__ = {
         "output_types": "standard",
         "artifact_icon": "list",
         "sample_data": {
-            "cline_old_linux_known_20261222": "Ubuntu 26.04 LTS aarch64, Cline 3.89.2 | 2 rows",
-            "cline_continue_linux_known_20261222": "Ubuntu 26.04 LTS aarch64, Cline 4.1.30, Cline CLI 3.0.77 | 15 rows",
+            "cline_old_linux_known_20261222": "Ubuntu 22.04 container on Ubuntu 26.04 LTS aarch64, Cline 3.89.2 | 2 rows",
+            "cline_continue_linux_known_20261222": "Ubuntu 22.04 container on Ubuntu 26.04 LTS aarch64, Cline 4.1.30, Cline CLI 3.0.77 | 15 rows",
         },
     },
     "clineToolCalls": {
@@ -101,14 +114,16 @@ __artifacts_v2__ = {
         "platforms": ("Windows", "macOS", "Linux"),
         "notes": "One row per tool call, joined to its result. In the newer layout the join is on the call id, and "
                  "Marked As Error is Yes when Cline stored the result as an error; in the test that was the case for a "
-                 "file edit and a command the user rejected, and the text of the result said so. In the older layout "
-                 "calls have no id, so the result is the one in the next request Cline sent to the model, Tool is the "
-                 "stored kind of the record, and Marked As Error has no value. Input is what the model asked for. When "
-                 "Result is blank no result was found; that does not show that the tool did not run. Calls in the "
-                 "messages copied from an older task are only listed under the older task. Session ID is followed by "
-                 "the folder of its store. Tested on cline_old_linux_known_20261222 (Cline 3.89.2 in VS Code) and "
-                 "cline_continue_linux_known_20261222 (the same home folder after moving to 4.1.30, with the command "
-                 "line tool 3.0.77 added), on Linux. Windows and macOS were not tested.",
+                 "file edit the user rejected and a command the user rejected, and the text of the result said so. In "
+                 "the older layout calls have no id, so the result is the one in the next request that starts with the "
+                 "result of a tool, Tool is the stored kind of the record, and Marked As Error has no value. Input is "
+                 "the stored input of the call, or in the older layout the text of the record. When Result and Result "
+                 "Time (UTC) are both blank no result was found; that does not show that the tool did not run. In the "
+                 "test the messages copied from an older task held their calls as text, so those calls are listed only "
+                 "under the older task. Session ID is followed by the folder of its store. Tested on "
+                 "cline_old_linux_known_20261222 (Cline 3.89.2 in VS Code) and cline_continue_linux_known_20261222 "
+                 "(the same home folder after moving to 4.1.30, with the command line tool 3.0.77 added), on Linux. "
+                 "Windows and macOS were not tested.",
         "paths": ("*/.cline/data/sessions/*.json", "*/.cline/data/db/sessions.db*",
                   "*/.cline/data/tasks/*/ui_messages.json", "*/.cline/data/state/taskHistory.json",
                   "*/globalStorage/saoudrizwan.claude-dev/tasks/*/ui_messages.json",
@@ -116,8 +131,8 @@ __artifacts_v2__ = {
         "output_types": "standard",
         "artifact_icon": "terminal",
         "sample_data": {
-            "cline_old_linux_known_20261222": "Ubuntu 26.04 LTS aarch64, Cline 3.89.2 | 2 rows",
-            "cline_continue_linux_known_20261222": "Ubuntu 26.04 LTS aarch64, Cline 4.1.30, Cline CLI 3.0.77 | 9 rows",
+            "cline_old_linux_known_20261222": "Ubuntu 22.04 container on Ubuntu 26.04 LTS aarch64, Cline 3.89.2 | 2 rows",
+            "cline_continue_linux_known_20261222": "Ubuntu 22.04 container on Ubuntu 26.04 LTS aarch64, Cline 4.1.30, Cline CLI 3.0.77 | 9 rows",
         },
     },
     "clineHubLogMessages": {
@@ -131,25 +146,25 @@ __artifacts_v2__ = {
         "category": "AI Assistants",
         "platforms": ("Windows", "macOS", "Linux"),
         "notes": "Reads the hub-events database, an event log of the background service that the command line tool "
-                 "used in the test. Messages that the session files also hold are left out; the log gives their "
-                 "number. In the test the rows were the prompt and the reply of a session removed with the history "
-                 "delete command, with their times. Session Still Stored is No when neither sessions.db nor the "
-                 "session files name the session. No does not by itself show that a person deleted it. Cline removes "
-                 "events older than 7 days by default, when the service cleans the log "
-                 "(https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/sdk/packages/core/src/hub/server/hub-event-log.ts#L21). "
+                 "used in the test. Messages that the session files also hold are left out; the log of the run gives "
+                 "their number. In the test the rows were the prompt and the reply of a session removed with the "
+                 "history delete command, with their times. Session Still Stored is No when neither sessions.db nor "
+                 "the session files name the session. No does not by itself show that a person deleted it. When the "
+                 "service cleans the log it removes, by default, events older than 7 days, and the oldest when there "
+                 "are more than 200,000 or 64 MiB "
+                 "(https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/sdk/packages/core/src/hub/server/hub-event-log.ts#L21-L23). "
                  "Sessions of the VS Code extension and prompts given on the command line were not in this log in the "
                  "test. Tools Called had no value on any row. Written By is explained in Cline Messages. Session ID is "
-                 "followed by the folder of its store. "
-                 "Tested on cline_old_linux_known_20261222 (Cline 3.89.2 in VS Code) and "
-                 "cline_continue_linux_known_20261222 (the same home folder after moving to 4.1.30, with the command "
-                 "line tool 3.0.77 added), on Linux. Windows and macOS were not tested.",
+                 "followed by the folder of its store. Tested on cline_old_linux_known_20261222 (Cline 3.89.2 in VS "
+                 "Code) and cline_continue_linux_known_20261222 (the same home folder after moving to 4.1.30, with the "
+                 "command line tool 3.0.77 added), on Linux. Windows and macOS were not tested.",
         "paths": ("*/.cline/data/db/hub-events*.db*", "*/.cline/data/sessions/*.json",
                   "*/.cline/data/db/sessions.db*"),
         "output_types": "standard",
         "artifact_icon": "trash-2",
         "sample_data": {
-            "cline_old_linux_known_20261222": "Ubuntu 26.04 LTS aarch64, Cline 3.89.2 | 0 rows",
-            "cline_continue_linux_known_20261222": "Ubuntu 26.04 LTS aarch64, Cline 4.1.30, Cline CLI 3.0.77 | 2 rows",
+            "cline_old_linux_known_20261222": "Ubuntu 22.04 container on Ubuntu 26.04 LTS aarch64, Cline 3.89.2 | 0 rows",
+            "cline_continue_linux_known_20261222": "Ubuntu 22.04 container on Ubuntu 26.04 LTS aarch64, Cline 4.1.30, Cline CLI 3.0.77 | 2 rows",
         },
     },
     "clinePromptHistory": {
@@ -169,18 +184,18 @@ __artifacts_v2__ = {
                  "so Time (UTC) is blank on those rows. The VS Code log of the extension holds the time, the session "
                  "id and up to the first 50 characters of each prompt sent "
                  "(https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/apps/vscode/src/sdk/vscode-session-host.ts#L210); "
-                 "only the first line of a prompt is read. The log of 3.89.2 did not hold prompts this way. In the "
-                 "test the history file still held the prompt of a session removed with the history delete command, "
-                 "and the log that of a session deleted in the extension. Line In File is the line of the file. Tested "
-                 "on cline_old_linux_known_20261222 (Cline 3.89.2 in VS Code) and cline_continue_linux_known_20261222 "
-                 "(the same home folder after moving to 4.1.30, with the command line tool 3.0.77 added), on Linux. "
-                 "Windows and macOS were not tested.",
+                 "only the first line of a prompt is read. In the test the log of 3.89.2 did not hold prompts this "
+                 "way, and no prompt was longer than 50 characters. In the test the history file still held the prompt "
+                 "of a session removed with the history delete command, and the log that of a session deleted in the "
+                 "extension. Line In File is the line of the file. Tested on cline_old_linux_known_20261222 (Cline "
+                 "3.89.2 in VS Code) and cline_continue_linux_known_20261222 (the same home folder after moving to "
+                 "4.1.30, with the command line tool 3.0.77 added), on Linux. Windows and macOS were not tested.",
         "paths": ("*/.cline/data/cache/user_input_history.jsonl", "*/logs/*/output_logging_*/*-Cline.log"),
         "output_types": "standard",
         "artifact_icon": "clock",
         "sample_data": {
-            "cline_old_linux_known_20261222": "Ubuntu 26.04 LTS aarch64, Cline 3.89.2 | 0 rows",
-            "cline_continue_linux_known_20261222": "Ubuntu 26.04 LTS aarch64, Cline 4.1.30, Cline CLI 3.0.77 | 16 rows",
+            "cline_old_linux_known_20261222": "Ubuntu 22.04 container on Ubuntu 26.04 LTS aarch64, Cline 3.89.2 | 0 rows",
+            "cline_continue_linux_known_20261222": "Ubuntu 22.04 container on Ubuntu 26.04 LTS aarch64, Cline 4.1.30, Cline CLI 3.0.77 | 16 rows",
         },
     },
 }
@@ -351,7 +366,7 @@ def _message(raw, is_lead):
 def _session_messages(stored):
     messages = [_message(raw, stored.get('agent', 'lead') == 'lead') for raw in _list(stored.get('messages'))
                 if isinstance(raw, dict)]
-    warnings = [number for number, message in enumerate(messages) if message['text'].startswith(_COPIED)]
+    warnings = [number for number, message in enumerate(messages) if message['text'].startswith(_COPIED) and not message['mode']]
     for number, message in enumerate(messages[:warnings[0] + 1] if warnings else []):
         # Cline stamps everything it copies from an older task with the time the task was reopened.
         message.update(time='', copied=number < warnings[0])
@@ -429,7 +444,8 @@ def _sessions(context):
                     session(path, task['id'], True)['row'] = task
         elif name == 'ui_messages.json':
             read.append(path)
-            session(path, os.path.basename(os.path.dirname(path)), True)['messages'] = _task_messages(_load(path))
+            session(path, os.path.basename(os.path.dirname(path)), True).update(
+                messages=_task_messages(_load(path)), file=path)
         elif '/sessions/' in _slashed(path) and name.endswith('.json') and not name.endswith('.compaction.json'):
             stored = _dict(_load(path))
             read.append(path)
@@ -437,6 +453,7 @@ def _sessions(context):
                 entry = session(path, stored.get('sessionId') or name.removesuffix('.messages.json'))
                 entry['messages'] = _session_messages(stored)
                 entry['origin'] = _dict(stored.get('origin'))
+                entry['file'] = path
             elif stored.get('session_id'):
                 entry = session(path, stored['session_id'])
                 entry['row'] = entry['row'] or stored
@@ -461,7 +478,7 @@ def clineMessages(context):
     sessions, read = _sessions(context)
     for key, session in sessions.items():
         for message in session['messages']:
-            media = [check_in_embedded_media(key[0], data, 'image in the message') for data in message['images']]
+            media = [check_in_embedded_media(session['file'], data, 'image in the message') for data in message['images']]
             data_list.append((message['time'], message['writer'], _name(session), message['text'],
                               [item for item in media if item],
                               ', '.join(str(call.get('name') or 'not named') for call in message['calls']),
@@ -472,7 +489,7 @@ def clineMessages(context):
 
 @artifact_processor
 def clineSessions(context):
-    data_headers = (('Started (UTC)', 'datetime'), ('Last Activity (UTC)', 'datetime'), ('Ended (UTC)', 'datetime'),
+    data_headers = (('Started (UTC)', 'datetime'), ('Record Updated (UTC)', 'datetime'), ('Ended (UTC)', 'datetime'),
                     'Session Name', 'Used From', 'Cline Version', 'Status', 'Provider', 'Model', 'Working Folder',
                     'Messages', 'Parent Session', 'Stored As', 'Session ID')
     data_list = []
@@ -485,7 +502,7 @@ def clineSessions(context):
                               row.get('cwdOnTaskInitialization') or '', count, '', 'Older task', _where(context, key)))
             continue
         origin = _dict(meta.get('sessionHistoryOrigin')) or session.get('origin', {})
-        copied = any(message['copied'] for message in session['messages'])
+        copied = meta.get('legacyTask') is True or any(message['copied'] for message in session['messages'])
         data_list.append((_iso(row.get('started_at')), _iso(row.get('updated_at')), _iso(row.get('ended_at')),
                           _name(session), row.get('source') or origin.get('source') or '',
                           origin.get('version') or '', row.get('status') or '',

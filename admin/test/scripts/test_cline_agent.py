@@ -127,6 +127,8 @@ class ClineTest(unittest.TestCase):
             rows = self.run_artifact('clineMessages')
         self.assertEqual([row['Media'] for row in rows], [['ref'], [], ['ref']])
         self.assertEqual([call.args[1] for call in check_in.call_args_list], [PNG, PNG])
+        self.assertEqual([pathlib.Path(call.args[0]).name for call in check_in.call_args_list],
+                         ['s.messages.json', 'ui_messages.json'])
         self.assertIn('could not be decoded', rows[1]['Message'])
 
     def test_tool_calls_join_on_the_id(self):
