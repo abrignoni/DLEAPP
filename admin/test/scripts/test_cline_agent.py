@@ -1,0 +1,195 @@
+"""Cline: who wrote a message, copied older tasks, tool results, sub-agents, removed sessions and prompts."""
+
+import base64
+import json
+import pathlib
+import sqlite3
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3]))
+
+from scripts.artifacts import clineAgent  # noqa: E402  pylint: disable=wrong-import-position
+
+PNG = b'\x89PNG\r\n\x1a\nimage'
+WARNING = 'Warning: this is a legacy conversation, which means tool names may have changed. Please.'
+
+
+class Context:
+    def __init__(self, root):
+        self.root = pathlib.Path(root)
+
+    def get_files_found(self):
+        return [str(path) for path in self.root.rglob('*') if path.is_file()]
+
+    def get_relative_path(self, path):
+        return pathlib.Path(path).relative_to(self.root).as_posix()
+
+
+def text(value):
+    return [{'type': 'text', 'text': value}]
+
+
+def prompt(value, mode='act'):
+    return text(f'<user_input mode="{mode}">{value}</user_input>')
+
+
+class ClineTest(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = pathlib.Path(folder.name)
+
+    def write(self, path, content):
+        path = self.root / path
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content if isinstance(content, str) else json.dumps(content), encoding='utf-8')
+
+    def session(self, messages, home='a', session_id='s', agent='lead', name=None):
+        """messages: (role, content, extra fields), stored one second apart with ids m1, m2..."""
+        self.write(f'{home}/.cline/data/sessions/{session_id.partition("__")[0]}/{name or session_id}.messages.json', {
+            'agent': agent, 'sessionId': session_id, 'messages': [
+                {'id': f'm{number}', 'role': role, 'content': content, 'ts': number * 1000, **extra}
+                for number, (role, content, extra) in enumerate(messages, 1)]})
+
+    def task(self, records, task_id='1797995210642', home='a'):
+        base = f'{home}/.config/Code/User/globalStorage/saoudrizwan.claude-dev'
+        self.write(f'{base}/tasks/{task_id}/ui_messages.json', records)
+        self.write(f'{base}/state/taskHistory.json', [{'id': task_id, 'ts': 1797995260976, 'task': 'first'}])
+
+    def run_artifact(self, name):
+        headers, rows, read = getattr(clineAgent, name).__wrapped__(Context(self.root))
+        names = [header[0] if isinstance(header, tuple) else header for header in headers]
+        for row in rows:
+            self.assertEqual(len(row), len(names))
+        self.read = read
+        return [dict(zip(names, row)) for row in rows]
+
+    def test_who_wrote_each_message(self):
+        self.session([('user', prompt('question', 'plan'), {}), ('user', text('[SYSTEM] not complete'), {}),
+                      ('assistant', [{'type': 'thinking', 'thinking': 'secret'}], {}),
+                      ('user', [{'type': 'tool_result', 'tool_use_id': 'x', 'content': 'output'}], {}),
+                      ('assistant', text('refused'), {'metadata': {'displayRole': 'error'}}),
+                      ('user', text('summary'), {'metadata': {'kind': 'compaction_summary', 'displayRole': 'system'}}),
+                      ('user', prompt('[SYSTEM] typed by a person'), {}), ('user', 'plain text', {})])
+        rows = self.run_artifact('clineMessages')
+        self.assertEqual([row['Written By'] for row in rows],
+                         ['User', 'Cline', 'Model', 'Tool', 'Cline', 'Cline', 'User', 'User'])
+        self.assertEqual((rows[0]['Message'], rows[0]['Mode']), ('question', 'plan'))
+        self.assertEqual(rows[2]['Message'], '[thinking not shown]')
+        self.assertEqual(rows[4]['Record Kind'], 'error')
+
+    def test_sub_agent_prompt_is_not_a_persons(self):
+        self.session([('user', text('task'), {}), ('assistant', text('done'), {})], session_id='s__agent_1',
+                     agent='subagent', name='agent_1')
+        self.assertEqual([row['Written By'] for row in self.run_artifact('clineMessages')],
+                         ['Model (parent agent)', 'Model'])
+
+    def test_copied_messages_lose_the_time_of_the_reopening(self):
+        self.session([('user', text('<task>\nold\n</task>'), {}), ('assistant', text('old answer'), {}),
+                      ('user', text(WARNING), {}), ('user', prompt('new'), {})])
+        rows = self.run_artifact('clineMessages')
+        self.assertEqual([row['Time (UTC)'] == '' for row in rows], [True, True, True, False])
+        self.assertEqual([row['Copied From Older Task'] for row in rows], ['Yes', 'Yes', '', ''])
+        self.assertEqual([row['Written By'] for row in rows], ['User or Cline', 'Model', 'Cline', 'User'])
+        self.assertEqual(self.run_artifact('clineSessions')[0]['Stored As'], 'Session made from an older task')
+
+    def test_older_task(self):
+        denied = "[execute_command for 'ls'] Result:\nThe user denied this operation.\n\n\n# task_progress RECOMMENDED\nx"
+        self.task([{'ts': 1797995210652, 'say': 'task', 'text': 'first'}, {'ts': 2000, 'say': 'checkpoint_created'},
+                   {'ts': 3000, 'say': 'api_req_started', 'text': json.dumps({'request': '<task>first</task>'})},
+                   {'ts': 4000, 'say': 'text', 'text': '', 'partial': True},
+                   {'ts': 5000, 'ask': 'command', 'text': 'lsREQ_APP'},
+                   {'ts': 6000, 'say': 'api_req_started', 'text': json.dumps({'request': denied})},
+                   {'ts': 7000, 'say': 'user_feedback', 'text': 'next', 'files': ['/w/a.txt']},
+                   {'ts': 8000, 'say': 'kind_of_the_future', 'text': 'something'}])
+        rows = self.run_artifact('clineMessages')
+        self.assertEqual([(row['Written By'], row['Message']) for row in rows], [
+            ('User', 'first'), ('Model', 'ls'),
+            ('Tool', "[execute_command for 'ls'] Result:\nThe user denied this operation."),
+            ('User', 'next\n[file: /w/a.txt]'), ('Cline', 'something')])
+        call = self.run_artifact('clineToolCalls')[0]
+        self.assertEqual((call['Tool'], call['Input']), ('command', 'ls'))
+        self.assertIn('denied', call['Result'])
+        self.assertEqual(call['Result Time (UTC)'].timestamp(), 6)
+        session = self.run_artifact('clineSessions')[0]
+        self.assertEqual((session['Started (UTC)'].timestamp(), session['Messages']), (1797995210.642, 5))
+
+    def test_images(self):
+        self.session([('user', [*prompt('look'), {'type': 'image', 'data': base64.b64encode(PNG).decode()}], {}),
+                      ('user', [*prompt('bad'), {'type': 'image', 'data': 'not base64!'}], {})])
+        self.task([{'ts': 1, 'say': 'task', 'text': 'look',
+                    'images': ['data:image/png;base64,' + base64.b64encode(PNG).decode()]}])
+        with mock.patch.object(clineAgent, 'check_in_embedded_media', return_value='ref') as check_in:
+            rows = self.run_artifact('clineMessages')
+        self.assertEqual([row['Media'] for row in rows], [['ref'], [], ['ref']])
+        self.assertEqual([call.args[1] for call in check_in.call_args_list], [PNG, PNG])
+        self.assertIn('could not be decoded', rows[1]['Message'])
+
+    def test_tool_calls_join_on_the_id(self):
+        use = {'type': 'tool_use', 'id': 'x', 'name': 'run_commands', 'input': {'commands': ['ls']}}
+        self.session([('assistant', [use], {}),
+                      ('user', [{'type': 'tool_result', 'tool_use_id': 'other', 'content': 'not this'}], {}),
+                      ('user', [{'type': 'tool_result', 'tool_use_id': 'x', 'content': text('rejected'),
+                                 'is_error': True}], {}), ('assistant', [{**use, 'id': 'y'}], {})])
+        rows = self.run_artifact('clineToolCalls')
+        self.assertEqual([(row['Result'], row['Marked As Error']) for row in rows], [('rejected', 'Yes'), ('', '')])
+
+    def test_two_users_with_the_same_session_id_stay_apart(self):
+        for home in 'ab':
+            self.session([('user', prompt(f'from {home}'), {})], home=home)
+        rows = self.run_artifact('clineMessages')
+        self.assertEqual([(row['Message'], row['Session ID']) for row in rows],
+                         [('from a', 's in a/.cline/data'), ('from b', 's in b/.cline/data')])
+
+    def test_one_unreadable_file_does_not_cost_the_others(self):
+        self.session([('user', prompt('kept'), {})])
+        self.write('a/.cline/data/sessions/t/t.messages.json', '{"messages": [')
+        self.assertEqual([row['Message'] for row in self.run_artifact('clineMessages')], ['kept'])
+
+    def hub(self, events):
+        path = self.root / 'a/.cline/data/db/hub-events-x.db'
+        path.parent.mkdir(parents=True, exist_ok=True)
+        db = sqlite3.connect(path)
+        db.execute('CREATE TABLE hub_events (sequence INTEGER PRIMARY KEY, event, session_id, envelope_json, created_at)')
+        db.executemany('INSERT INTO hub_events (session_id, envelope_json) VALUES (?, ?)',
+                       [(session_id, json.dumps({'payload': payload})) for session_id, payload in events])
+        db.commit()
+        db.close()
+
+    def test_hub_log_gives_what_the_session_files_do_not(self):
+        def asked(messages, **snapshot):
+            return {'payload': {'context': {'snapshot': {'messages': messages, **snapshot}}}}
+        self.session([('user', prompt('kept'), {})])
+        self.session([('user', text('task'), {})], session_id='s__agent_1', agent='subagent', name='agent_1')
+        self.hub([('s', asked([{'id': 'm1', 'role': 'user', 'content': prompt('kept'), 'createdAt': 1000}])),
+                  ('s', asked([{'id': 'm1', 'role': 'user', 'content': text('task')}], agentId='agent_1',
+                              parentAgentId='agent_0')),
+                  ('gone', asked([{'id': 'g1', 'role': 'user', 'content': prompt('removed'), 'createdAt': 5000}])),
+                  ('gone', {'result': {'messages': [
+                      {'id': 'g1', 'role': 'user', 'content': prompt('removed'), 'ts': 5001},
+                      {'id': 'g2', 'role': 'assistant', 'content': text('answer'), 'ts': 6000}]}}),
+                  ('gone', asked([{'id': 'g3', 'role': 'user', 'content': text('task'), 'createdAt': 7000}],
+                                 agentId='agent_2', parentAgentId='agent_0'))])
+        rows = self.run_artifact('clineHubLogMessages')
+        self.assertEqual([(row['Written By'], row['Message'], row['Session Still Stored']) for row in rows],
+                         [('User', 'removed', 'No'), ('Model', 'answer', 'No'), ('Model (parent agent)', 'task', 'No')])
+        self.assertEqual(rows[0]['Time (UTC)'].timestamp(), 5.001)
+        self.assertTrue(self.read.endswith('hub-events-x.db'))
+
+    def test_prompt_history(self):
+        self.write('a/.cline/data/cache/user_input_history.jsonl', '{"prompt":"typed","ts":1797995478852}\nbroken\n')
+        self.write('a/.config/Code/logs/1/window1/exthost/output_logging_1/1-Cline.log',
+                   'x\n2026-12-23T03:09:24.504Z LOG [VscodeSessionHost] send() called: sessionId=s1, prompt=a, b=c\n'
+                   '2026-12-23T03:09:24.617Z LOG [VscodeSessionHost] send() completed: text=answer\n')
+        rows = self.run_artifact('clinePromptHistory')
+        self.assertEqual([(row['Prompt'], row['Line In File'], row['Session ID']) for row in rows],
+                         [('typed', 1, ''), ('a, b=c', 2, 's1')])
+        self.assertEqual((rows[0]['Time (UTC)'], rows[1]['Time (UTC)'].isoformat()),
+                         ('', '2026-12-23T03:09:24.504000+00:00'))
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -1,0 +1,589 @@
+"""Messages, sessions, tool calls and typed prompts of Cline, an AI coding agent, for DLEAPP.
+
+Author: @AlexisBrignoni, Claude.
+"""
+
+__artifacts_v2__ = {
+    "clineMessages": {
+        "name": "Cline Messages",
+        "description": "Messages of Cline AI coding agent sessions: the user's prompts, the model's replies and the "
+                       "output of tools.",
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-12-22",
+        "last_update_date": "2026-12-22",
+        "requirements": "none",
+        "category": "AI Assistants",
+        "platforms": ("Windows", "macOS", "Linux"),
+        "notes": "Reads two layouts. Cline 4.1.30 and its command line tool 3.0.77 keep a .messages.json file per "
+                 "session in .cline/data/sessions; 3.89.2 kept a ui_messages.json file per task in the extension's "
+                 "storage folder. The older tasks stayed there after the update. Written By is worked out from the "
+                 "content, because Cline stores tool output and some of its own text under the user role. User: a "
+                 "prompt. Tool: the output of a tool. Cline: an error, a notice or text Cline adds itself, such as the "
+                 "[SYSTEM] request it sends in a run with everything approved. Model (parent agent): the task a model "
+                 "gave to a sub-agent. Reopening an older task in 4.1.30 made a new session with the task's messages "
+                 "copied into it, without their times "
+                 "(https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/apps/vscode/src/sdk/legacy-task-handling.ts#L123-L170), "
+                 "and gave them all the time of the reopening. For those rows Time (UTC) is blank, Copied From Older "
+                 "Task is Yes, and Written By says User or Cline where the copy mixes both; the older task's own rows "
+                 "have the times. Mode is the mode stored with a prompt; in the test it was yolo for a run started "
+                 "with --auto-approve true. Record Kind is the stored kind of an older task's record, or the stored "
+                 "mark on a newer message. An older task's api_req_started row is the result of a tool as Cline sent "
+                 "it to the model, such as that the user denied a command; the text Cline adds after the result is "
+                 "left out. A record of an older task whose kind is not known here is shown as written by Cline. Media "
+                 "is an image attached to a prompt. Media had no value on any row of 3.89.2 and Mode had no value on any row of it. The model's thinking is not shown. A session deleted in the app or "
+                 "with the history delete command left no rows here; see Cline Hub Log Messages and Cline Prompt "
+                 "History. A data folder moved with Cline's environment settings is not found. The settings files, "
+                 "which can hold API keys, the search index, the checkpoints and the schedule, task and team databases "
+                 "are not read. Session ID is followed by the folder of its store. Tested on "
+                 "cline_old_linux_known_20261222 (Cline 3.89.2 in VS Code) and cline_continue_linux_known_20261222 "
+                 "(the same home folder after moving to 4.1.30, with the command line tool 3.0.77 added), on Linux. "
+                 "Windows and macOS were not tested.",
+        "paths": ("*/.cline/data/sessions/*.json", "*/.cline/data/db/sessions.db*",
+                  "*/.cline/data/tasks/*/ui_messages.json", "*/.cline/data/state/taskHistory.json",
+                  "*/globalStorage/saoudrizwan.claude-dev/tasks/*/ui_messages.json",
+                  "*/globalStorage/saoudrizwan.claude-dev/state/taskHistory.json"),
+        "output_types": "standard",
+        "artifact_icon": "message-square",
+        "sample_data": {
+            "cline_old_linux_known_20261222": "Ubuntu 26.04 LTS aarch64, Cline 3.89.2 | 21 rows",
+            "cline_continue_linux_known_20261222": "Ubuntu 26.04 LTS aarch64, Cline 4.1.30, Cline CLI 3.0.77 | 84 rows",
+        },
+        "data_views": {"conversation": {
+            "conversationDiscriminatorColumn": "Session ID", "conversationLabelColumn": "Session Name",
+            "directionColumn": "Written By", "directionSentValue": "User", "textColumn": "Message",
+            "timeColumn": "Time (UTC)", "mediaColumn": "Media"}},
+    },
+    "clineSessions": {
+        "name": "Cline Sessions",
+        "description": "Sessions of the Cline AI coding agent, with their times, working folder, model, status and "
+                       "number of messages.",
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-12-22",
+        "last_update_date": "2026-12-22",
+        "requirements": "none",
+        "category": "AI Assistants",
+        "platforms": ("Windows", "macOS", "Linux"),
+        "notes": "One row per session, from sessions.db and the .json files in .cline/data/sessions, and one per task "
+                 "of the older layout, from taskHistory.json and the task folders. Stored As says which. An older task "
+                 "reopened in 4.1.30 has two rows with the same id; Started (UTC) of the row with Session made from an "
+                 "older task is the time it was reopened. Started (UTC) of an older task is its id, which is a time in "
+                 "milliseconds; in the test it was within 10 milliseconds of the first message. Used From, Status and "
+                 "Provider are as stored, and those three, Cline Version, Ended (UTC) and Parent Session have no value "
+                 "for older tasks. Ended (UTC) had no value for sessions left idle. In the test a session of VS Code "
+                 "was marked failed after VS Code was closed, although its request had been answered, so failed does "
+                 "not show that a request failed. Parent Session is filled for a sub-agent. Messages counts the "
+                 "session's rows in Cline Messages. Working Folder held one value on all rows. Session Name is the "
+                 "stored title or the first prompt. Session ID is followed by the folder of its store. Tested on "
+                 "cline_old_linux_known_20261222 (Cline 3.89.2 in VS Code) and cline_continue_linux_known_20261222 "
+                 "(the same home folder after moving to 4.1.30, with the command line tool 3.0.77 added), on Linux. "
+                 "Windows and macOS were not tested.",
+        "paths": ("*/.cline/data/sessions/*.json", "*/.cline/data/db/sessions.db*",
+                  "*/.cline/data/tasks/*/ui_messages.json", "*/.cline/data/state/taskHistory.json",
+                  "*/globalStorage/saoudrizwan.claude-dev/tasks/*/ui_messages.json",
+                  "*/globalStorage/saoudrizwan.claude-dev/state/taskHistory.json"),
+        "output_types": "standard",
+        "artifact_icon": "list",
+        "sample_data": {
+            "cline_old_linux_known_20261222": "Ubuntu 26.04 LTS aarch64, Cline 3.89.2 | 2 rows",
+            "cline_continue_linux_known_20261222": "Ubuntu 26.04 LTS aarch64, Cline 4.1.30, Cline CLI 3.0.77 | 15 rows",
+        },
+    },
+    "clineToolCalls": {
+        "name": "Cline Tool Calls",
+        "description": "Tools the AI model called through Cline, such as shell commands and file edits, with their "
+                       "input and the result returned.",
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-12-22",
+        "last_update_date": "2026-12-22",
+        "requirements": "none",
+        "category": "AI Assistants",
+        "platforms": ("Windows", "macOS", "Linux"),
+        "notes": "One row per tool call, joined to its result. In the newer layout the join is on the call id, and "
+                 "Marked As Error is Yes when Cline stored the result as an error; in the test that was the case for a "
+                 "file edit and a command the user rejected, and the text of the result said so. In the older layout "
+                 "calls have no id, so the result is the one in the next request Cline sent to the model, Tool is the "
+                 "stored kind of the record, and Marked As Error has no value. Input is what the model asked for. When "
+                 "Result is blank no result was found; that does not show that the tool did not run. Calls in the "
+                 "messages copied from an older task are only listed under the older task. Session ID is followed by "
+                 "the folder of its store. Tested on cline_old_linux_known_20261222 (Cline 3.89.2 in VS Code) and "
+                 "cline_continue_linux_known_20261222 (the same home folder after moving to 4.1.30, with the command "
+                 "line tool 3.0.77 added), on Linux. Windows and macOS were not tested.",
+        "paths": ("*/.cline/data/sessions/*.json", "*/.cline/data/db/sessions.db*",
+                  "*/.cline/data/tasks/*/ui_messages.json", "*/.cline/data/state/taskHistory.json",
+                  "*/globalStorage/saoudrizwan.claude-dev/tasks/*/ui_messages.json",
+                  "*/globalStorage/saoudrizwan.claude-dev/state/taskHistory.json"),
+        "output_types": "standard",
+        "artifact_icon": "terminal",
+        "sample_data": {
+            "cline_old_linux_known_20261222": "Ubuntu 26.04 LTS aarch64, Cline 3.89.2 | 2 rows",
+            "cline_continue_linux_known_20261222": "Ubuntu 26.04 LTS aarch64, Cline 4.1.30, Cline CLI 3.0.77 | 9 rows",
+        },
+    },
+    "clineHubLogMessages": {
+        "name": "Cline Hub Log Messages",
+        "description": "Messages in the event log of Cline's background service that the session files do not hold, "
+                       "such as those of a deleted session.",
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-12-22",
+        "last_update_date": "2026-12-22",
+        "requirements": "none",
+        "category": "AI Assistants",
+        "platforms": ("Windows", "macOS", "Linux"),
+        "notes": "Reads the hub-events database, an event log of the background service that the command line tool "
+                 "used in the test. Messages that the session files also hold are left out; the log gives their "
+                 "number. In the test the rows were the prompt and the reply of a session removed with the history "
+                 "delete command, with their times. Session Still Stored is No when neither sessions.db nor the "
+                 "session files name the session. No does not by itself show that a person deleted it. Cline removes "
+                 "events older than 7 days by default, when the service cleans the log "
+                 "(https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/sdk/packages/core/src/hub/server/hub-event-log.ts#L21). "
+                 "Sessions of the VS Code extension and prompts given on the command line were not in this log in the "
+                 "test. Tools Called had no value on any row. Written By is explained in Cline Messages. Session ID is followed by the folder of its store. "
+                 "Tested on cline_old_linux_known_20261222 (Cline 3.89.2 in VS Code) and "
+                 "cline_continue_linux_known_20261222 (the same home folder after moving to 4.1.30, with the command "
+                 "line tool 3.0.77 added), on Linux. Windows and macOS were not tested.",
+        "paths": ("*/.cline/data/db/hub-events*.db*", "*/.cline/data/sessions/*.json",
+                  "*/.cline/data/db/sessions.db*"),
+        "output_types": "standard",
+        "artifact_icon": "trash-2",
+        "sample_data": {
+            "cline_old_linux_known_20261222": "Ubuntu 26.04 LTS aarch64, Cline 3.89.2 | 0 rows",
+            "cline_continue_linux_known_20261222": "Ubuntu 26.04 LTS aarch64, Cline 4.1.30, Cline CLI 3.0.77 | 2 rows",
+        },
+    },
+    "clinePromptHistory": {
+        "name": "Cline Prompt History",
+        "description": "Prompts sent to Cline, as kept in its command line history file and its VS Code log, which can "
+                       "still hold those of removed sessions.",
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-12-22",
+        "last_update_date": "2026-12-22",
+        "requirements": "none",
+        "category": "AI Assistants",
+        "platforms": ("Windows", "macOS", "Linux"),
+        "notes": "Reads two kinds of file. user_input_history.jsonl holds up to 20 different prompts typed in the "
+                 "command line tool, oldest first. It stores a time on each line, but Cline writes all of them again "
+                 "with the current time whenever a prompt is added "
+                 "(https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/apps/cli/src/utils/input-history.ts#L64-L68), "
+                 "so Time (UTC) is blank on those rows. The VS Code log of the extension holds the time, the session "
+                 "id and up to the first 50 characters of each prompt sent "
+                 "(https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/apps/vscode/src/sdk/vscode-session-host.ts#L210); "
+                 "only the first line of a prompt is read. The log of 3.89.2 did not hold prompts this way. In the "
+                 "test the history file still held the prompt of a session removed with the history delete command, "
+                 "and the log that of a session deleted in the extension. Line In File is the line of the file. Tested "
+                 "on cline_old_linux_known_20261222 (Cline 3.89.2 in VS Code) and cline_continue_linux_known_20261222 "
+                 "(the same home folder after moving to 4.1.30, with the command line tool 3.0.77 added), on Linux. "
+                 "Windows and macOS were not tested.",
+        "paths": ("*/.cline/data/cache/user_input_history.jsonl", "*/logs/*/output_logging_*/*-Cline.log"),
+        "output_types": "standard",
+        "artifact_icon": "clock",
+        "sample_data": {
+            "cline_old_linux_known_20261222": "Ubuntu 26.04 LTS aarch64, Cline 3.89.2 | 0 rows",
+            "cline_continue_linux_known_20261222": "Ubuntu 26.04 LTS aarch64, Cline 4.1.30, Cline CLI 3.0.77 | 16 rows",
+        },
+    },
+}
+
+import base64
+import binascii
+import json
+import os
+import re
+from datetime import datetime, timedelta, timezone
+
+from scripts.ilapfuncs import (artifact_processor, check_in_embedded_media, does_table_exist_in_db,
+                               get_sqlite_db_records, logfunc, null_absent_columns, sqlite_databases)
+
+_EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
+_STORE = re.compile(r'.*?/(?:\.cline/data|globalStorage/saoudrizwan\.claude-dev)(?=/)')
+_PROMPT = re.compile(r'<user_input\b[^>]*\bmode="(\w+)"[^>]*>(.*?)</user_input>', re.DOTALL)
+_TOOL_RESULT = re.compile(r"\[(?!attempt_completion)(\w+)[^\n]*\] Result:\n")
+_LOGGED = re.compile(r'(\S+Z) LOG \[VscodeSessionHost\] send\(\) called: sessionId=([^,]*), prompt=(.*)')
+
+# The message Cline adds after the messages it copies from an older task.
+_COPIED = 'Warning: this is a legacy conversation, which means tool names may have changed.'
+
+# Who writes each kind of record in ui_messages.json. Every other kind is Cline's own.
+_KINDS = {
+    **dict.fromkeys(('task', 'user_feedback', 'user_feedback_diff'), 'User'),
+    **dict.fromkeys(('command_output', 'browser_action_result', 'mcp_server_response'), 'Tool'),
+    **dict.fromkeys(('text', 'reasoning', 'completion_result', 'plan_completion_result', 'followup',
+                     'plan_mode_respond', 'act_mode_respond', 'new_task', 'condense', 'summarize_task', 'report_bug'),
+                    'Model'),
+}
+_TOOL_KINDS = ('command', 'tool', 'browser_action_launch', 'browser_action', 'use_mcp_server', 'use_subagents')
+_NOT_MESSAGES = ('api_req_finished', 'api_req_retried', 'checkpoint_created', 'deleted_api_reqs')
+
+
+def _ms(value):
+    """A stored count of milliseconds since 1970 as a UTC time."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return ''
+    try:
+        return _EPOCH + timedelta(milliseconds=value)
+    except (OverflowError, ValueError) as exc:
+        logfunc(f'Cline: a stored time could not be read: {type(exc).__name__}')
+        return ''
+
+
+def _iso(value):
+    if not value:
+        return ''
+    try:
+        return datetime.fromisoformat(str(value).replace('Z', '+00:00')).astimezone(timezone.utc)
+    except ValueError:
+        logfunc('Cline: a stored time has a shape that is not read')
+        return ''
+
+
+def _dict(value):
+    return value if isinstance(value, dict) else {}
+
+
+def _list(value):
+    return value if isinstance(value, list) else []
+
+
+def _parse(value, what):
+    try:
+        return json.loads(value)
+    except (TypeError, ValueError):
+        logfunc(f'Cline: {what} could not be read as JSON')
+        return None
+
+
+def _load(path):
+    with open(path, encoding='utf-8', errors='replace') as stored:
+        return _parse(stored.read(), os.path.basename(path))
+
+
+def _shown(value):
+    return value if isinstance(value, str) else '' if value is None else json.dumps(value, ensure_ascii=False)
+
+
+def _slashed(path):
+    return str(path).replace('\\', '/')
+
+
+def _store(path):
+    """The folder of one Cline store, so two users' sessions are never mixed."""
+    found = _STORE.match(_slashed(path))
+    return found[0] if found else ''
+
+
+def _unwrapped(text):
+    """A prompt without the tag Cline puts around it, and the mode the tag names."""
+    found = _PROMPT.search(text)
+    return (_PROMPT.sub(lambda tag: tag[2], text), found[1]) if found else (text, '')
+
+
+def _image(data, texts, images):
+    try:
+        images.append(base64.b64decode(data, validate=True))
+    except (binascii.Error, TypeError, ValueError):
+        logfunc('Cline: an image in a message could not be decoded')
+        texts.append('[image that could not be decoded]')
+
+
+def _result_text(content):
+    """What a tool returned, with the size of an image or a file's data instead of the data."""
+    if not isinstance(content, list):
+        return _shown(content)
+    texts = []
+    for part in content:
+        part_type = _dict(part).get('type')
+        if part_type == 'text':
+            texts.append(str(part.get('text') or ''))
+        elif part_type in ('image', 'media'):
+            texts.append(f'[{part_type} returned by the tool, not shown]')
+        else:
+            texts.append(_shown(part))
+    return '\n'.join(texts)
+
+
+def _message(raw, is_lead):
+    """One message of a .messages.json file or of the hub log."""
+    content = raw.get('content')
+    content = content if isinstance(content, list) else [{'type': 'text', 'text': _shown(content)}]
+    note = _dict(raw.get('metadata'))
+    message = {'time': _ms(raw.get('ts', raw.get('createdAt'))), 'mode': '', 'images': [], 'calls': [], 'results': [],
+               'kind': str(note.get('displayRole') or note.get('kind') or ''), 'copied': False, 'id': raw.get('id')}
+    texts, prompted = [], False
+    for part in content:
+        part, part_type = _dict(part), _dict(part).get('type')
+        if part_type == 'text':
+            text, mode = _unwrapped(str(part.get('text') or ''))
+            prompted, message['mode'] = prompted or bool(mode), message['mode'] or mode
+            texts.append(text)
+        elif part_type == 'image':
+            _image(part.get('data'), texts, message['images'])
+        elif part_type == 'tool_use':
+            message['calls'].append(part)
+        elif part_type == 'tool_result':
+            message['results'].append(part)
+            texts.append(_result_text(part.get('content')))
+        elif part_type in ('thinking', 'redacted_thinking'):
+            texts.append('[thinking not shown]')
+        elif part_type == 'file':
+            texts.append(f"[file: {part.get('path')}]\n{_shown(part.get('content'))}")
+        elif part_type == 'media':
+            texts.append('[media made by the model, not shown]')
+        else:
+            texts.append(_shown(part))
+    message['text'] = '\n'.join(texts)
+    role = raw.get('role')
+    if message['kind']:
+        message['writer'] = 'Cline'
+    elif role == 'assistant':
+        message['writer'] = 'Model'
+    elif message['results']:
+        message['writer'] = 'Tool'
+    elif role != 'user':
+        message['writer'] = _shown(role)
+    elif not is_lead:
+        message['writer'] = 'Model (parent agent)'
+    else:
+        message['writer'] = 'Cline' if not prompted and message['text'].startswith(('[SYSTEM]', _COPIED)) else 'User'
+    return message
+
+
+def _session_messages(stored):
+    messages = [_message(raw, stored.get('agent', 'lead') == 'lead') for raw in _list(stored.get('messages'))
+                if isinstance(raw, dict)]
+    warnings = [number for number, message in enumerate(messages) if message['text'].startswith(_COPIED)]
+    for number, message in enumerate(messages[:warnings[0] + 1] if warnings else []):
+        # Cline stamps everything it copies from an older task with the time the task was reopened.
+        message.update(time='', copied=number < warnings[0])
+        if message['copied'] and message['writer'] == 'User':
+            message['writer'] = 'User or Cline'
+    return messages
+
+
+def _task_messages(stored):
+    """The records of an older task's ui_messages.json that hold a message."""
+    messages, waiting = [], []
+    for record in _list(stored):
+        if not isinstance(record, dict):
+            continue
+        kind = str(record.get('say') or record.get('ask') or '')
+        text = _shown(record.get('text'))
+        message = {'time': _ms(record.get('ts')), 'mode': '', 'images': [], 'calls': [], 'results': [], 'kind': kind,
+                   'copied': False, 'id': None, 'writer': _KINDS.get(kind, 'Cline'), 'text': text}
+        if kind == 'api_req_started':
+            # Cline sends the result of a tool to the model in its next request.
+            request = _shown(_dict(_parse(text, 'a request in ui_messages.json')).get('request')) if text else ''
+            if not _TOOL_RESULT.match(request):
+                continue
+            message.update(writer='Tool', text=re.split(r'\n+(?:# task_progress |<environment_details>)', request)[0])
+            for call in waiting:
+                call.update(result=message['text'], result_time=message['time'])
+            waiting = []
+        elif kind in _TOOL_KINDS:
+            message.update(writer='Model', text=text.removesuffix('REQ_APP') if kind == 'command' else text)
+            call = {'name': kind, 'input': message['text'], 'result': '', 'result_time': '', 'error': ''}
+            message['calls'].append(call)
+            # Tools run one at a time, so a result belongs to the last call before it.
+            waiting = [call]
+        elif kind in _NOT_MESSAGES:
+            continue
+        elif kind == 'reasoning' and text:
+            message['text'] = '[thinking not shown]'
+        for image in _list(record.get('images')):
+            _image(str(image).partition(';base64,')[2], [], message['images'])
+        files = [f'[file: {name}]' for name in _list(record.get('files'))]
+        message['text'] = '\n'.join(filter(None, [message['text'], *files]))
+        if message['text'] or message['images']:
+            messages.append(message)
+    return messages
+
+
+def _new_session(session_id, is_task=False):
+    return {'id': session_id, 'is_task': is_task, 'row': {}, 'meta': {}, 'messages': [], 'read': set()}
+
+
+def _sessions(context):
+    """Every session in the files found, by store and id, and the files read."""
+    sessions, read = {}, []
+    files = sorted(path for path in map(str, context.get_files_found()) if os.path.isfile(path) and _store(path))
+
+    def session(path, session_id, is_task=False):
+        return sessions.setdefault((_store(path), is_task, str(session_id)), _new_session(str(session_id), is_task))
+
+    for path in sqlite_databases(files):
+        if os.path.basename(path) != 'sessions.db' or not does_table_exist_in_db(path, 'sessions'):
+            continue
+        read.append(path)
+        for row in get_sqlite_db_records(path, null_absent_columns(
+                path, 'SELECT session_id, source, started_at, ended_at, updated_at, status, provider, model, cwd, '
+                      'parent_session_id, prompt, metadata_json FROM sessions ORDER BY started_at, rowid')):
+            row = dict(zip(row.keys(), row))
+            session(path, row['session_id']).update(row=row, meta=_dict(_parse(row['metadata_json'] or '{}',
+                                                                              'metadata of a session')))
+    for path in files:
+        name = os.path.basename(path)
+        if name == 'taskHistory.json':
+            read.append(path)
+            for task in _list(_load(path)):
+                if _dict(task).get('id'):
+                    session(path, task['id'], True)['row'] = task
+        elif name == 'ui_messages.json':
+            read.append(path)
+            session(path, os.path.basename(os.path.dirname(path)), True)['messages'] = _task_messages(_load(path))
+        elif '/sessions/' in _slashed(path) and name.endswith('.json') and not name.endswith('.compaction.json'):
+            stored = _dict(_load(path))
+            read.append(path)
+            if name.endswith('.messages.json'):
+                entry = session(path, stored.get('sessionId') or name.removesuffix('.messages.json'))
+                entry['messages'] = _session_messages(stored)
+                entry['origin'] = _dict(stored.get('origin'))
+            elif stored.get('session_id'):
+                entry = session(path, stored['session_id'])
+                entry['row'] = entry['row'] or stored
+                entry['meta'] = entry['meta'] or _dict(stored.get('metadata'))
+    return sessions, '\n'.join(read)
+
+
+def _name(session):
+    row = session['row']
+    return _unwrapped(str(session['meta'].get('title') or row.get('prompt') or row.get('task') or ''))[0]
+
+
+def _where(context, key):
+    return f'{key[2]} in {context.get_relative_path(key[0])}'
+
+
+@artifact_processor
+def clineMessages(context):
+    data_headers = (('Time (UTC)', 'datetime'), 'Written By', 'Session Name', 'Message', ('Media', 'media'),
+                    'Tools Called', 'Mode', 'Record Kind', 'Copied From Older Task', 'Session ID')
+    data_list = []
+    sessions, read = _sessions(context)
+    for key, session in sessions.items():
+        for message in session['messages']:
+            media = [check_in_embedded_media(key[0], data, 'image in the message') for data in message['images']]
+            data_list.append((message['time'], message['writer'], _name(session), message['text'],
+                              [item for item in media if item],
+                              ', '.join(str(call.get('name') or 'not named') for call in message['calls']),
+                              message['mode'], message['kind'], 'Yes' if message['copied'] else '',
+                              _where(context, key)))
+    return data_headers, data_list, read
+
+
+@artifact_processor
+def clineSessions(context):
+    data_headers = (('Started (UTC)', 'datetime'), ('Last Activity (UTC)', 'datetime'), ('Ended (UTC)', 'datetime'),
+                    'Session Name', 'Used From', 'Cline Version', 'Status', 'Provider', 'Model', 'Working Folder',
+                    'Messages', 'Parent Session', 'Stored As', 'Session ID')
+    data_list = []
+    sessions, read = _sessions(context)
+    for key, session in sessions.items():
+        row, meta, count = session['row'], session['meta'], len(session['messages'])
+        if session['is_task']:
+            started = _ms(int(key[2])) if re.fullmatch(r'\d{13}', key[2]) else ''
+            data_list.append((started, _ms(row.get('ts')), '', _name(session), '', '', '', '', row.get('modelId') or '',
+                              row.get('cwdOnTaskInitialization') or '', count, '', 'Older task', _where(context, key)))
+            continue
+        origin = _dict(meta.get('sessionHistoryOrigin')) or session.get('origin', {})
+        copied = any(message['copied'] for message in session['messages'])
+        data_list.append((_iso(row.get('started_at')), _iso(row.get('updated_at')), _iso(row.get('ended_at')),
+                          _name(session), row.get('source') or origin.get('source') or '',
+                          origin.get('version') or '', row.get('status') or '',
+                          row.get('provider') or '', row.get('model') or '', row.get('cwd') or '', count,
+                          row.get('parent_session_id') or '',
+                          'Session made from an older task' if copied else 'Session', _where(context, key)))
+    return data_headers, data_list, read
+
+
+def _calls(messages):
+    """Each tool call with the time of its message, joined to the next result with its id."""
+    calls, waiting = [], {}
+    for message in messages:
+        for call in message['calls']:
+            if 'result' not in call:
+                call = {'name': call.get('name') or '', 'input': _shown(call.get('input')), 'result': '',
+                        'result_time': '', 'error': '', 'id': call.get('id')}
+                waiting[call['id']] = call
+            calls.append((message['time'], call))
+        for result in message['results']:
+            call = waiting.pop(result.get('tool_use_id'), None)
+            if call:
+                call.update(result=_result_text(result.get('content')), result_time=message['time'],
+                            error='Yes' if result.get('is_error') else '')
+    return calls
+
+
+@artifact_processor
+def clineToolCalls(context):
+    data_headers = (('Time (UTC)', 'datetime'), ('Result Time (UTC)', 'datetime'), 'Tool', 'Input', 'Result',
+                    'Marked As Error', 'Session Name', 'Session ID')
+    sessions, read = _sessions(context)
+    data_list = [(time, call['result_time'], call['name'], call['input'], call['result'], call['error'],
+                  _name(session), _where(context, key))
+                 for key, session in sessions.items() for time, call in _calls(session['messages'])]
+    return data_headers, data_list, read
+
+
+def _hub_messages(path):
+    """Each session's messages in one hub log, by id, as last logged."""
+    found = {}
+    for row in get_sqlite_db_records(path, 'SELECT session_id, envelope_json FROM hub_events WHERE session_id IS NOT '
+                                           "NULL AND instr(envelope_json, '\"messages\"') ORDER BY sequence"):
+        payload = _dict(_dict(_parse(row['envelope_json'], 'an event of the hub log')).get('payload'))
+        inner = _dict(_dict(_dict(payload.get('payload')).get('context')).get('snapshot'))
+        session_id = str(row['session_id'])
+        if inner.get('parentAgentId'):
+            # A sub-agent's events are logged under its parent's session, but its own session has this id.
+            session_id += f"__{inner.get('agentId')}"
+        for raw in _list(_dict(payload.get('result')).get('messages')) or _list(inner.get('messages')):
+            if _dict(raw).get('id'):
+                held = found.setdefault(session_id, {})
+                # The record of a finished run has the time under ts; the ones before it under createdAt.
+                if 'ts' in raw or 'ts' not in held.get(raw['id'], {}):
+                    held[raw['id']] = raw
+    return found
+
+
+@artifact_processor
+def clineHubLogMessages(context):
+    data_headers = (('Time (UTC)', 'datetime'), 'Written By', 'Message', 'Tools Called', 'Mode',
+                    'Session Still Stored', 'Session ID')
+    data_list, read = [], []
+    sessions, _ = _sessions(context)
+    for path in sorted(sqlite_databases(context.get_files_found())):
+        if not os.path.basename(path).startswith('hub-events') or not does_table_exist_in_db(path, 'hub_events'):
+            continue
+        read.append(path)
+        left_out = 0
+        for session_id, held in _hub_messages(path).items():
+            key = (_store(path), False, session_id)
+            stored = {message['id'] for message in sessions[key]['messages']} if key in sessions else set()
+            for message_id, raw in held.items():
+                if message_id in stored:
+                    left_out += 1
+                    continue
+                message = _message(raw, '__' not in session_id)
+                data_list.append((message['time'], message['writer'], message['text'],
+                                  ', '.join(str(call.get('name') or 'not named') for call in message['calls']),
+                                  message['mode'], 'Yes' if key in sessions else 'No', _where(context, key)))
+        logfunc(f'Cline: left out {left_out} messages of a hub log that the session files also hold')
+    return data_headers, data_list, '\n'.join(read)
+
+
+@artifact_processor
+def clinePromptHistory(context):
+    data_headers = (('Time (UTC)', 'datetime'), 'Prompt', 'Line In File', 'Session ID', 'Source File')
+    data_list, read = [], []
+    for path in sorted(map(str, context.get_files_found())):
+        if not os.path.isfile(path):
+            continue
+        read.append(path)
+        is_history = path.endswith('.jsonl')
+        with open(path, encoding='utf-8', errors='replace') as stored:
+            for number, line in enumerate(stored, 1):
+                logged = None if is_history else _LOGGED.match(line)
+                if logged:
+                    data_list.append((_iso(logged[1]), logged[3], number, logged[2], context.get_relative_path(path)))
+                elif is_history and line.strip():
+                    prompt = _dict(_parse(line, 'a line of the prompt history')).get('prompt')
+                    if prompt:
+                        data_list.append(('', str(prompt), number, '', context.get_relative_path(path)))
+    return data_headers, data_list, '\n'.join(read)
