@@ -42,12 +42,16 @@ __artifacts_v2__ = {
                  "test a session deleted in the app or with the history delete command left no rows here; two of the "
                  "four deleted had rows in Cline Hub Log Messages or Cline Prompt History. A data folder moved with "
                  "Cline's environment settings is found only if its path still ends in .cline/data; this was not "
-                 "tested. Not read: secrets.json and the settings files, which can hold API keys, the state files, the "
-                 "search index, the checkpoints, Cline's own logs, the schedule, task, team, connector and hub run "
-                 "databases, and the api_conversation_history.json and task_metadata.json of older tasks. Session ID "
-                 "is followed by the folder of its store. Tested on cline_old_linux_known_20261222 (Cline 3.89.2 in VS "
-                 "Code) and cline_continue_linux_known_20261222 (the same home folder after moving to 4.1.30, with the "
-                 "command line tool 3.0.77 added), on Linux. Windows and macOS were not tested.",
+                 "tested. When Cline compacts a long session it drops messages and can put its mark on the first "
+                 "prompt it keeps "
+                 "(https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/sdk/packages/core/src/extensions/context/basic-compaction.ts#L661-L672), "
+                 "so that row is User with a Record Kind of system; no tested session was compacted. Not read: "
+                 "secrets.json and the settings files, which can hold API keys, the state files, the search index, the "
+                 "checkpoints, Cline's own logs, the schedule, task, team, connector and hub run databases, and the "
+                 "api_conversation_history.json and task_metadata.json of older tasks. Session ID is followed by the "
+                 "folder of its store. Tested on cline_old_linux_known_20261222 (Cline 3.89.2 in VS Code) and "
+                 "cline_continue_linux_known_20261222 (the same home folder after moving to 4.1.30, with the command "
+                 "line tool 3.0.77 added), on Linux. Windows and macOS were not tested.",
         "paths": ("*/.cline/data/sessions/*.json", "*/.cline/data/db/sessions.db*",
                   "*/.cline/data/tasks/*/ui_messages.json", "*/.cline/data/state/taskHistory.json",
                   "*/globalStorage/saoudrizwan.claude-dev/tasks/*/ui_messages.json",
@@ -211,7 +215,7 @@ from scripts.ilapfuncs import (artifact_processor, check_in_embedded_media, does
                                get_sqlite_db_records, logfunc, null_absent_columns, sqlite_databases)
 
 _EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
-_STORE = re.compile(r'.*?/(?:\.cline/data|globalStorage/saoudrizwan\.claude-dev)(?=/)')
+_STORE = re.compile(r'(?:.*?/)??(?:\.cline/data|globalStorage/saoudrizwan\.claude-dev)(?=/)')
 _PROMPT = re.compile(r'<user_input\b[^>]*\bmode="(\w+)"[^>]*>(.*?)</user_input>', re.DOTALL)
 _TOOL_RESULT = re.compile(r"\[(?!attempt_completion)(\w+)[^\n]*\] Result:\n")
 _LOGGED = re.compile(r'(\S+Z) LOG \[VscodeSessionHost\] send\(\) called: sessionId=([^,]*), prompt=(.*)')
@@ -281,9 +285,9 @@ def _slashed(path):
     return str(path).replace('\\', '/')
 
 
-def _store(path):
-    """The folder of one Cline store, so two users' sessions are never mixed."""
-    found = _STORE.match(_slashed(path))
+def _store(context, path):
+    """The folder of one Cline store in the evidence, so two users' sessions are never mixed."""
+    found = _STORE.match(_slashed(context.get_relative_path(path)))
     return found[0] if found else ''
 
 
@@ -348,7 +352,10 @@ def _message(raw, is_lead):
             texts.append(_shown(part))
     message['text'] = '\n'.join(texts)
     role = raw.get('role')
-    if message['kind']:
+    if role == 'user' and prompted and is_lead:
+        # Compacting a session puts Cline's own mark on the first prompt it keeps.
+        message['writer'] = 'User'
+    elif message['kind']:
         message['writer'] = 'Cline'
     elif role == 'assistant':
         message['writer'] = 'Model'
@@ -359,7 +366,7 @@ def _message(raw, is_lead):
     elif not is_lead:
         message['writer'] = 'Model (parent agent)'
     else:
-        message['writer'] = 'Cline' if not prompted and message['text'].startswith(('[SYSTEM]', _COPIED)) else 'User'
+        message['writer'] = 'Cline' if message['text'].startswith(('[SYSTEM]', _COPIED)) else 'User'
     return message
 
 
@@ -367,8 +374,11 @@ def _session_messages(stored):
     messages = [_message(raw, stored.get('agent', 'lead') == 'lead') for raw in _list(stored.get('messages'))
                 if isinstance(raw, dict)]
     warnings = [number for number, message in enumerate(messages) if message['text'].startswith(_COPIED) and not message['mode']]
+    stamped = messages[warnings[0]]['time'] if warnings else ''
     for number, message in enumerate(messages[:warnings[0] + 1] if warnings else []):
-        # Cline stamps everything it copies from an older task with the time the task was reopened.
+        # Cline gives everything it copies from an older task one time, which the warning after it has too.
+        if message['time'] != stamped:
+            continue
         message.update(time='', copied=number < warnings[0])
         if message['copied'] and message['writer'] == 'User':
             message['writer'] = 'User or Cline'
@@ -420,10 +430,12 @@ def _new_session(session_id, is_task=False):
 def _sessions(context):
     """Every session in the files found, by store and id, and the files read."""
     sessions, read = {}, []
-    files = sorted(path for path in map(str, context.get_files_found()) if os.path.isfile(path) and _store(path))
+    files = sorted(path for path in map(str, context.get_files_found())
+                   if os.path.isfile(path) and _store(context, path))
 
     def session(path, session_id, is_task=False):
-        return sessions.setdefault((_store(path), is_task, str(session_id)), _new_session(str(session_id), is_task))
+        key = (_store(context, path), is_task, str(session_id))
+        return sessions.setdefault(key, _new_session(str(session_id), is_task))
 
     for path in sqlite_databases(files):
         if os.path.basename(path) != 'sessions.db' or not does_table_exist_in_db(path, 'sessions'):
@@ -466,8 +478,8 @@ def _name(session):
     return _unwrapped(str(session['meta'].get('title') or row.get('prompt') or row.get('task') or ''))[0]
 
 
-def _where(context, key):
-    return f'{key[2]} in {context.get_relative_path(key[0])}'
+def _where(key):
+    return f'{key[2]} in {key[0]}'
 
 
 @artifact_processor
@@ -483,7 +495,7 @@ def clineMessages(context):
                               [item for item in media if item],
                               ', '.join(str(call.get('name') or 'not named') for call in message['calls']),
                               message['mode'], message['kind'], 'Yes' if message['copied'] else '',
-                              _where(context, key)))
+                              _where(key)))
     return data_headers, data_list, read
 
 
@@ -499,7 +511,7 @@ def clineSessions(context):
         if session['is_task']:
             started = _ms(int(key[2])) if re.fullmatch(r'\d{13}', key[2]) else ''
             data_list.append((started, _ms(row.get('ts')), '', _name(session), '', '', '', '', row.get('modelId') or '',
-                              row.get('cwdOnTaskInitialization') or '', count, '', 'Older task', _where(context, key)))
+                              row.get('cwdOnTaskInitialization') or '', count, '', 'Older task', _where(key)))
             continue
         origin = _dict(meta.get('sessionHistoryOrigin')) or session.get('origin', {})
         copied = meta.get('legacyTask') is True or any(message['copied'] for message in session['messages'])
@@ -508,7 +520,7 @@ def clineSessions(context):
                           origin.get('version') or '', row.get('status') or '',
                           row.get('provider') or '', row.get('model') or '', row.get('cwd') or '', count,
                           row.get('parent_session_id') or '',
-                          'Session made from an older task' if copied else 'Session', _where(context, key)))
+                          'Session made from an older task' if copied else 'Session', _where(key)))
     return data_headers, data_list, read
 
 
@@ -536,7 +548,7 @@ def clineToolCalls(context):
                     'Marked As Error', 'Session Name', 'Session ID')
     sessions, read = _sessions(context)
     data_list = [(time, call['result_time'], call['name'], call['input'], call['result'], call['error'],
-                  _name(session), _where(context, key))
+                  _name(session), _where(key))
                  for key, session in sessions.items() for time, call in _calls(session['messages'])]
     return data_headers, data_list, read
 
@@ -573,7 +585,7 @@ def clineHubLogMessages(context):
         read.append(path)
         left_out = 0
         for session_id, held in _hub_messages(path).items():
-            key = (_store(path), False, session_id)
+            key = (_store(context, path), False, session_id)
             stored = {message['id'] for message in sessions[key]['messages']} if key in sessions else set()
             for message_id, raw in held.items():
                 if message_id in stored:
@@ -582,7 +594,7 @@ def clineHubLogMessages(context):
                 message = _message(raw, '__' not in session_id)
                 data_list.append((message['time'], message['writer'], message['text'],
                                   ', '.join(str(call.get('name') or 'not named') for call in message['calls']),
-                                  message['mode'], 'Yes' if key in sessions else 'No', _where(context, key)))
+                                  message['mode'], 'Yes' if key in sessions else 'No', _where(key)))
         logfunc(f'Cline: left out {left_out} messages of a hub log that the session files also hold')
     return data_headers, data_list, '\n'.join(read)
 

@@ -89,13 +89,29 @@ class ClineTest(unittest.TestCase):
                          ['Model (parent agent)', 'Model'])
 
     def test_copied_messages_lose_the_time_of_the_reopening(self):
-        self.session([('user', text('<task>\nold\n</task>'), {}), ('assistant', text('old answer'), {}),
-                      ('user', text(WARNING), {}), ('user', prompt('new'), {})])
+        self.session([('user', text('<task>\nold\n</task>'), {'ts': 9000}), ('assistant', text('old answer'), {'ts': 9000}),
+                      ('user', text(WARNING), {'ts': 9000}), ('user', prompt('new'), {'ts': 9000})])
         rows = self.run_artifact('clineMessages')
         self.assertEqual([row['Time (UTC)'] == '' for row in rows], [True, True, True, False])
         self.assertEqual([row['Copied From Older Task'] for row in rows], ['Yes', 'Yes', '', ''])
         self.assertEqual([row['Written By'] for row in rows], ['User or Cline', 'Model', 'Cline', 'User'])
         self.assertEqual(self.run_artifact('clineSessions')[0]['Stored As'], 'Session made from an older task')
+
+    def test_a_late_warning_does_not_cost_real_times(self):
+        self.session([('user', prompt('real'), {}), ('assistant', text('answer'), {}), ('user', text(WARNING), {})])
+        rows = self.run_artifact('clineMessages')
+        self.assertEqual([(row['Written By'], row['Time (UTC)'] == '', row['Copied From Older Task']) for row in rows],
+                         [('User', False, ''), ('Model', False, ''), ('Cline', True, '')])
+
+    def test_recorded_flag_marks_a_session_made_from_an_older_task(self):
+        self.session([('user', prompt('after compaction'), {})])
+        self.write('a/.cline/data/sessions/s/s.json', {'session_id': 's', 'metadata': {'legacyTask': True}})
+        self.assertEqual(self.run_artifact('clineSessions')[0]['Stored As'], 'Session made from an older task')
+
+    def test_a_prompt_marked_by_compaction_is_still_the_users(self):
+        self.session([('user', prompt('first'), {'metadata': {'kind': 'compaction', 'displayRole': 'system'}})])
+        row = self.run_artifact('clineMessages')[0]
+        self.assertEqual((row['Written By'], row['Record Kind']), ('User', 'system'))
 
     def test_older_task(self):
         denied = "[execute_command for 'ls'] Result:\nThe user denied this operation.\n\n\n# task_progress RECOMMENDED\nx"
