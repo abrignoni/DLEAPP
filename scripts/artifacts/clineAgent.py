@@ -324,6 +324,21 @@ def _result_text(content):
     return '\n'.join(texts)
 
 
+def _block(part):
+    """A part of a message in the shape of the session files; the hub logs a running session's in another."""
+    part = _dict(part)
+    if part.get('type') == 'tool-call':
+        return {'type': 'tool_use', 'id': part.get('toolCallId'), 'name': part.get('toolName'), 'input': part.get('input')}
+    if part.get('type') == 'tool-result':
+        return {'type': 'tool_result', 'tool_use_id': part.get('toolCallId'), 'content': part.get('output'),
+                'is_error': part.get('isError')}
+    if part.get('type') == 'reasoning':
+        return {'type': 'thinking'}
+    if part.get('type') == 'image' and 'data' not in part:
+        return {'type': 'image', 'data': part.get('image')}
+    return part
+
+
 def _message(raw, is_lead):
     """One message of a .messages.json file or of the hub log."""
     content = raw.get('content')
@@ -333,7 +348,8 @@ def _message(raw, is_lead):
                'kind': str(note.get('displayRole') or note.get('kind') or ''), 'copied': False, 'id': raw.get('id')}
     texts, prompted = [], False
     for part in content:
-        part, part_type = _dict(part), _dict(part).get('type')
+        part = _block(part)
+        part_type = part.get('type')
         if part_type == 'text':
             text = str(part.get('text') or '')
             text, mode = _unwrapped(text) if raw.get('role') == 'user' else (text, '')
@@ -479,7 +495,7 @@ def _sessions(context):
                 entry['file'] = path
             elif stored.get('session_id'):
                 entry = session(path, stored['session_id'])
-                entry['row'] = entry['row'] or stored
+                entry['row'] = {**stored, **{name: value for name, value in entry['row'].items() if value is not None}}
                 entry['meta'] = {**_dict(stored.get('metadata')), **entry['meta']}
     return sessions, '\n'.join(read)
 
@@ -585,7 +601,7 @@ def _hub_messages(path):
         for message_id, raw in logged.items():
             # The record of a finished run has the time under ts; the ones before it under createdAt.
             if 'ts' not in raw and 'ts' in held.get(message_id, {}):
-                logged[message_id] = held[message_id]
+                logged[message_id] = {**raw, 'ts': held[message_id]['ts']}
         # Each event has the messages in order, so the last one sets it, after any it no longer has.
         found[session_id] = {**{key: raw for key, raw in held.items() if key not in logged}, **logged}
     return found

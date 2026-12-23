@@ -217,18 +217,42 @@ class ClineTest(unittest.TestCase):
         self.assertEqual([row['Tool Calls'] for row in self.run_artifact('clineHubLogMessages')],
                          ['run_commands {"commands": ["ls 1"]}', 'run_commands {"commands": ["ls 2"]}'])
 
+    def test_a_run_that_did_not_finish_is_read_from_the_hub_log(self):
+        call = {'type': 'tool-call', 'toolCallId': 'x', 'toolName': 'run_commands', 'input': {'commands': ['ls']}}
+        self.hub([('gone', {'payload': {'context': {'snapshot': {'messages': [
+            {'id': 'g1', 'role': 'user', 'createdAt': 1000, 'content': [
+                *prompt('look'), {'type': 'image', 'image': base64.b64encode(PNG).decode()}]},
+            {'id': 'g2', 'role': 'assistant', 'createdAt': 2000, 'content': [{'type': 'reasoning', 'text': 'secret'}, call]},
+            {'id': 'g3', 'role': 'tool', 'createdAt': 3000, 'content': [
+                {'type': 'tool-result', 'toolCallId': 'x', 'toolName': 'run_commands', 'output': 'files'}]}]}}}})])
+        with mock.patch.object(clineAgent, 'check_in_embedded_media', return_value='ref'):
+            rows = self.run_artifact('clineHubLogMessages')
+        self.assertEqual([(row['Written By'], row['Message'], row['Media'], row['Tool Calls']) for row in rows], [
+            ('User', 'look', ['ref'], ''),
+            ('Model', '[thinking not shown]', [], 'run_commands {"commands": ["ls"]}'), ('Tool', 'files', [], '')])
+
+    def test_a_later_event_sets_the_text_and_keeps_the_time(self):
+        self.hub([
+            ('gone', {'result': {'messages': [{'id': 'g', 'role': 'user', 'ts': 1000, 'content': prompt('old')}]}}),
+            ('gone', {'payload': {'context': {'snapshot': {'messages': [
+                {'id': 'g', 'role': 'user', 'createdAt': 5000, 'content': prompt('new')}]}}}})])
+        row = self.run_artifact('clineHubLogMessages')[0]
+        self.assertEqual((row['Message'], row['Time (UTC)'].timestamp()), ('new', 1))
+
     def test_metadata_of_both_stores_is_used(self):
         self.session([])
         path = self.root / 'a/.cline/data/db/sessions.db'
         path.parent.mkdir(parents=True)
         db = sqlite3.connect(path)
-        db.execute('CREATE TABLE sessions (session_id, started_at, metadata_json)')
-        db.execute('INSERT INTO sessions VALUES (?, ?, ?)', ('s', '2023-11-14T22:13:20.000Z', '{"title": "from db"}'))
+        db.execute('CREATE TABLE sessions (session_id, started_at, metadata_json, cwd)')
+        db.execute('INSERT INTO sessions VALUES (?, ?, ?, NULL)', ('s', '2023-11-14T22:13:20.000Z', '{"title": "from db"}'))
         db.commit()
         db.close()
-        self.write('a/.cline/data/sessions/s/s.json', {'session_id': 's', 'metadata': {'title': 'x', 'legacyTask': True}})
+        self.write('a/.cline/data/sessions/s/s.json', {
+            'session_id': 's', 'cwd': '/w', 'metadata': {'title': 'x', 'legacyTask': True}})
         row = self.run_artifact('clineSessions')[0]
-        self.assertEqual((row['Session Name'], row['Stored As']), ('from db', 'Session made from an older task'))
+        self.assertEqual((row['Session Name'], row['Stored As'], row['Working Folder']),
+                         ('from db', 'Session made from an older task', '/w'))
 
     def test_an_image_left_only_in_the_hub_log_is_shown(self):
         self.hub([('gone', {'result': {'messages': [{'id': 'g1', 'role': 'user', 'ts': 9000, 'content': [
