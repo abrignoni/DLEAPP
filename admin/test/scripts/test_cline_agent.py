@@ -208,6 +208,28 @@ class ClineTest(unittest.TestCase):
         self.assertEqual([(row['Written By'], row['Time (UTC)'] == '') for row in rows],
                          [('User or Cline', True), ('Cline', True), ('User', False)])
 
+    def test_a_command_left_only_in_the_hub_log_is_shown(self):
+        def turn(*ids):
+            return {'result': {'messages': [{'id': f'g{number}', 'role': 'assistant', 'ts': 1000 * number, 'content': [
+                {'type': 'tool_use', 'id': 'x', 'name': 'run_commands', 'input': {'commands': [f'ls {number}']}}]}
+                                            for number in ids]}}
+        self.hub([('gone', turn(2)), ('gone', turn(1, 2))])
+        self.assertEqual([row['Tool Calls'] for row in self.run_artifact('clineHubLogMessages')],
+                         ['run_commands {"commands": ["ls 1"]}', 'run_commands {"commands": ["ls 2"]}'])
+
+    def test_metadata_of_both_stores_is_used(self):
+        self.session([])
+        path = self.root / 'a/.cline/data/db/sessions.db'
+        path.parent.mkdir(parents=True)
+        db = sqlite3.connect(path)
+        db.execute('CREATE TABLE sessions (session_id, started_at, metadata_json)')
+        db.execute('INSERT INTO sessions VALUES (?, ?, ?)', ('s', '2023-11-14T22:13:20.000Z', '{"title": "from db"}'))
+        db.commit()
+        db.close()
+        self.write('a/.cline/data/sessions/s/s.json', {'session_id': 's', 'metadata': {'title': 'x', 'legacyTask': True}})
+        row = self.run_artifact('clineSessions')[0]
+        self.assertEqual((row['Session Name'], row['Stored As']), ('from db', 'Session made from an older task'))
+
     def test_an_image_left_only_in_the_hub_log_is_shown(self):
         self.hub([('gone', {'result': {'messages': [{'id': 'g1', 'role': 'user', 'ts': 9000, 'content': [
             *prompt(''), {'type': 'image', 'data': base64.b64encode(PNG).decode()}]}]}})])

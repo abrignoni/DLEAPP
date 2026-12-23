@@ -159,8 +159,9 @@ __artifacts_v2__ = {
                  "200,000 or 64 MiB "
                  "(https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/sdk/packages/core/src/hub/server/hub-event-log.ts#L21-L23). "
                  "Sessions of the VS Code extension and prompts given on the command line were not in this log in the "
-                 "test. Media is an image in the message. Media and Tools Called had no value on any row. Written By "
-                 "is explained in Cline Messages. Session ID is followed by the folder of its store. Tested on "
+                 "test. Media is an image in the message. Tool Calls has the name and the input of each tool the model "
+                 "asked for in the message. Media and Tool Calls had no value on any row. Written By is explained in "
+                 "Cline Messages. Session ID is followed by the folder of its store. Tested on "
                  "cline_old_linux_known_20261222 (Cline 3.89.2 in VS Code) and cline_continue_linux_known_20261222 "
                  "(the same home folder after moving to 4.1.30, with the command line tool 3.0.77 added), on Linux. "
                  "Windows and macOS were not tested.",
@@ -479,7 +480,7 @@ def _sessions(context):
             elif stored.get('session_id'):
                 entry = session(path, stored['session_id'])
                 entry['row'] = entry['row'] or stored
-                entry['meta'] = entry['meta'] or _dict(stored.get('metadata'))
+                entry['meta'] = {**_dict(stored.get('metadata')), **entry['meta']}
     return sessions, '\n'.join(read)
 
 
@@ -576,18 +577,23 @@ def _hub_messages(path):
         if inner.get('parentAgentId'):
             # A sub-agent's events are logged under its parent's session, but its own session has this id.
             session_id += f"__{inner.get('agentId')}"
-        for raw in _list(_dict(payload.get('result')).get('messages')) or _list(inner.get('messages')):
-            if _dict(raw).get('id'):
-                held = found.setdefault(session_id, {})
-                # The record of a finished run has the time under ts; the ones before it under createdAt.
-                if 'ts' in raw or 'ts' not in held.get(raw['id'], {}):
-                    held[raw['id']] = raw
+        logged = {raw['id']: raw for raw in (_list(_dict(payload.get('result')).get('messages'))
+                                             or _list(inner.get('messages'))) if _dict(raw).get('id')}
+        if not logged:
+            continue
+        held = found.get(session_id, {})
+        for message_id, raw in logged.items():
+            # The record of a finished run has the time under ts; the ones before it under createdAt.
+            if 'ts' not in raw and 'ts' in held.get(message_id, {}):
+                logged[message_id] = held[message_id]
+        # Each event has the messages in order, so the last one sets it, after any it no longer has.
+        found[session_id] = {**{key: raw for key, raw in held.items() if key not in logged}, **logged}
     return found
 
 
 @artifact_processor
 def clineHubLogMessages(context):
-    data_headers = (('Time (UTC)', 'datetime'), 'Written By', 'Message', ('Media', 'media'), 'Tools Called', 'Mode',
+    data_headers = (('Time (UTC)', 'datetime'), 'Written By', 'Message', ('Media', 'media'), 'Tool Calls', 'Mode',
                     'Session Still Stored', 'Session ID')
     data_list, read = [], []
     sessions, compared = _sessions(context)
@@ -608,7 +614,8 @@ def clineHubLogMessages(context):
                     continue
                 media = [check_in_embedded_media(path, data, 'image in the message') for data in message['images']]
                 data_list.append((message['time'], message['writer'], message['text'], [item for item in media if item],
-                                  ', '.join(str(call.get('name') or 'not named') for call in message['calls']),
+                                  '\n'.join(f"{call.get('name') or 'not named'} {_shown(call.get('input'))}"
+                                            for call in message['calls']),
                                   message['mode'], 'Yes' if key in sessions else 'No', _where(key)))
         logfunc(f'Cline: left out {left_out} messages of a hub log that the session files also hold')
     return data_headers, data_list, '\n'.join(read + [compared] if read and compared else read)
