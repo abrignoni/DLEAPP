@@ -570,7 +570,7 @@ class WindowsAlarmsTest(unittest.TestCase):
         self.assertEqual(len(rows), 1)
         row = dict(zip(names, rows[0]))
         self.assertEqual(row['Next Scheduled Time (device local)'],
-                         datetime.datetime(2030, 1, 2, 7, 5))
+                         '2030-01-02 07:05')
         self.assertEqual(row['Created Time (UTC)'], T1)
         self.assertEqual(row['Updated Time (UTC)'], T2)
         self.assertEqual(row['Value Written (UTC)'], T3)

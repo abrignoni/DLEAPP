@@ -210,7 +210,7 @@ class TestWindowsApps(unittest.TestCase):
         )
 
         self.assertEqual(row[:3], (
-            datetime(2026, 7, 30, 2, 5),
+            "2026-07-30 02:05",
             datetime(1970, 1, 1, 0, 0, 1, tzinfo=timezone.utc),
             datetime(1970, 1, 1, 0, 0, 2, tzinfo=timezone.utc),
         ))
@@ -243,7 +243,7 @@ class TestWindowsApps(unittest.TestCase):
         )
 
         self.assertEqual(headers[:4], (
-            ("Next Scheduled Time (device local)", "datetime"),
+            "Next Scheduled Time (device local)",
             ("Created Time (UTC)", "datetime"),
             ("Updated Time (UTC)", "datetime"),
             ("Value Written (UTC)", "datetime"),
