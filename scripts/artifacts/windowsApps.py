@@ -95,58 +95,66 @@ __artifacts_v2__ = {
                        "the time each alarm's settings value was written.",
         "author": "@AlexisBrignoni, Codex",
         "creation_date": "2026-07-29",
-        "last_update_date": "2026-10-22",
+        "last_update_date": "2026-12-24",
         "requirements": "none (vendored regfprobe)",
         "category": "Windows - Installed Apps",
         "platforms": ("Windows",),
-        "notes": "Modernized from WLEAPP and validated on "
-                 "windows11_arm_parallels with Clock "
-                 "11.2605.10.0. Scheduled fields are device-local; created "
-                 "and updated values are converted from Windows FILETIME. "
-                 "Days of Week is reported as stored, undecoded. When the "
-                 "source carries no IsRecurring value, Recurring is derived "
-                 "from a nonzero Days of Week value. The settings.dat hive "
-                 "is read offline, without loading it into the examiner "
-                 "system registry, and the alarm values of its "
-                 "LocalState\\Alarms key are decoded by DLEAPP's own "
-                 "scripts/windows_app_settings.py, from the type numbers and "
-                 "composite layout of python-registry's SettingsParse.py "
-                 "(Yogesh Khatri, MIT; "
+        "notes": "Modernized from WLEAPP and validated on windows11_arm_parallels with "
+                 "Clock 11.2605.10.0. The scheduled fields hold a year, month, day, hour "
+                 "and minute with no time zone, so Next Scheduled Time is reported as "
+                 "text. It is read as device-local: on windows11_arm_parallels its hour "
+                 "and minute equal the alarm's own Hour and Minute on the one row that "
+                 "has the fields. It is blank when the alarm value has no scheduled "
+                 "fields, as on the other row. Created and updated values are converted "
+                 "from Windows FILETIME. Days of Week is reported as stored, undecoded. "
+                 "When the source carries no IsRecurring value, Recurring is derived from "
+                 "a nonzero Days of Week value. The settings.dat hive is read offline, "
+                 "without loading it into the examiner system registry, and the alarm "
+                 "values of its LocalState\\Alarms key are decoded by DLEAPP's own "
+                 "scripts/windows_app_settings.py, from the type numbers and composite "
+                 "layout of python-registry's SettingsParse.py (Yogesh Khatri, MIT; "
                  "https://github.com/williballenthin/python-registry/blob/4edb5d1b72597faf257878060aa68baa9c5b28df/Registry/SettingsParse.py#L38-L165). "
-                 "Value Written (UTC) is the FILETIME stored at the end of "
-                 "the alarm's value, which ogmini's Notepad-State-Library "
-                 "(MIT) describes as the time of the setting's change "
+                 "Value Written (UTC) is the FILETIME stored at the end of the alarm's "
+                 "value, which ogmini's Notepad-State-Library (MIT) describes as the time "
+                 "of the setting's change "
                  "(https://github.com/ogmini/Notepad-State-Library/blob/ce53f9d66de4551fa78f3cb19df90d7820f08d94/README.md#L298-L307): "
-                 "when the value was written, not when the alarm is due; "
-                 "it is blank for Alarms.json rows. Until 2026-10-22 the "
-                 "values were decoded by python-registry, which drops that "
-                 "time; on windows11_arm_parallels both alarm rows are "
-                 "unchanged in every other column by the move, and on each "
-                 "the stored FILETIME of Value Written (UTC) equals those "
-                 "of its __Created and __Updated members; the report can "
-                 "show Value Written (UTC) one microsecond earlier, because "
-                 "the columns are converted by two routines. Created Time (UTC) and Updated "
-                 "Time (UTC) were identical on both rows of that image. A "
-                 "hive with no alarm values gives no rows; its path appears "
-                 "in the located-at list only when another file in the run "
+                 "when the value was written, not when the alarm is due; it is blank for "
+                 "Alarms.json rows. Until 2026-10-22 the values were decoded by "
+                 "python-registry, which drops that time; on windows11_arm_parallels both "
+                 "alarm rows are unchanged in every other column by the move, and on each "
+                 "the stored FILETIME of Value Written (UTC) equals those of its "
+                 "__Created and __Updated members; the report can show Value Written "
+                 "(UTC) one microsecond earlier, because the columns are converted by two "
+                 "routines. Created Time (UTC) and Updated Time (UTC) were identical on "
+                 "both rows of that image. A hive with no alarm values gives no rows; its "
+                 "path appears in the located-at list only when another file in the run "
                  "gave rows. The Clock hives of hexordia_mvs2025_win11, "
-                 "alihadi_challenge3_win81 (2) and two of szechuan_win10's "
-                 "three have no LocalState\\Alarms key; those of "
-                 "af_case2_win10, lonewolf_win10, pc_mus_001_win11 and the "
-                 "third szechuan_win10 hive have the key with no values, and the "
-                 "Alarms.json of lonewolf_win10 holds an empty Alarms list."
-                 " A dirty hive, one whose base block's two sequence numbers "
-                 "differ, is read after the entries in its .LOG1 and .LOG2 "
-                 "transaction logs that continue its sequence are applied, "
-                 "following Maxim Suhanov's 'Windows registry file format "
-                 "specification' "
+                 "alihadi_challenge3_win81 (2) and two of szechuan_win10's three have no "
+                 "LocalState\\Alarms key; those of af_case2_win10, lonewolf_win10, "
+                 "pc_mus_001_win11 and the third szechuan_win10 hive have the key with no "
+                 "values, and the Alarms.json of lonewolf_win10 holds an empty Alarms "
+                 "list. A dirty hive, one whose base block's two sequence numbers differ, "
+                 "is read after the entries in its .LOG1 and .LOG2 transaction logs that "
+                 "continue its sequence are applied, following Maxim Suhanov's 'Windows "
+                 "registry file format specification' "
                  "(https://github.com/msuhanov/regf/blob/88e878de51bae393143b0ac8daae6c2dfc256bf7/Windows%20registry%20file%20format%20specification.md#L679-L728, "
                  "https://github.com/msuhanov/regf/blob/88e878de51bae393143b0ac8daae6c2dfc256bf7/Windows%20registry%20file%20format%20specification.md#L746-L749). "
-                 "When no log in the format Windows 8.1 and later write applies, a log in the older format used before Windows 8.1 is applied instead: the first of .LOG1 and .LOG2 whose base block is valid and holds the hive's last-written time has the pages its dirty vector marks written where the vector places them (https://github.com/msuhanov/regf/blob/88e878de51bae393143b0ac8daae6c2dfc256bf7/Windows%20registry%20file%20format%20specification.md#L620-L677, https://github.com/msuhanov/regf/blob/88e878de51bae393143b0ac8daae6c2dfc256bf7/Windows%20registry%20file%20format%20specification.md#L742). On the 16 hives of cfreds_leakage_win7 that carry such a log as .LOG1, each copied, made dirty and given overwritten bytes in every page its log marks for the test, this rebuilt each hive byte for byte, as rla 2026.10.1 did; none of the 54 dirty hives in the 17 corpus images surveyed carries one. A lone .LOG beside a hive is not read. A replay that would give a key an earlier last-written time than the hive already holds is not applied, a "
-                 "check added here beyond the specification; the run log "
-                 "names each hive replayed, with the sequence numbers "
-                 "applied, and each dirty hive read as it is, with the "
-                 "reason.",
+                 "When no log in the format Windows 8.1 and later write applies, a log in "
+                 "the older format used before Windows 8.1 is applied instead: the first "
+                 "of .LOG1 and .LOG2 whose base block is valid and holds the hive's "
+                 "last-written time has the pages its dirty vector marks written where "
+                 "the vector places them "
+                 "(https://github.com/msuhanov/regf/blob/88e878de51bae393143b0ac8daae6c2dfc256bf7/Windows%20registry%20file%20format%20specification.md#L620-L677, "
+                 "https://github.com/msuhanov/regf/blob/88e878de51bae393143b0ac8daae6c2dfc256bf7/Windows%20registry%20file%20format%20specification.md#L742). "
+                 "On the 16 hives of cfreds_leakage_win7 that carry such a log as .LOG1, "
+                 "each copied, made dirty and given overwritten bytes in every page its "
+                 "log marks for the test, this rebuilt each hive byte for byte, as rla "
+                 "2026.10.1 did; none of the 54 dirty hives in the 17 corpus images "
+                 "surveyed carries one. A lone .LOG beside a hive is not read. A replay "
+                 "that would give a key an earlier last-written time than the hive "
+                 "already holds is not applied, a check added here beyond the "
+                 "specification; the run log names each hive replayed, with the sequence "
+                 "numbers applied, and each dirty hive read as it is, with the reason.",
         "paths": ('*/AppData/Local/Packages/Microsoft.WindowsAlarms_*/LocalState/Alarms/Alarms.json',
                   '*/AppData/Local/Packages/Microsoft.WindowsAlarms_*/Settings/settings.dat',
                   '*/AppData/Local/Packages/Microsoft.WindowsAlarms_*/Settings/[Ss][Ee][Tt][Tt][Ii][Nn][Gg][Ss].[Dd][Aa][Tt].[Ll][Oo][Gg][12]'),
@@ -442,6 +450,7 @@ def windowsPhotosFolders(context):
 
 
 def _scheduled_local(alarm):
+    """The five scheduled fields as text. They hold no zone and no seconds."""
     fields = (
         alarm.get("ScheduledYear"),
         alarm.get("ScheduledMonth"),
@@ -452,7 +461,7 @@ def _scheduled_local(alarm):
     if any(value is None for value in fields):
         return ""
     try:
-        return datetime(*(int(value) for value in fields))
+        return datetime(*(int(value) for value in fields)).strftime("%Y-%m-%d %H:%M")
     except (TypeError, ValueError):
         return ""
 
@@ -522,7 +531,7 @@ def _registry_alarms(file_found):
 @artifact_processor
 def windowsAlarms(context):
     data_headers = (
-        ("Next Scheduled Time (device local)", "datetime"),
+        "Next Scheduled Time (device local)",
         ("Created Time (UTC)", "datetime"),
         ("Updated Time (UTC)", "datetime"),
         ("Value Written (UTC)", "datetime"),
