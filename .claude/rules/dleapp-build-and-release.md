@@ -243,7 +243,9 @@ Provides. The spec turns all of that off (`AutoReqProv: no`, `debug_package`,
 `.rpm` that lists any `.so` under Provides.
 
 In both workflows the packages are their own `linux-packages` job, fed the folder build as a
-tar (an artifact zip drops the executable bit and the symlinks). The check script installs
+tar (an artifact zip drops the executable bit and the symlinks). They wait only for
+`build-linux`, which runs the same steps as `build` through a YAML alias, so a change to
+those steps reaches both. The check script installs
 the `.deb` on the Ubuntu 22.04 runner with apt and the `.rpm` with dnf in a Fedora 45
 container pinned by digest, requires `dleapp --version` to match, runs `dleapp --selfcheck`
 under `xvfb-run` and requires it to load as many artifacts as the folder build's own
@@ -251,8 +253,8 @@ self-check, and removes both. The dnf install gets three tries of at most six mi
 slower than 64 KiB/s for a minute, and names packages, never paths, so dnf does not fetch
 Fedora's large file lists: on 19 December 2026 a slow mirror held three x64 runs in dnf
 until the job's 30-minute limit, where a normal install takes about a minute. In `release.yml` the release job needs
-`linux-packages` but runs when only `build` succeeded and the run was not cancelled, with
-a warning. The steps that hand the folder build over may fail without failing `build`, so
+`linux-packages` but runs when only the builds and `check-windows` succeeded and the run was not cancelled, with
+a warning. The steps that hand the folder build over may fail without failing `build-linux`, so
 a packaging failure leaves the two files out and never stops a release; the upload runs
 only when the tar step succeeded. `build_deb()` and `build_rpm()` write to a `.partial`
 file and swap it in once complete, so a failed rebuild leaves the previous package.
