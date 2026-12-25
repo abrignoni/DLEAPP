@@ -46,12 +46,6 @@ jobs:
         # `platform` goes into the asset names; the architecture there comes from the
         # runner itself, never from these labels.
         include:
-          - os: windows-latest
-            name: windows-x64
-            platform: windows
-          - os: windows-11-arm
-            name: windows-11-arm
-            platform: windows
           - os: macos-latest
             name: macos-apple_silicon
             platform: macos
@@ -352,6 +346,24 @@ jobs:
     timeout-minutes: 90
     steps: *build_steps
 
+  # The Windows builds are a job of their own, with the same steps, so signing need not
+  # wait for the slower macOS builds.
+  build-windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: windows-x64
+            platform: windows
+          - os: windows-11-arm
+            name: windows-11-arm
+            platform: windows
+    name: build (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    steps: *build_steps
+
   # One job signs for both architectures, because Azure's signing action does not run on
   # Windows on ARM. It checks out no code and runs nothing that was built: it holds the
   # sign-in, which Azure gives only to this repository's `signing` environment, and the
@@ -359,7 +371,7 @@ jobs:
   # can be moved to other code.
   sign-windows:
     name: sign Windows
-    needs: build
+    needs: build-windows
     if: vars.AZURE_SIGNING_ACCOUNT != ''
     runs-on: windows-latest
     environment: signing
@@ -570,9 +582,10 @@ jobs:
   # Waits for the native packages but needs only the builds and the signed Windows files:
   # without the packages the release is still made, and says so.
   release:
-    needs: [build, build-linux, check-windows, linux-packages]
+    needs: [build, build-windows, build-linux, check-windows, linux-packages]
     if: >-
       !cancelled() && github.ref_type == 'tag' && needs.build.result == 'success' &&
+      needs.build-windows.result == 'success' &&
       needs.build-linux.result == 'success' && needs.check-windows.result == 'success'
     runs-on: ubuntu-latest
     permissions:
