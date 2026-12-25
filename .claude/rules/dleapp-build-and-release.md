@@ -78,7 +78,7 @@ stubbed out).
   python-evtx read no event log. The old specs' explicit list is kept, `pefile` among it,
   which only the Defender artifacts reach through `scripts/windows_messages.py`.
 - `pdfminer.six` is in `requirements.txt` but nothing imports it, so nothing collects it.
-  It still pulls in `cryptography`, which is why the Windows ARM64 legs build OpenSSL.
+  It still pulls in `cryptography`, which ships a Windows ARM64 wheel again since 51.0.0.
 - The Unified Log parser, when `admin/scripts/fetch_unifiedlog_iterator.py` has put it in
   `bin/`, as a binary at `bin/` (only binaries keep their execute bit), never without its
   Apache-2.0 licence and its third-party notices. `scripts/unifiedlogs.py` looks for it at
