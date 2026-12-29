@@ -88,6 +88,11 @@ class FrostWireTest(unittest.TestCase):
         self.assertTrue(any('broken.resume' in str(c) for c in log.call_args_list))
         self.assertEqual(len(sources.split('\n')), 2)
 
+    def test_properties_join_the_two_halves_of_a_character(self):
+        values = frostwire._java_properties(  # pylint: disable=protected-access
+            'DIR=C\\:\\\\\\u00E9\\uD83C\\uDFA7\nCUT=x\\uD83C\n')
+        self.assertEqual(values, {'DIR': 'C:\\é\U0001f3a7', 'CUT': 'x\\ud83c'})
+
     def test_folders(self):
         with mock.patch.object(frostwire, 'logfunc'):
             _, rows, _ = frostwire.frostwireFolders.__wrapped__(self.context)

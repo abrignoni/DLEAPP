@@ -130,6 +130,10 @@ class LimeWireReadersTest(unittest.TestCase):
         values = java_properties('#c\nA=1\nDIR=C\\:\\\\x\nA=2\nLONG=a\\\n  b\n')
         self.assertEqual(values, {'A': '2', 'DIR': 'C:\\x', 'LONG': 'ab'})
 
+    def test_properties_join_the_two_halves_of_a_character(self):
+        values = java_properties('DIR=C\\:\\\\\\u00E9\\uD83C\\uDFA7\nCUT=x\\uD83C\n')
+        self.assertEqual(values, {'DIR': 'C:\\é\U0001f3a7', 'CUT': 'x\\ud83c'})
+
     def test_settings_folders(self):
         self.assertEqual(_settings_folder('Users/u/AppData/Roaming/LimeWire/library5.dat'),
                          ('Users/u/AppData/Roaming/LimeWire', 'u', 'library5.dat'))

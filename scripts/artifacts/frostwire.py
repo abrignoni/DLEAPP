@@ -15,6 +15,7 @@ from bencoding.decoder import DecoderError
 
 from scripts.ilapfuncs import artifact_processor, logfunc
 from scripts.macos_plists import user_from_path
+from scripts.utf16_halves import join_halves
 
 
 __artifacts_v2__ = {
@@ -46,7 +47,7 @@ __artifacts_v2__ = {
         "description": "The download and torrent folders set in FrostWire's settings file, frostwire.props.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-11-08",
-        "last_update_date": "2026-11-08",
+        "last_update_date": "2026-12-29",
         "requirements": "none",
         "category": "Peer-to-Peer",
         "platforms": ("Windows", "macOS", "Linux"),
@@ -196,7 +197,7 @@ def _java_properties(text):
                 continue
             out.append(char)
             index += 1
-        values.setdefault(key.strip(), ''.join(out))
+        values.setdefault(key.strip(), join_halves(''.join(out)))
     return values
 
 

@@ -15,6 +15,7 @@ from datetime import datetime, timezone
 from scripts.ilapfuncs import artifact_processor, logfunc
 from scripts.java_serialization import JavaObject, JavaSerializationError, loads, map_items, plain
 from scripts.macos_plists import canonical_relative
+from scripts.utf16_halves import join_halves
 
 __artifacts_v2__ = {
     "limewireLibraryFiles": {
@@ -146,7 +147,7 @@ __artifacts_v2__ = {
                        "options and the versions run.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-11-08",
-        "last_update_date": "2026-11-08",
+        "last_update_date": "2026-12-29",
         "requirements": "none",
         "category": "Peer-to-Peer",
         "platforms": ("Windows", "macOS", "Linux"),
@@ -474,7 +475,7 @@ def java_properties(text):
                 continue
             out.append(char)
             pos += 1
-        values[key.replace('\\', '')] = ''.join(out)
+        values[key.replace('\\', '')] = join_halves(''.join(out))
     return values
 
 

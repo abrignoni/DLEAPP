@@ -25,7 +25,7 @@ __artifacts_v2__ = {
                        "log time range.",
         "author": "@AlexisBrignoni",
         "creation_date": "2026-07-23",
-        "last_update_date": "2026-07-23",
+        "last_update_date": "2026-12-29",
         "requirements": "none",
         "category": "Messaging",
         "platforms": ("Windows",),
@@ -41,6 +41,7 @@ import os
 import re
 
 from scripts.ilapfuncs import artifact_processor
+from scripts.utf16_halves import join_halves
 
 # [2026-07-23 15:30:31] [@wireapp/desktop/Component] Message...
 _LINE_RE = re.compile(
@@ -132,13 +133,13 @@ def wireDesktopEnvironment(context):
 
         for raw in _TEAMINFO_RE.findall(text):
             try:
-                info = json.loads(raw.encode().decode("unicode_escape"))
+                info = json.loads(raw.encode("latin-1", "backslashreplace").decode("unicode_escape"))
             except (ValueError, UnicodeDecodeError):
                 try:
                     info = json.loads(raw)
                 except ValueError:
                     continue
-            add("Team Name", info.get("name"), fname)
+            add("Team Name", join_halves(str(info.get("name") or "")), fname)
             add("Team ID", info.get("teamID"), fname)
             add("Team Role", info.get("teamRole"), fname)
             add("Signed-in User ID", info.get("userID"), fname)
