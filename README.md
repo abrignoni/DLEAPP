@@ -8,6 +8,8 @@
 
 DLEAPP is also meant to be a home for parsers that don't fit neatly into any of the other LEAPPs — a place for desktop-application and other odds-and-ends artifacts to live rather than being forced into iLEAPP, ALEAPP, RLEAPP, and the like.
 
+Browse the full searchable artifact list at [leapps.org/artifacts](https://leapps.org/artifacts?tool=dleapp) (filter by LEAPP tool).
+
 ### Supported applications
 
 | Application | What is parsed |
