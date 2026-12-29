@@ -185,6 +185,7 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | ---: | --- | --- | --- |
 | 15 | `seeker_of` | `seeker_of(context)` | The seeker the run uses, or None where the context has none. |
 | 13 | `recorded_time` | `recorded_time(seeker, path, link)` | The modified time the seeker recorded for a path it returned, for a link in an input folder the link's own, |
+| 10 | `files_without_empty_links` | `files_without_empty_links(context)` | The paths the artifact was handed, without each link that nothing was staged for: for an artifact that opens |
 | 8 | `recorded_link` | `recorded_link(seeker, path)` | The target of a symbolic link, as the input folder holds it or the tar or zip holding it recorded it, for a |
 | 2 | `in_folder` | `in_folder(seeker, path)` | The path in the input folder that a path the folder seeker returned stands for. The seeker returns a path, |
 
@@ -386,7 +387,7 @@ Imported as a module by 4 artifact module(s), whose uses of its names are not co
 | 0 | `clbx_metadata_members` | `clbx_metadata_members(zip_file)` | {filesystem&lt;suffix&gt;/: metadata&lt;suffix&gt;/metadata.msgpack} for a CLBX zip, else None. |
 | 0 | class `FileInfo` | `FileInfo(source_path, creation_date, modification_date, kind='file', times=None)` | A class to store file metadata information. |
 | 0 | class `FileSeekerBase` | `FileSeekerBase()` | Abstract base class for file seeking operations. |
-| | `FileSeekerBase.search` | `search(self, filepattern, return_on_first_hit=False)` | Returns a list of paths for files/folders that matched |
+| | `FileSeekerBase.search` | `search(self, filepattern, return_on_first_hit=False)` | Returns a list of paths for files/folders that matched. A link with no file or folder of |
 | | `FileSeekerBase.peek` | `peek(self, filepattern, size=PEEK_SIZE)` | A PeekedFile for each file filepattern matches, holding its first size bytes, |
 | | `FileSeekerBase.lost_files` | property | How many files of the evidence could not be read or written. A file is counted once, |
 | | `FileSeekerBase.losses` | property | A sentence for each kind of loss: folders of the evidence that could not be listed, names |
