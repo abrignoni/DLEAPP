@@ -422,6 +422,14 @@ Imported as a module by 4 artifact module(s), whose uses of its names are not co
 | 0 | `zip_member_reading` | `zip_member_reading(info)` | Everything FileSeekerZip records about a zip member's times, from one reading. |
 | 0 | `zip_member_times` | `zip_member_times(info)` | The times FileSeekerZip records for a zip member, and what it could not read. |
 
+## `scripts.utf16_halves`
+
+`scripts/utf16_halves.py`
+
+| Used by | Name | Signature | First docstring line |
+| ---: | --- | --- | --- |
+| 4 | `join_halves` | `join_halves(text)` | Text with the two UTF-16 halves of one character joined, and a half on its own as '\ud83d'. |
+
 ## `scripts.whatsapp`
 
 `scripts/whatsapp.py`
