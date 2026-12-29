@@ -709,7 +709,7 @@ __artifacts_v2__ = {
                        'logged.',
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-10-09",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-29",
         "requirements": "The Unified Logs artifact (macosUnifiedLogs) must run in the same session",
         "category": "macOS - Unified Logs",
         "platforms": ("macOS",),
@@ -826,6 +826,7 @@ from scripts import unifiedlogs
 from scripts.ilapfuncs import artifact_processor, get_file_path, get_sqlite_db_records, \
     logfunc
 from scripts.linux_links import files_without_empty_links
+from scripts.utf16_halves import join_halves
 
 DATA_HEADERS = (('Timestamp (UTC)', 'datetime'), 'Row Number', 'Process Image Path', 'Process ID',
                 'Subsystem', 'Category', 'Event Message', 'Trace ID')
@@ -1165,7 +1166,7 @@ def _bc_unquote(text):
         if token[0] == 'U' and len(token) == 5:
             return chr(int(token[1:], 16))
         return _BC_ESCAPED.get(token, token)
-    return _BC_ESCAPE.sub(unescape, text[1:-1])
+    return join_halves(_BC_ESCAPE.sub(unescape, text[1:-1]))
 
 
 def _bc_source_pairs(message):

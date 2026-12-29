@@ -6,6 +6,7 @@ messages below are synthetic and follow those two shapes. The expected rows are 
 never read back from the code.
 """
 import pathlib
+import sqlite3
 import sys
 import unittest
 
@@ -49,6 +50,14 @@ class BatteryCenterSourceTests(unittest.TestCase):
             'Test’s "Keyboard"; one = two', 'Accessory Source', 'Bluetooth', 'Battery Power',
             '97', '100', '0', '1', '00-11-22-33-44-55', 'Keyboard', '', '76', '620', '1234',
             'Delayed Remove Power = -1; BatteryHealthCondition = '))
+
+    def test_two_halves_of_a_character_are_joined_and_one_alone_is_shown_as_an_escape(self):
+        message = ('Found power source: {\n    Name = "One \\Ud83c\\Udfa7 two";\n'
+                   '    "Key \\Udfa7" = "cut \\Ud83c";\n}')
+        pairs, leftover = module._bc_source_pairs(message)  # pylint: disable=protected-access
+        row = module._bc_row(pairs, leftover, module._BC_SOURCE_KEYS)  # pylint: disable=protected-access
+        self.assertEqual((row[0], row[-1]), ('One \U0001f3a7 two', 'Key \\udfa7 = cut \\ud83c'))
+        self.assertEqual(sqlite3.connect(':memory:').execute('SELECT ?', (row[-1],)).fetchone(), (row[-1],))
 
     def test_a_list_value_stays_one_value(self):
         message = 'Found power source: {\n    Name = One;\n    Parts = (\n        Left\n    );\n}'
