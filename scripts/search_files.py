@@ -23,6 +23,7 @@ Functions:
 import time as timex
 import atexit
 import bisect
+import errno
 import heapq
 from array import array
 import importlib
@@ -38,7 +39,6 @@ import struct
 import zlib
 from datetime import datetime as _datetime, timedelta as _timedelta, timezone as _timezone
 
-from pathlib import Path
 from leapp_functions.app.platform import full_path as full_input_path
 from scripts.ilapfuncs import *
 from shutil import copy2, copyfileobj
@@ -711,7 +711,9 @@ class FileSeekerBase:
     in different storage contexts (e.g., filesystem, archives, databases).
     """
     def search(self, filepattern, return_on_first_hit=False):
-        '''Returns a list of paths for files/folders that matched'''
+        '''Returns a list of paths for files/folders that matched. A link with no file or folder of
+        the input behind it (its target is missing or outside the input) is in the list with nothing
+        at its path, so that an artifact can report the link: check for a file before opening it.'''
         raise NotImplementedError
 
     def peek(self, filepattern, size=PEEK_SIZE):
@@ -896,6 +898,18 @@ class FileSeekerDir(_IndexedNames, FileSeekerBase):
             self._links_outside[item] = data_path
         return self._links_outside[item]
 
+    @staticmethod
+    def _what_is_at(item):
+        '''What os.stat() says of item, or None for a link that leads to nothing or in a circle.'''
+        try:
+            return os.stat(item)
+        except OSError as ex:
+            nowhere = (ex.errno in (errno.ENOENT, errno.ENOTDIR, errno.ELOOP)
+                       or getattr(ex, 'winerror', None) == 1921)  # ERROR_CANT_RESOLVE_FILENAME
+            if nowhere and os.path.islink(item):
+                return None
+            raise
+
     def peek(self, filepattern, size=PEEK_SIZE):
         """Each file filepattern matches, as search() matches it, read from the input
         folder only as far as its first size bytes; nothing is copied."""
@@ -903,11 +917,13 @@ class FileSeekerDir(_IndexedNames, FileSeekerBase):
         pattern = _PathPattern(filepattern)
         for position in self._matching_positions(pattern):
             item = self._all_files[position]
-            if self._leaves_input(item) or not os.path.isfile(item):
+            if self._leaves_input(item) or item in self._folders:
                 continue
             source_path = os.path.relpath(item, self.directory).replace('\\', '/')
             try:
-                details = Path(item).stat()
+                details = self._what_is_at(item)
+                if details is None or not stat.S_ISREG(details.st_mode):
+                    continue
                 with open(item, 'rb') as handle:
                     head, note = handle.read(size), ''
             except OSError as ex:
@@ -940,15 +956,12 @@ class FileSeekerDir(_IndexedNames, FileSeekerBase):
                 data_path = self._outside_link_path(item, data_path, source_path)
             elif item not in self.copied or force:
                 try:
-                    if not os.path.islink(item):
-                        os.stat(item)  # says why a file cannot be reached; isfile() does not
-                    if os.path.isdir(item):
-                        pass
-                    elif os.path.isfile(item):
+                    # asked once: a file that goes away between two questions is lost, and not skipped
+                    details = self._what_is_at(item)
+                    if details and stat.S_ISREG(details.st_mode):
                         data_path = self._unique_data_path(
                             data_path, item, hash_source=source_path)
                         os.makedirs(os.path.dirname(data_path), exist_ok=True)
-                        details = os.stat(item)
                         _copy_in_full(item, data_path)
                         self.copied[item] = data_path
                         # a link inside the input is copied as its target, as a tar
@@ -956,9 +969,14 @@ class FileSeekerDir(_IndexedNames, FileSeekerBase):
                         file_info = FileInfo(source_path, details.st_ctime, details.st_mtime,
                                              kind='link' if os.path.islink(item) else 'file')
                         self.file_infos[data_path] = file_info
-                    else:
-                        logfunc(f"INFO: Item '{item}' is neither a file nor a directory "
-                                "(e.g. symlink not followed, or broken). Skipped.")
+                    elif details is None:
+                        # The path is handed over with nothing at it, as for a link that leaves
+                        # the input: artifacts report the link and its target (linux_links.py).
+                        logfunc(f"INFO: Link '{source_path}' points to '{os.readlink(item)}', which "
+                                "leads to nothing. Its target was not staged.")
+                    elif not stat.S_ISDIR(details.st_mode):
+                        logfunc(f"INFO: Item '{item}' is neither a file nor a directory. Skipped.")
+                        continue
                 except OSError as ex:
                     line = f'Could not copy {item} to {data_path} ' + str(ex)
                     if item in self._folders:

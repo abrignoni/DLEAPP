@@ -13,6 +13,7 @@ the log. Event IDs, field names and message text are sourced in the notes.
 import os
 
 from scripts.ilapfuncs import artifact_processor
+from scripts.linux_links import files_without_empty_links
 from scripts.windows_evtx import read_event_records
 
 _LABEL = 'Driver Install Events'
@@ -286,7 +287,7 @@ _read = {}
 
 
 def _system_logs(context):
-    return sorted(str(f) for f in context.get_files_found()
+    return sorted(str(f) for f in files_without_empty_links(context)
                   if str(f).lower().endswith(_LOG) and not os.path.isdir(str(f)))
 
 

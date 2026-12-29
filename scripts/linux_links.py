@@ -11,6 +11,8 @@ an artifact that must not follow a link asks the seeker, or the input folder, wh
 import os
 from datetime import datetime, timezone
 
+from scripts.ilapfuncs import logfunc
+
 
 def seeker_of(context):
     """The seeker the run uses, or None where the context has none."""
@@ -69,3 +71,17 @@ def recorded_time(seeker, path, link):
         except (OverflowError, OSError, ValueError):
             return ''
     return ''
+
+
+def files_without_empty_links(context):
+    """The paths the artifact was handed, without each link that nothing was staged for: for an artifact that opens
+    every path. The log names each link passed over and its target."""
+    kept = []
+    for path in context.get_files_found():
+        link = None if os.path.lexists(path) else recorded_link(seeker_of(context), path)
+        if link is None:
+            kept.append(path)
+        else:
+            logfunc(f"INFO: Link '{context.get_relative_path(path)}' points to '{link}'. "
+                    'No file was staged for it, so it was passed over.')
+    return kept

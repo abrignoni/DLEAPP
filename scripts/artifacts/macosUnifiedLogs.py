@@ -825,6 +825,7 @@ import ijson
 from scripts import unifiedlogs
 from scripts.ilapfuncs import artifact_processor, get_file_path, get_sqlite_db_records, \
     logfunc
+from scripts.linux_links import files_without_empty_links
 
 DATA_HEADERS = (('Timestamp (UTC)', 'datetime'), 'Row Number', 'Process Image Path', 'Process ID',
                 'Subsystem', 'Category', 'Event Message', 'Trace ID')
@@ -904,7 +905,7 @@ def _log_merge(context, copies, summary):
 
 @artifact_processor
 def macosUnifiedLogs(context):
-    files_found = context.get_files_found()
+    files_found = files_without_empty_links(context)
     results = context.create_artifact_result(headers=DATA_HEADERS)
 
     source_path = get_file_path(files_found, 'logarchive*.json')

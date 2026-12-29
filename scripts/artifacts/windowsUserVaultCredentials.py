@@ -43,6 +43,7 @@ from datetime import datetime, timedelta, timezone
 
 from scripts.context import Context
 from scripts.ilapfuncs import artifact_processor, logfunc
+from scripts.linux_links import files_without_empty_links
 from scripts.vendor import dpapiprobe
 
 _LABEL = 'Windows User Vault Web Credentials'
@@ -124,7 +125,7 @@ def windowsUserVaultCredentials(context):
     installs = {}            # hive root -> {'SYSTEM', 'SECURITY'}
     user_mks = {}            # SID -> [master-key bytes]
     vaults = {}              # vault directory -> {'vpol': path, 'vcrds': [paths]}
-    for found in context.get_files_found():
+    for found in files_without_empty_links(context):
         path = str(found)
         lowered = _norm(path).lower()
         name = _norm(path).rsplit('/', 1)[-1]

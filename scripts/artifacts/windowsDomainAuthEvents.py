@@ -16,6 +16,7 @@ import os
 import re
 
 from scripts.ilapfuncs import artifact_processor
+from scripts.linux_links import files_without_empty_links
 from scripts.windows_evtx import read_event_records
 
 _LABEL = 'Domain Authentication Events'
@@ -569,7 +570,7 @@ _REFERENCE = re.compile(r'%%(\d+)')
 
 
 def _security_logs(context):
-    return sorted(path for path in (str(f) for f in context.get_files_found())
+    return sorted(path for path in (str(f) for f in files_without_empty_links(context))
                   if path.lower().endswith(_LOG) and not os.path.isdir(path))
 
 

@@ -65,6 +65,7 @@ from Crypto.Cipher import AES
 
 from scripts.chromium.windows_oscrypt import recover_os_keys
 from scripts.ilapfuncs import artifact_processor, logfunc
+from scripts.linux_links import files_without_empty_links
 from scripts.macos_plists import user_from_path
 from scripts.vendor import dpapiprobe
 
@@ -221,7 +222,7 @@ def googleJapaneseInputHistory(context):
                     'Removed', 'Status', 'User')
     data_list = []
     histories, keys = [], {}
-    for found in context.get_files_found():
+    for found in files_without_empty_links(context):
         path = str(found)
         name = path.replace('\\', '/').rsplit('/', 1)[-1]
         if name == 'history.db':
@@ -285,7 +286,7 @@ def googleJapaneseInputUserDictionary(context):
     data_headers = ('Dictionary', 'Reading', 'Word', 'Part of Speech', 'Comment', 'Locale', 'User')
     data_list = []
     sources = []
-    for found in sorted((str(f) for f in context.get_files_found()), key=context.get_relative_path):
+    for found in sorted((str(f) for f in files_without_empty_links(context)), key=context.get_relative_path):
         if not found.replace('\\', '/').endswith('/user_dictionary.db'):
             continue
         relative = context.get_relative_path(found)

@@ -57,6 +57,7 @@ from datetime import datetime, timedelta, timezone
 from xml.etree import ElementTree
 
 from scripts.ilapfuncs import artifact_processor, logfunc
+from scripts.linux_links import files_without_empty_links
 from scripts.macos_plists import user_from_path
 
 _EPOCH_1601 = datetime(1601, 1, 1, tzinfo=timezone.utc)
@@ -151,7 +152,7 @@ def parse_ddds(xml_bytes):
 
 
 def _read(context, name):
-    for found in sorted((str(f) for f in context.get_files_found()), key=context.get_relative_path):
+    for found in sorted((str(f) for f in files_without_empty_links(context)), key=context.get_relative_path):
         if found.replace('\\', '/').rsplit('/', 1)[-1] != name:
             continue
         with open(found, 'rb') as handle:
