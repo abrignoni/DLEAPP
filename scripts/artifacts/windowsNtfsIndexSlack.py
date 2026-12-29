@@ -151,6 +151,7 @@ import os
 import struct
 
 from scripts.ilapfuncs import artifact_processor, logfunc
+from scripts.linux_links import files_without_empty_links
 from scripts.windows_ntfs import (FILE_ATTRIBUTES, decode_flags, filetime, iter_mft, mft_record_size,
                                   split_reference)
 
@@ -410,7 +411,7 @@ def _indexes(context):
     seeker = context.get_seeker()
     infos = getattr(seeker, 'file_infos', {}) if seeker else {}
     indexes, tables = [], {}
-    for path in sorted(str(p) for p in context.get_files_found()):
+    for path in sorted(str(p) for p in files_without_empty_links(context)):
         if os.path.isdir(path):
             continue
         member = _member(context, infos, path).replace('\\', '/')
