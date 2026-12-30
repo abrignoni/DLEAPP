@@ -48,3 +48,4 @@ olefile
 argon2-cffi
 PyNaCl
 PyYAML
+pytypedstream

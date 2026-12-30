@@ -92,6 +92,7 @@
         "chat_guid": "8ef9af549667fe664eb380885028186a1e707f9876ab09ae1a89c6b56a92b299",
         "chat_identifier": "fbd27f24e5bc50c49f555166411b27af587c7c657fa10a0c902c9bacc5ad3d05",
         "display_name": "ffe679bb831c95b67dc17819c63c5090d221aac6f4c7bf530f594ab43d21fa1e",
+        "messages": "4dce64d91ad19d1425a48df0d20657786af1dc5710056acbedc7cfb7266b87e6",
         "participants": "fbd27f24e5bc50c49f555166411b27af587c7c657fa10a0c902c9bacc5ad3d05",
         "service": "49926fe651cac62fdf0fc7eec6e18bfff002c8f6c62d5588824f81a3f24a3d36",
         "source_file": "b1c141ef236bf57d75ed10093cb413c337666683b1518e5001c70777d0cd81e8",
@@ -123,6 +124,10 @@
           "type": "text"
         },
         {
+          "name": "messages",
+          "type": "number"
+        },
+        {
           "name": "chat_guid",
           "type": "text"
         },
@@ -132,12 +137,13 @@
         }
       ],
       "datetime_columns": {},
-      "digest": "ce4269497eb2870c58c663523c41420d7790fe0b97abd4b4cca040ad1906f041",
+      "digest": "b4691de9855f6ac4fdb1ee47bfbf3e734c7387e3a8bb382b91a4399869ccce59",
       "non_empty": {
         "archived": 0,
         "chat_guid": 1,
         "chat_identifier": 1,
         "display_name": 0,
+        "messages": 1,
         "participants": 1,
         "service": 1,
         "source_file": 1,
@@ -155,8 +161,10 @@
         "date_delivered": "f4e95d5521c4cfdd7ec04c0f4604822bfe9643ed1e474d4807aa24126c58aecb",
         "date_read": "664f6ac8c93c575cf5853de665720e94b55e9abd37b55abb8d61192188530d33",
         "direction": "f941194037b84b4bd7d3f397ea6a590f115ef94e7afb4a450c2c813a859974ef",
+        "error_code": "a249c08b5d285dcaf9172d44afde32ac6a66ffa8fa12aa94272cdfb4e70d7fd6",
         "group_action_type_raw": "59220831e3d9dbecc14b740a0255c54105d9cb9f23745a9fbd4539018b55e0b5",
         "has_attachment": "850d4b5274bec8bc389edb7bbdbe31c17c4cd41cb3f1c49c921b94fd560d355c",
+        "is_sent": "2a309fe7b30172ead9238fcd60e6d885a816a22dd25a03affac74d94cceddee4",
         "item_type_raw": "59220831e3d9dbecc14b740a0255c54105d9cb9f23745a9fbd4539018b55e0b5",
         "message_guid": "daccaf41edb0ddaf8adc7e031c8b1ff2be2afc81bae394b7dfb407c003b1bd21",
         "sender": "6a19a66b9d59ed6d714da41e38d97a9d2eb11e8f68a24fd9e642aa58ff368d13",
@@ -207,6 +215,14 @@
           "type": "text"
         },
         {
+          "name": "is_sent",
+          "type": "text"
+        },
+        {
+          "name": "error_code",
+          "type": "text"
+        },
+        {
           "name": "has_attachment",
           "type": "text"
         },
@@ -249,7 +265,7 @@
           "parsed": 17
         }
       },
-      "digest": "0e3a1c5be9e95b99080d91eb8b52f37d0168ea6cfeac0af12d735bdb8f2d1a3d",
+      "digest": "f3e8c629f3f196900c0b638277d554a89d0874eb909e1040cefe4a4219a24b54",
       "non_empty": {
         "associated_message_guid": 0,
         "body_source": 25,
@@ -259,8 +275,10 @@
         "date_delivered": 19,
         "date_read": 17,
         "direction": 25,
+        "error_code": 0,
         "group_action_type_raw": 25,
         "has_attachment": 5,
+        "is_sent": 14,
         "item_type_raw": 25,
         "message_guid": 25,
         "sender": 25,
@@ -274,5 +292,5 @@
   },
   "corpus": "dleapp_imessage_bigsur",
   "note": "Content-free fingerprint. Digests and counts only, no rows, because the corpora are private application profiles.",
-  "recorded_with_commit": "fae8bd17c03690b8d7cf7294f1f7ac2dedeb178d"
+  "recorded_with_commit": "3edb7f2e4544fb2ab11d6d37c5011a9a0e3cd6d8"
 }

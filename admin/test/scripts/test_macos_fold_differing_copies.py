@@ -43,6 +43,8 @@ def chat_db(path, chats):
                      'service_name TEXT, style INTEGER, is_archived INTEGER)')
     database.execute('CREATE TABLE handle (ROWID INTEGER PRIMARY KEY, id TEXT)')
     database.execute('CREATE TABLE chat_handle_join (chat_id INTEGER, handle_id INTEGER)')
+    database.execute('CREATE TABLE message (ROWID INTEGER PRIMARY KEY)')
+    database.execute('CREATE TABLE chat_message_join (chat_id INTEGER, message_id INTEGER)')
     database.execute("INSERT INTO handle VALUES (1, '+15555550100')")
     for number, identifier in enumerate(chats, 1):
         database.execute("INSERT INTO chat VALUES (?, ?, ?, '', 'iMessage', 45, 0)", (number, 'guid-' + identifier, identifier))
