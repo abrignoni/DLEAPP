@@ -429,6 +429,7 @@ Imported as a module by 4 artifact module(s), whose uses of its names are not co
 | Used by | Name | Signature | First docstring line |
 | ---: | --- | --- | --- |
 | 4 | `join_halves` | `join_halves(text)` | Text with the two UTF-16 halves of one character joined, and a half on its own as '\ud83d'. |
+| 0 | `storable` | `storable(value)` | The value itself, or join_halves() of a text that holds a half. |
 
 ## `scripts.whatsapp`
 
